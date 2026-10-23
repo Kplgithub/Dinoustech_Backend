@@ -26,9 +26,16 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: "npm"
+
+      - name: Cache Node Modules
+        id: node-cache
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
 
       - name: Install Dependencies
+        if: steps.node-cache.outputs.cache-hit != 'true'
         run: npm ci
 
       - name: Verify Syntax and Sanity Check
@@ -63,20 +70,69 @@ jobs:
             echo "🚀 Starting Deployment on $(hostname)"
             echo "=========================================="
 
+            # Prevent OOM killer on low-memory servers (e.g., 512MB droplets)
+            export NODE_OPTIONS="--max-old-space-size=400"
+
+            # Load NVM and Node/npm environment if installed under nvm
+            export NVM_DIR="$HOME/.nvm"
+            [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+            export PATH=$PATH:/usr/local/bin:/usr/bin:~/.npm-global/bin
+
             if [ -z "${{ secrets.TARGET_DIR }}" ]; then
-              echo "❌ Error: TARGET_DIR secret is not defined!"
+              echo "❌ Error: TARGET_DIR secret is not defined in GitHub Secrets!"
               exit 1
             fi
 
-            cd ${{ secrets.TARGET_DIR }}
+            # Auto-create directory if it doesn't exist on the server
+            mkdir -p "${{ secrets.TARGET_DIR }}"
+
+            # If not yet a git repository, clone it automatically
+            if [ ! -d "${{ secrets.TARGET_DIR }}/.git" ]; then
+              echo "⚠️ Target directory is not a git repository. Initializing clone..."
+              git clone https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git "${{ secrets.TARGET_DIR }}" || \
+              git clone https://github.com/${{ github.repository }}.git "${{ secrets.TARGET_DIR }}"
+            fi
+
+            cd "${{ secrets.TARGET_DIR }}"
             echo "📂 Working directory: $(pwd)"
 
-            echo "📥 Pulling latest changes from git..."
+            # Keep remote URL updated with token for seamless private/public fetching
+            git remote set-url origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git 2>/dev/null || true
+
+            echo "📥 Fetching latest changes from git..."
             git fetch origin main
+
+            # Check if dependencies need installation
+            NEEDS_NPM=false
+            if [ ! -d "node_modules" ]; then
+              echo "⚠️ node_modules not found. Installation required."
+              NEEDS_NPM=true
+            elif ! git rev-parse --verify HEAD >/dev/null 2>&1; then
+              echo "⚠️ Initial repository setup detected. Installation required."
+              NEEDS_NPM=true
+            elif ! git diff --quiet HEAD origin/main -- package.json package-lock.json; then
+              echo "📦 Dependency changes detected in package.json or package-lock.json."
+              NEEDS_NPM=true
+            else
+              echo "⚡ No dependency changes detected. Skipping npm install."
+            fi
+
+            echo "🔄 Updating source code..."
             git reset --hard origin/main
 
-            echo "📦 Installing dependencies..."
-            npm ci --omit=dev || npm install --production
+            # Check for .env file
+            if [ ! -f .env ]; then
+              echo "⚠️ WARNING: .env not found in ${{ secrets.TARGET_DIR }}!"
+              if [ -f .env.example ]; then
+                echo "Creating .env from .env.example (please add real credentials)..."
+                cp .env.example .env
+              fi
+            fi
+
+            if [ "$NEEDS_NPM" = true ]; then
+              echo "📦 Installing production dependencies..."
+              npm ci --omit=dev || npm install --production
+            fi
 
             echo "⚙️ Checking PM2..."
             if ! command -v pm2 &> /dev/null; then
