@@ -247,7 +247,7 @@ class receivefundController {
   }
  async viewAllformDataDatatable(req, res, next) {
   try {
-    let condition = {}
+    let condition = { movedToCareer: { $ne: true } }
 
     formModel.countDocuments(condition).exec((err, rows) => {
       let totalFiltered = rows;

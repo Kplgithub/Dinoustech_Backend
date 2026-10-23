@@ -14,7 +14,7 @@ class dashboardController {
     try {
       res.locals.message = req.flash();
       const careerData = await careerModel.countDocuments()
-      const formData = await formModel.countDocuments()
+      const formData = await formModel.countDocuments({ movedToCareer: { $ne: true } })
       const leaveData = await leaveModel.countDocuments({status : "pending"})
       res.render("dashboard", {
         sessiondata: req.session.data,
