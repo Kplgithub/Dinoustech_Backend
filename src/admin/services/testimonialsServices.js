@@ -32,6 +32,7 @@ class testimonialsServices {
                         // review: dataObj.review,
                         title: dataObj.title,
                         description: dataObj.description,
+                        showInPopup: dataObj.showInPopup === "true",
 
                     })
                     // let keyname = `testimonials`
@@ -78,6 +79,7 @@ class testimonialsServices {
                     description: req.body.description,
                     image: req.body.image,
                     review: req.body.review,
+                    showInPopup: req.body.showInPopup === "true",
                 },
                 new: true
             })

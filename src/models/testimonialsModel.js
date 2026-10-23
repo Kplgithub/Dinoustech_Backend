@@ -25,6 +25,11 @@ let testimonialsSchema = new Schema({
     description: {
         type: String,
     },
+    // Shown in the website's lead popup when true
+    showInPopup: {
+        type: Boolean,
+        default: false
+    },
 }, {
     timestamps: true,
     versionKey: false

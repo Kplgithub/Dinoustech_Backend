@@ -367,6 +367,11 @@ router.get(
   auth,
   testimonialsController.delete_testimonials_data,
 );
+router.post(
+  "/testimonial-popup-change",
+  auth,
+  testimonialsController.testimonial_popup_change,
+);
 
 //---------------------------- --Career manager------------------------
 
