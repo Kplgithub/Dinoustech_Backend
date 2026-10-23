@@ -64,7 +64,6 @@ jobs:
           key: ${{ secrets.SERVER_SSH_KEY }}
           password: ${{ secrets.SERVER_PASSWORD }}
           port: ${{ secrets.SERVER_PORT || 22 }}
-          script_stop: true
           script: |
             echo "=========================================="
             echo "🚀 Starting Deployment on $(hostname)"
@@ -107,26 +106,26 @@ jobs:
             # Check if dependencies need installation
             NEEDS_NPM=false
             if [ ! -d "node_modules" ]; then
-              echo "⚠️ node_modules not found. Installation required."
-              NEEDS_NPM=true
-            elif ! git rev-parse --verify HEAD >/dev/null 2>&1; then
-              echo "⚠️ Initial checkout. Installation required."
-              NEEDS_NPM=true
-            elif ! git diff --quiet HEAD origin/main -- package.json package-lock.json 2>/dev/null; then
-              echo "📦 Dependency changes detected in package.json or package-lock.json."
+              echo "⚠️ node_modules directory not found. Dependencies will be installed."
               NEEDS_NPM=true
             else
-              echo "⚡ No dependency changes detected. Skipping npm install."
+              CHANGED=$(git diff --name-only HEAD origin/main 2>/dev/null || true)
+              if echo "$CHANGED" | grep -qE "(package\.json|package-lock\.json)"; then
+                echo "📦 Dependency files changed between commits. Dependencies will be installed."
+                NEEDS_NPM=true
+              else
+                echo "⚡ No dependency changes detected. Skipping npm install."
+              fi
             fi
 
-            echo "🔄 Updating source code..."
+            echo "🔄 Updating source code to origin/main..."
             git reset --hard origin/main
 
             # Check for .env file
             if [ ! -f .env ]; then
               echo "⚠️ WARNING: .env not found in $(pwd)!"
               if [ -f .env.example ]; then
-                echo "Creating .env from .env.example..."
+                echo "Creating .env placeholder from .env.example..."
                 cp .env.example .env
               fi
             fi
