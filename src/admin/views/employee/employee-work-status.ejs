@@ -1,0 +1,225 @@
+<%- include("../../partials/head") %>
+<%- include("../../partials/bodyStartWithNavBar") %>
+<%- include("../../partials/sideNav") %>
+
+<div id="layoutSidenav_content">
+<main>
+
+<div class="container-fluid mt-4">
+
+  <!-- PAGE HEADER -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Employee Work Status</h4>
+  </div>
+
+  <!-- FILTERS -->
+  <div class="card mb-3">
+    <div class="card-body">
+      <div class="row">
+
+        <!-- FROM -->
+        <div class="col-md-2">
+          <label class="small font-weight-bold text-muted text-uppercase">From</label>
+          <input type="date" id="fromDate" class="form-control form-control-sm">
+        </div>
+
+        <!-- TO -->
+        <div class="col-md-2">
+          <label class="small font-weight-bold text-muted text-uppercase">To</label>
+          <input type="date" id="toDate" class="form-control form-control-sm">
+        </div>
+
+        <!-- EMPLOYEE DROPDOWN -->
+        <div class="col-md-3">
+          <label class="small font-weight-bold text-muted text-uppercase">Employee</label>
+          <select id="employeeFilter" class="form-control form-control-sm">
+            <option value="">All Employees</option>
+            <% employees.forEach(emp => { %>
+              <option value="<%= emp.employeeId %>">
+                <%= emp.name %> (<%= emp.employeeId %>)
+              </option>
+            <% }) %>
+          </select>
+        </div>
+
+        <!-- NAME SEARCH -->
+        <div class="col-md-3">
+          <label class="small font-weight-bold text-muted text-uppercase">Search Name</label>
+          <input type="text" id="employeeNameFilter" class="form-control form-control-sm" placeholder="Enter name">
+        </div>
+
+        <!-- BUTTONS -->
+        <div class="col-md-2 d-flex align-items-end">
+          <button class="btn btn-primary btn-sm mr-2" id="applyFilter">Apply</button>
+          <button class="btn btn-secondary btn-sm" id="clearFilter">Clear</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="row mb-3">
+    <div class="col-md-4">
+      <div class="card text-center">
+        <div class="card-body">
+          <small>Total Employees</small>
+          <h4 id="statEmployees">0</h4>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card text-center">
+        <div class="card-body">
+          <small>Total Hours</small>
+          <h4 id="statHours">0</h4>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card text-center">
+        <div class="card-body">
+          <small>Total Projects</small>
+          <h4 id="statProjects">0</h4>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="card">
+    <div class="card-header d-flex justify-content-between">
+      <span>Work Summary</span>
+      <span id="recordCount" class="badge badge-primary"></span>
+    </div>
+
+    <div class="card-body">
+      <table id="workStatusTable" class="table table-bordered table-hover">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Department</th>
+            <th>Designation</th>
+            <th>Total Hours</th>
+            <th>Last Worked</th>
+            <th>Projects</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+</main>
+<%- include("../../partials/footer") %>
+</div>
+
+<script>
+$(document).ready(function () {
+
+  let table;
+
+  function initTable(from = "", to = "", empId = "", empName = "") {
+
+    if (table) {
+      table.destroy();
+      $("#workStatusTable tbody").empty();
+    }
+
+    const url = `/employee-work-status-data?from=${from}&to=${to}&employeeId=${empId}&employeeName=${empName}`;
+
+    table = $('#workStatusTable').DataTable({
+
+      processing: true,
+      serverSide: false,
+      searching: false,
+
+      ajax: {
+        url: url,
+        type: "GET",
+        dataSrc: function (json) {
+
+          const totalHours = json.data.reduce((sum, e) => sum + (e.summary?.totalHours || 0), 0);
+          const totalProjects = new Set(
+            json.data.flatMap(e => e.projects.map(p => p.projectName))
+          ).size;
+
+          $("#statEmployees").text(json.total);
+          $("#statHours").text(totalHours + " hrs");
+          $("#statProjects").text(totalProjects);
+          $("#recordCount").text(json.total + " Employee(s)");
+
+          return json.data;
+        }
+      },
+
+      columns: [
+        { data: "count" },
+        { data: "name" },
+        { data: "department" },
+        { data: "designation" },
+        { data: "summary.totalHours" },
+        { data: "summary.lastWorkedDate" },
+        {
+          data: "projects",
+          render: function (projects) {
+            if (!projects.length) return "-";
+            return projects.map(p => `
+              <div>
+                <strong>${p.projectName}</strong> (${p.hoursSpent} hrs)
+              </div>
+            `).join('');
+          }
+        },
+        {
+          data: null,
+          render: function (row) {
+            return `
+              <a href="/employee-work-status/${row.employeeId}" class="btn btn-sm btn-primary">
+                View
+              </a>
+            `;
+          }
+        }
+      ]
+
+    });
+  }
+
+  // INITIAL LOAD
+  initTable();
+
+  // APPLY FILTER
+  $("#applyFilter").click(function () {
+
+    const from = $("#fromDate").val();
+    const to = $("#toDate").val();
+    const empId = $("#employeeFilter").val();
+    const empName = $("#employeeNameFilter").val();
+
+    if (from && to && from > to) {
+      alert("Invalid date range");
+      return;
+    }
+
+    initTable(from, to, empId, empName);
+  });
+
+  // CLEAR FILTER
+  $("#clearFilter").click(function () {
+    $("#fromDate").val("");
+    $("#toDate").val("");
+    $("#employeeFilter").val("");
+    $("#employeeNameFilter").val("");
+
+    initTable();
+  });
+
+});
+</script>

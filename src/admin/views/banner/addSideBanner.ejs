@@ -1,0 +1,176 @@
+<%- include("../../partials/head") %>
+
+    <%- include("../../partials/bodyStartWithNavBar/") %>
+        <%- include("../../partials/sideNav") %>
+
+            <div id="layoutSidenav_content">
+                <main>
+
+                    <div class="page-header pb-10 page-header-dark bg-info">
+                        <div class="container-fluid">
+                            <div class="row align-items-center">
+                                <div class="col">
+                                    <div class="page-header-content">
+                                        <h1 class="page-header-title fs-md-35 fs-20">
+
+                                            <div class="page-header-icon"><i class="fad fa-at text-white"></i></div>
+                                            <span class=" text-capitalize">
+                                                Category Manager
+                                            </span>
+                                        </h1>
+                                        <div class="page-header-subtitle fs-md-19 fs-14 text-capitalize">
+                                            Add New Category
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-auto mb-md-0 mb-3">
+                                    <a href="/view-all-category"
+                                        class="btn btn-sm btn-light font-weight-bold text-uppercase text-primary float-right"><i
+                                            class="fad fa-eye"></i>&nbsp; View All Category</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="container-fluid mt-n10">
+
+
+                        <div class="card">
+                            <div class="card-header">Add New Category</div>
+                            <form method="POST" action="/add-Category-Data" enctype="multipart/form-data">
+                                <input type="hidden" name="typename" value="sideBanner">
+                                <input name="adminId" type="hidden" value="<%=adminId %>">
+
+                                <div class="card-body">
+                                    <div class="sbp-preview">
+                                        <div class="sbp-preview-content p-2">
+                                            <div class="row mx-0">
+                                                <div class="col-12">
+                                                    <div class="form-group my-3">
+                                                        <label for="type">Type*</label>
+                                                            <input name="type" value=""
+                                                              class="form-control form-control-solid" type="text" required="" id='type'>
+                                                    </div>
+                                                </div>
+                                               
+
+                                                
+                                                <!-- <div class="col-12">
+                                                    <div class="form-group" style="display:none;" id="link">
+                                                        <label for="Link"
+                                                            class="control-label text-bold">Link</label><br>
+                                                        <input name="url" class="form-control form-control-solid "
+                                                            type="url"
+                                                            placeholder="Enter link: example=http://www.google.com">
+                                                    </div>
+                                                </div> -->
+                                                <div class="col-12 text-right mt-4 mb-2">
+                                                    <button class="btn btn-sm btn-success text-uppercase"
+                                                        type="submit"><i
+                                                            class="far fa-check-circle"></i>&nbsp;Submit</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                        </div>
+
+                        <!-- <script>
+                            function show_hide_link(element) {
+                                if (element.value == 'others') {
+                                    $('#link').show();
+                                } else {
+                                    $('#link').hide();
+                                }
+                            }
+                        </script> -->
+                    </div>
+                </main>
+                <%- include("../../partials/footer") %>
+
+                    <script>
+                        $(window).on('load', function () {
+
+                            $('#preloader_admin').hide();
+
+                        })
+                    </script>
+
+                    <script>
+                        $(document).ready(function () {
+
+                            if ($('#accordionSidenavPages a').hasClass('active')) {
+                                $('#accordionSidenavPages a.active').parent().parent().prev('a').removeClass('collapsed');
+                                $('#accordionSidenavPages a.active').parent().parent().addClass('show');
+                                // console.log(id);
+                            } else {
+                                $('#takeonebar').addClass('slamdown');
+                            }
+                        });
+                    </script>
+                    <script>
+                        $("#sortable, #sortable2").sortable();
+                    </script>
+
+
+
+                    <script type="text/javascript">
+                        $.datetimepicker.setLocale('en');
+                        $('.datetimepickerget').datetimepicker({
+                            lang: 'en',
+                            formatDate: 'd.m.Y',
+                            step: 5,
+                            startDate: new Date()
+                        });
+                    </script>
+                    <script type="text/javascript">
+                        $('.datepicker').datepicker({
+                            lang: 'en',
+                            formatDate: 'd.m.Y',
+                            step: 5,
+                        });
+                    </script>
+
+                    <script>
+                        function isNumberKey(evt) {
+                            //var e = evt || window.event;
+
+                            var charCode = (evt.which) ? evt.which : evt.keyCode
+                            if (charCode != 46 && charCode > 31 &&
+                                (charCode < 48 || charCode > 57))
+
+                                return false;
+                            else {
+                                var itemdecimal = evt.srcElement.value.split('.');
+                                if (itemdecimal.length > 1 && charCode == 46)
+                                    return false;
+
+                                return true;
+                            }
+                        }
+                    </script>
+
+                    <!-- <script>
+                        function readURL(input) {
+                            if (input.files && input.files[0]) {
+                                var reader = new FileReader();
+                                reader.onload = function (e) {
+                                    $('#' + input.id + '-imagePreview').css('background-image', 'url(' + e.target.result + ')');
+                                    $('#' + input.id + '-imagePreview').hide();
+                                    $('#' + input.id + '-imagePreview').fadeIn(650);
+                                }
+                                reader.readAsDataURL(input.files[0]);
+                            }
+                        }
+                        $(".imageUpload").change(function () {
+                            readURL(this);
+                        });
+                    </script> -->
+
+
+                    <script>
+                        jQuery(document).ready(function () {
+                            'use strict';
+
+                            jQuery('#example-datetime-local-input, #example-datetime-local-input2, #start_date, #end_date, #dob-date, #expire_date').datetimepicker();
+                        });
+                    </script>

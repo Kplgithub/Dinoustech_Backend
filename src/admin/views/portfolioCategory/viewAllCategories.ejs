@@ -1,0 +1,141 @@
+<%- include("../../partials/head") %> 
+<%- include("../../partials/bodyStartWithNavBar") %> 
+<%- include("../../partials/sideNav") %>
+<div id="layoutSidenav_content">
+  <main>
+    <%- include("../../partials/alertMsg") %> 
+    <div class="page-header pb-10 page-header-dark bg-info">
+      <div class="container-fluid">
+        <div class="row align-items-center">
+          <div class="col">
+            <div class="page-header-content">
+              <h1 class="page-header-title fs-md-35 fs-20">
+                <div class="page-header-icon">
+                  <i class="fad fa-tags text-white"></i>
+                </div>
+                <span class="text-capitalize"> Portfolio Category Manager </span>
+              </h1>
+              <div class="page-header-subtitle fs-md-19 fs-14 text-capitalize">
+                View All Categories
+              </div>
+            </div>
+          </div>
+          <div class="col-auto mb-md-0 mb-3">
+            <a
+              href="/add-portfolio-category"
+              class="btn btn-sm btn-light font-weight-bold text-uppercase text-primary float-right"
+              ><i class="fa fa-plus"></i>&nbsp; Add Category </a
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="container-fluid mt-n10">
+      <div class="card mb-4">
+        <div class="card-header">View All Categories</div>
+        <div class="card-body">
+          <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/v/dt/dt-1.10.16/r-2.2.1/datatables.min.css">
+          <div class="datatable table-responsive">
+            <table class="table table-bordered table-hover text-nowrap" id="viewAllCategories" width="100%" cellspacing="0">
+              <thead>
+                <tr>
+                  <th>Sno.</th>
+                  <th>Category ID</th>
+                  <th>Name</th>
+                  <th>Description</th>
+                  <th>Status</th>
+                  <th>Created Date</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tfoot>
+                <tr>
+                  <th>Sno.</th>
+                  <th>Category ID</th>
+                  <th>Name</th>
+                  <th>Description</th>
+                  <th>Status</th>
+                  <th>Created Date</th>
+                  <th>Action</th>
+                </tr>
+              </tfoot>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <%- include("../../partials/footer") %>
+  
+  <script type="text/javascript" src="https://cdn.datatables.net/v/dt/dt-1.10.16/r-2.2.1/datatables.min.js"></script>
+  <script>
+    $(document).ready(function () {
+      $.fn.dataTable.ext.errMode = "none";
+
+      $('#viewAllCategories').DataTable({
+        'responsive': false,
+        'bFilter': false,
+        "language": {
+          "zeroRecords": "No records to display"
+        },
+        "ajax": {
+          "url": '/view-all-portfolio-categories-data-table',
+          "dataType": "json",
+          "type": "POST",
+        },
+        "columns": [
+          { "data": "count" },
+          { "data": "categoryId" },
+          { "data": "name" },
+          { "data": "description" },
+          { "data": "status" },
+          { "data": "createdAt" },
+          { "data": "action", orderable: false }
+        ]
+      });
+    });
+  </script>
+
+  <script>
+    $(window).on("load", function () {
+      $("#preloader_admin").hide();
+    });
+  </script>
+
+  <script>
+    function delete_sweet_alert(url, msg) {
+      const swalWithBootstrapButtons = Swal.mixin({
+        customClass: {
+          confirmButton: "btn btn-sm btn-success ml-2",
+          cancelButton: "btn btn-sm btn-danger",
+        },
+        buttonsStyling: false,
+      });
+
+      swalWithBootstrapButtons
+        .fire({
+          title: msg,
+          text: "You won't be able to revert this!",
+          icon: "success",
+          showCancelButton: true,
+          confirmButtonText: "Yes",
+          cancelButtonText: "No",
+          reverseButtons: true,
+        })
+        .then((result) => {
+          if (result.isConfirmed) {
+            swalWithBootstrapButtons.fire("", "Successfully Done", "success");
+            window.location.href = url;
+          } else if (result.dismiss === Swal.DismissReason.cancel) {
+            swalWithBootstrapButtons.fire(
+              "Cancelled",
+              "Cancelled successfully :)",
+              "error"
+            );
+            return false;
+          }
+        });
+    }
+  </script>
+</div>

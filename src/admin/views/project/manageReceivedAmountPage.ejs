@@ -1,0 +1,254 @@
+<%- include("../../partials/head") %>
+<%- include("../../partials/bodyStartWithNavBar/") %>
+<%- include("../../partials/sideNav") %>
+
+<div id="layoutSidenav_content">
+<main>
+
+  <!-- ================= PAGE HEADER ================= -->
+  <div class="page-header pb-10 page-header-dark bg-info">
+    <div class="container-fluid">
+      <div class="row align-items-center">
+        <div class="col">
+          <div class="page-header-content">
+            <h1 class="page-header-title fs-md-35 fs-20">
+              <div class="page-header-icon">
+                <i class="fad fa-money-check-alt text-white"></i>
+              </div>
+              <span class="text-capitalize">Amount Received</span>
+            </h1>
+            <div class="page-header-subtitle fs-md-19 fs-14 text-capitalize">
+              View All Payments
+            </div>
+          </div>
+        </div>
+
+        <div class="col-auto mb-md-0 mb-3">
+          <a href="/addReceivedAmountPage"
+             class="btn btn-sm btn-light font-weight-bold text-uppercase text-primary">
+            <i class="fa fa-plus"></i>&nbsp; Add New Payment
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MAIN CONTAINER ================= -->
+  <div class="container-fluid mt-n10">
+
+    <!-- ================= FILTERS ================= -->
+    <div class="row">
+      <div class="col-md-12">
+        <div class="card mb-3">
+          <div class="card-heading p-3">
+            <form method="get" action="/manageReceivedAmountPage">
+              <div class="form-group">
+                <div class="row mx-0">
+
+                  <div class="col-md-4">
+                    <div class="form-group my-3">
+                      <label>Company Name</label>
+                      <input name="company"
+                             value="<%= company || '' %>"
+                             class="form-control form-control-solid"
+                             placeholder="Search By Company Name">
+                    </div>
+                  </div>
+
+               
+
+                  <div class="col-md-4">
+                    <div class="form-group my-3">
+                      <label>Product</label>
+                      <input name="product"
+                             value="<%= product || '' %>"
+                             class="form-control form-control-solid"
+                             placeholder="Search By Product">
+                    </div>
+                  </div>
+
+                  <div class="col-md-4">
+                    <div class="form-group my-3">
+                      <label>Account Type</label>
+                      <select name="account_type" class="form-control form-control-solid">
+                        <option value="">All Types</option>
+                        <option value="Business" <%= account_type==='Business'?'selected':'' %>>Business</option>
+                        <option value="Personal" <%= account_type==='Personal'?'selected':'' %>>Personal</option>
+                         <option value="Corporate" <%= account_type === 'Corporate' ? 'selected' : '' %>>Corporate</option>
+                        <option value="Savings" <%= account_type === 'Savings' ? 'selected' : '' %>>Savings</option>
+                        <option value="Current" <%= account_type === 'Current' ? 'selected' : '' %>>Current</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="col-md-4">
+                    <div class="form-group my-3">
+                      <label>Start Date</label>
+                      <input type="date" name="start_date"
+                             value="<%= start_date || '' %>"
+                             class="form-control form-control-solid">
+                    </div>
+                  </div>
+
+                  <div class="col-md-4">
+                    <div class="form-group my-3">
+                      <label>End Date</label>
+                      <input type="date" name="end_date"
+                             value="<%= end_date || '' %>"
+                             class="form-control form-control-solid">
+                    </div>
+                  </div>
+
+                  <div class="col-12 text-right mt-4 mb-2">
+                    <button class="btn btn-sm btn-success text-uppercase">
+                      <i class="far fa-check-circle"></i>&nbsp; Submit
+                    </button>
+                    <a href="/manageReceivedAmountPage"
+                       class="btn btn-sm btn-warning text-uppercase">
+                      <i class="far fa-undo"></i>&nbsp; Reset
+                    </a>
+                  </div>
+
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= TABLE ================= -->
+    <div class="card mb-4">
+      <div class="card-header">
+        <div class="row w-100 align-items-center mx-0">
+          <div class="col-md col-12 text-md-left text-center">
+            View All Payments
+          </div>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <div class="datatable table-responsive">
+          <table class="table table-bordered table-hover last-btn-center text-nowrap"
+                 id="received_amount_datatable" width="100%">
+            <thead>
+              <tr>
+                <th></th>
+                <th>S.No</th>
+                <th>Date</th>
+                <th>Company</th>
+                <th>Client</th>
+                <th>Product</th>
+                <th>Account Type</th>
+                <th>Amount</th>
+                <th>GST %</th>
+                <th>Total</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<%- include("../../partials/footer") %>
+</div>
+
+<!-- ================= DATATABLE SCRIPT ================= -->
+<script>
+  const params = new URLSearchParams(window.location.search);
+
+  $('#received_amount_datatable').DataTable({
+    serverSide: true,
+    processing: true,
+    searching: false,
+
+    responsive: {
+      details: {
+        type: 'column',
+        target: 0
+      }
+    },
+
+    columnDefs: [
+      { className: 'control', orderable: false, targets: 0 },
+      { orderable: false, targets: -1 }
+    ],
+
+    order: [[2, 'desc']],
+
+    ajax: {
+      url: '/received_amount_datatable',
+      type: 'POST',
+      data: function (d) {
+        d.company = params.get('company');
+        d.client = params.get('client');
+        d.product = params.get('product');
+        d.account_type = params.get('account_type');
+        d.start_date = params.get('start_date');
+        d.end_date = params.get('end_date');
+      }
+    },
+
+    columns: [
+      { data: null, defaultContent: '' },
+      { data: 'count' },
+      { data: 'date' },
+      { data: 'company_name' },
+      { data: 'client_name' },
+      { data: 'product' },
+      { data: 'account_type' },
+      { data: 'amount' },
+      { data: 'gst_percentage' },
+      { data: 'total' },
+      {
+        data: null,
+        render: function (row) {
+          return `
+            <a href="/addReceivedAmountPage?id=${row._id}"
+               class="btn btn-sm btn-warning">Edit</a>
+            <button class="btn btn-sm btn-danger"
+                    onclick="deletePayment('${row._id}')">Delete</button>
+          `;
+        }
+      }
+    ]
+  });
+</script>
+
+<!-- ================= DELETE ================= -->
+<script>
+function deletePayment(id) {
+  Swal.fire({
+    title: "Delete payment?",
+    text: "This action cannot be undone.",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonColor: "#d33",
+    cancelButtonText: "Cancel"
+  }).then(result => {
+    if (result.isConfirmed) {
+      fetch(`/delete-payments/${id}`, {
+        method: 'DELETE'
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          Swal.fire("Deleted!", data.message, "success")
+            .then(() => location.reload());
+        } else {
+          Swal.fire("Error", data.message, "error");
+        }
+      })
+      .catch(() => {
+        Swal.fire("Error", "Something went wrong", "error");
+      });
+    }
+  });
+}
+</script>
+

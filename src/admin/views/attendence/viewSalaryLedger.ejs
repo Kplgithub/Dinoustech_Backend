@@ -1,0 +1,261 @@
+<%- include("../../partials/head") %>
+<%- include("../../partials/bodyStartWithNavBar") %>
+<%- include("../../partials/sideNav") %>
+
+<div id="layoutSidenav_content">
+  <main>
+
+    <!-- HEADER -->
+    <div class="page-header pt-4 pb-4 bg-primary text-white">
+      <div class="container-fluid">
+        <h1 class="mb-1">
+          <i class="fas fa-file-invoice mr-2"></i> Salary Details
+        </h1>
+        <div>Detailed salary ledger</div>
+      </div>
+    </div>
+
+    <div class="container-fluid mt-4">
+
+      <%
+        const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+        const basicSalary = salary.basicSalary || 0;
+        const bonus       = salary.bonus || 0;
+
+        // FIX BUG 2/3: HRA, Travel, Other are BREAKDOWNS of basicSalary — not added on top.
+        // Read from stored values only (do not auto-calculate here — use what was saved).
+        const hra        = salary.allowances?.hra    || 0;
+        const travel     = salary.allowances?.travel || 0;
+        const otherAllow = salary.allowances?.other  || 0;
+
+        // Total Earnings = Basic + Bonus ONLY (consistent with generate & edit)
+        const totalEarnings = basicSalary + bonus;
+
+        const absentDeduction  = salary.deductions?.absentDeduction  || 0;
+        const halfDayDeduction = salary.deductions?.halfDayDeduction  || 0;
+        const otherDeduction   = salary.deductions?.other             || 0;
+        const totalDeductions  = absentDeduction + halfDayDeduction + otherDeduction;
+      %>
+
+      <!-- Employee Info -->
+      <div class="card mb-4">
+        <div class="card-header">Employee Info</div>
+        <div class="card-body row">
+          <div class="col-md-4"><strong>Name:</strong> <%= salary.employeeId?.name %></div>
+          <div class="col-md-4"><strong>Employee ID:</strong> <%= salary.employeeId?.employeeId %></div>
+          <div class="col-md-4"><strong>Designation:</strong> <%= salary.employeeId?.designation %></div>
+        </div>
+      </div>
+
+      <!-- Period -->
+      <div class="card mb-4">
+        <div class="card-header">Salary Period</div>
+        <div class="card-body row">
+          <div class="col-md-6"><strong>Month:</strong> <%= monthNames[parseInt(salary.month)-1] %></div>
+          <div class="col-md-6"><strong>Year:</strong> <%= salary.year %></div>
+        </div>
+      </div>
+
+      <!-- Attendance Summary -->
+      <div class="card mb-4">
+        <div class="card-header">Attendance Summary</div>
+        <div class="card-body">
+          <div class="row text-center">
+            <div class="col">
+              <div class="h5 font-weight-bold text-info"><%= salary.attendance?.totalWorkingDays || 0 %></div>
+              <small class="text-muted">Working Days</small>
+            </div>
+            <div class="col">
+              <div class="h5 font-weight-bold text-success"><%= salary.attendance?.presentDays || 0 %></div>
+              <small class="text-muted">Present</small>
+            </div>
+            <div class="col">
+              <div class="h5 font-weight-bold text-warning"><%= salary.attendance?.halfDays || 0 %></div>
+              <small class="text-muted">Half Days</small>
+            </div>
+            <div class="col">
+              <div class="h5 font-weight-bold text-primary"><%= salary.attendance?.leaveDays || 0 %></div>
+              <small class="text-muted">Leaves</small>
+            </div>
+            <div class="col">
+              <div class="h5 font-weight-bold text-danger"><%= salary.attendance?.absentDays || 0 %></div>
+              <small class="text-muted">Absent</small>
+            </div>
+            <div class="col">
+              <div class="h5 font-weight-bold text-secondary"><%= salary.attendance?.weekends || 0 %></div>
+              <small class="text-muted">Weekends</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Daily Attendance -->
+      <div class="card mb-4">
+        <div class="card-header">Daily Attendance</div>
+        <div class="card-body">
+          <div class="row">
+            <% fullMonthDates.forEach(day => { %>
+              <div class="col-md-2 mb-2">
+                <div class="p-2 text-center rounded border
+                  <%= day.status === 'present'  ? 'bg-success text-white'  :
+                      day.status === 'half-day' ? 'bg-warning text-dark'   :
+                      day.status === 'weekend'  ? 'bg-secondary text-white':
+                                                  'bg-danger text-white' %>">
+                  <div><strong><%= day.date %></strong></div>
+                  <div style="font-size:12px; text-transform: capitalize;">
+                    <%= day.status %>
+                  </div>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Salary Calculation Summary -->
+      <div class="card mb-4">
+        <div class="card-header bg-light font-weight-bold">
+          <i class="fas fa-calculator mr-1"></i> Salary Calculation Summary
+        </div>
+        <div class="card-body p-0">
+          <table class="table table-bordered mb-0">
+            <tbody>
+
+              <!-- EARNINGS -->
+              <tr class="table-light">
+                <td colspan="2" class="font-weight-bold text-success">Earnings</td>
+              </tr>
+              <tr>
+                <td>Basic Salary <small class="text-muted">(includes HRA, Travel, Other as breakdown)</small></td>
+                <td class="text-right">₹ <%= basicSalary.toLocaleString("en-IN") %></td>
+              </tr>
+              <% if (hra > 0) { %>
+              <tr>
+                <td class="text-muted pl-4">&nbsp;&nbsp;&nbsp;↳ HRA <small>(breakdown of basic)</small></td>
+                <td class="text-right text-muted">₹ <%= hra.toLocaleString("en-IN") %></td>
+              </tr>
+              <% } %>
+              <% if (travel > 0) { %>
+              <tr>
+                <td class="text-muted pl-4">&nbsp;&nbsp;&nbsp;↳ Travel Allowance <small>(breakdown of basic)</small></td>
+                <td class="text-right text-muted">₹ <%= travel.toLocaleString("en-IN") %></td>
+              </tr>
+              <% } %>
+              <% if (otherAllow > 0) { %>
+              <tr>
+                <td class="text-muted pl-4">&nbsp;&nbsp;&nbsp;↳ Other Allowance <small>(breakdown of basic)</small></td>
+                <td class="text-right text-muted">₹ <%= otherAllow.toLocaleString("en-IN") %></td>
+              </tr>
+              <% } %>
+              <tr>
+                <td>Bonus</td>
+                <td class="text-right">₹ <%= bonus.toLocaleString("en-IN") %></td>
+              </tr>
+              <tr class="table-success">
+                <td class="font-weight-bold">
+                  Total Earnings
+                  <small class="text-muted font-weight-normal">(Basic + Bonus only)</small>
+                </td>
+                <td class="text-right font-weight-bold">
+                  ₹ <%= totalEarnings.toLocaleString("en-IN") %>
+                </td>
+              </tr>
+
+              <!-- DEDUCTIONS -->
+              <tr class="table-light">
+                <td colspan="2" class="font-weight-bold text-danger">Deductions</td>
+              </tr>
+              <tr>
+                <td>
+                  Absent Deduction (<%= salary.attendance?.absentDays || 0 %> days
+                  <% if (salary.perDaySalary) { %>
+                    × ₹<%= salary.perDaySalary.toLocaleString("en-IN") %>/day
+                  <% } %>)
+                </td>
+                <td class="text-right text-danger">
+                  - ₹ <%= absentDeduction.toLocaleString("en-IN") %>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  Half Day Deduction (<%= salary.attendance?.halfDays || 0 %> days
+                  <% if (salary.perDaySalary) { %>
+                    × ₹<%= Math.round(salary.perDaySalary / 2).toLocaleString("en-IN") %>/half-day
+                  <% } %>)
+                </td>
+                <td class="text-right text-danger">
+                  - ₹ <%= halfDayDeduction.toLocaleString("en-IN") %>
+                </td>
+              </tr>
+              <tr>
+                <td>Other Deductions</td>
+                <td class="text-right text-danger">
+                  - ₹ <%= otherDeduction.toLocaleString("en-IN") %>
+                </td>
+              </tr>
+              <tr class="table-danger">
+                <td class="font-weight-bold">Total Deductions</td>
+                <td class="text-right font-weight-bold text-danger">
+                  - ₹ <%= totalDeductions.toLocaleString("en-IN") %>
+                </td>
+              </tr>
+
+              <!-- NET SALARY -->
+              <tr class="table-primary">
+                <td class="font-weight-bold h6">Net Payable Salary</td>
+                <td class="text-right font-weight-bold h6 text-primary">
+                  ₹ <%= (salary.netSalary || 0).toLocaleString("en-IN") %>
+                </td>
+              </tr>
+
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Payment Status -->
+      <div class="card mb-4">
+        <div class="card-header">Payment Status</div>
+        <div class="card-body text-center">
+
+          <% if (salary.paymentStatus === "paid") { %>
+            <span class="badge badge-success p-2" style="font-size:16px;">
+              <i class="fas fa-check-circle mr-1"></i> Paid
+            </span>
+            <% if (salary.paidDate) { %>
+              <p class="mt-2 mb-0">
+                Paid on: <strong><%= new Date(salary.paidDate).toLocaleDateString("en-IN") %></strong>
+              </p>
+            <% } %>
+          <% } else { %>
+            <span class="badge badge-warning p-2" style="font-size:16px;">
+              <i class="fas fa-clock mr-1"></i> Unpaid
+            </span>
+          <% } %>
+
+        </div>
+      </div>
+
+      <!-- Remarks -->
+      <% if (salary.remarks) { %>
+        <div class="card mb-4">
+          <div class="card-header">Remarks</div>
+          <div class="card-body"><%= salary.remarks %></div>
+        </div>
+      <% } %>
+
+      <!-- Actions -->
+      <div class="text-right mb-4">
+        <a href="/salary-ledger-list" class="btn btn-secondary mr-2">
+          <i class="fas fa-arrow-left mr-1"></i> Back to List
+        </a>
+        <a href="/edit-salary-ledger/<%= salary._id %>" class="btn btn-primary">
+          <i class="fas fa-edit mr-1"></i> Edit Ledger
+        </a>
+      </div>
+
+    </div>
+  </main>
+  <%- include("../../partials/footer") %>
+</div>

@@ -1,0 +1,405 @@
+<%- include("../../partials/head") %>
+
+<style>
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 60px;
+  height: 34px;
+}
+
+.switch input { 
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ccc;
+  -webkit-transition: .4s;
+  transition: .4s;
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 26px;
+  width: 26px;
+  left: 4px;
+  bottom: 4px;
+  background-color: white;
+  -webkit-transition: .4s;
+  transition: .4s;
+}
+
+input:checked + .slider {
+  background-color: #2196F3;
+}
+
+input:focus + .slider {
+  box-shadow: 0 0 1px #2196F3;
+}
+
+input:checked + .slider:before {
+  -webkit-transform: translateX(26px);
+  -ms-transform: translateX(26px);
+  transform: translateX(26px);
+}
+
+/* Rounded sliders */
+.slider.round {
+  border-radius: 34px;
+}
+
+.slider.round:before {
+  border-radius: 50%;
+}
+</style>
+  <%- include("../../partials/bodyStartWithNavBar/") %>
+    <%- include("../../partials/sideNav") %>
+      <div id="layoutSidenav_content">
+        <main>
+
+          <div class="page-header pb-10 page-header-dark bg-info">
+            <div class="container-fluid">
+              <div class="row align-items-center">
+                <div class="col">
+                  <div class="page-header-content">
+                    <h1 class="page-header-title fs-md-35 fs-20">
+
+                      <div class="page-header-icon"><i class="fad fa-at text-white"></i></div>
+                      <span class=" text-capitalize">
+                        Blogs
+                      </span>
+                    </h1>
+                    <div class="page-header-subtitle fs-md-19 fs-14 text-capitalize">
+                      Add Blogs
+                    </div>
+                  </div>
+                </div>
+                <div class="col-auto mb-md-0 mb-3">
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="container-fluid mt-n10">
+
+
+            <div class="card">
+              <div class="card-header">Add Blog</div>
+              <form data-parsley-validate="" class="form-horizontal form-label-left" novalidate=""
+                action="/add-blog-data" method="post" enctype="multipart/form-data">
+                <div class="sbp-preview">
+                  <div class="sbp-preview-content">
+                    <div class="row mx-0">
+
+                      <div class="col-6" style="display: none;">
+                        <div class="form-group my-3">
+                          <label for="author*" class="control-label text-bold">typename</label></br>
+                          <input value="uploads/blog" placeholder="" class="form-control form-control-solid"
+                            name="typename" id="author" type="text" required>
+                        </div>
+                      </div>
+
+                      <div class="col-6">
+                        <div class="form-group my-3">
+                          <label for="title*" class="control-label text-bold">MainHeading*</label></br>
+                          <input value="" placeholder="Enter MainHeading" class="form-control form-control-solid"
+                            name="title" id="title" type="text" required>
+                        </div>
+                      </div>
+
+                      <div class="col-6">
+                        <div class="form-group my-3">
+                          <label for="pageTitle*" class="control-label text-bold">Page Url Title *</label></br>
+                          <input value="" placeholder="Enter MainHeading" class="form-control form-control-solid"
+                            name="pageTitle" id="pageTitle" type="text" required>
+                        </div>
+                      </div>
+
+                      <div class="col-6">
+                        <div class="form-group my-3">
+                          <label for="titleTag*" class="control-label text-bold">Title Tag*</label></br>
+                          <input value="" placeholder="Enter MainHeading" class="form-control form-control-solid"
+                            name="titleTag" id="titleTag" type="text" required>
+                        </div>
+                      </div>
+
+                      <div class="col-6">
+                        <div class="form-group my-3">
+                          <label for="author*" class="control-label text-bold">Author*</label></br>
+                          <input value="" placeholder="Enter Author" class="form-control form-control-solid"
+                            name="author" id="author" type="text" required>
+                        </div>
+                      </div>
+                      <div class="col-6">
+                        <div class="form-group my-3">
+                          <label for="description*" class="control-label text-bold">Description*</label></br>
+                          <input value="" placeholder="Enter Description" class="form-control form-control-solid"
+                            name="description" id="description" type="text" required>
+                        </div>
+                      </div>
+
+                      <div class="col-6">
+                        <div class="form-group my-3">
+                          <label for="date" class="control-label text-bold">Date*</label>
+                          <input value="" placeholder="Enter Date"
+                            class="form-control form-control-solid datetimepickerget" data-date-format="yyyy-mm-dd"
+                            name="date" type="date" required autocomplete="off">
+                        </div>
+                      </div>
+                      <div class="col-6">
+                        <div class="form-group my-3">
+                          <label for="Team*" class="control-label text-bold">Category*</label>
+                          <select name="category" id=""
+                            class="form-control form-control-solid js-example-basic-multiple">
+                            <option selected value="" disabled>Select Category</option>
+                            <% category.map((title)=>{ %>
+                              <option value="<%= title.type %>">
+                                <%= title.type %>
+                              </option>
+                              <% }) %>
+                          </select>
+                        </div>
+                        <div style="display: flex;align-items: center;">
+                          <label class="control-label text-bold" style="margin-right: 20px;">Status</label>
+                          <label class="switch">
+                            <input 
+                              type="checkbox" 
+                              class="status-toggle" 
+                              name="status">
+                            <span class="slider round"></span>
+                          </label>
+
+                        </div>
+                      </div>
+
+                      <div class="col-md col-sm-4 col-6">
+                        <div class="form-group">
+                          <div class="row justify-content-center py-0">
+                            <h1 class="fs-14 font-weight-bold text-center mt-5 col-12">
+                              Image</h1>
+                            <input type='file' name="image" id="image" accept=".png" class="imageUpload d-none" />
+                            <div class="avatar-upload col-auto position-relative">
+                              <div class="avatar-edit position-absolute right-0px z-index-1 top-2px">
+                                <label
+                                  class="d-grid w-40px h-40px mb-0 rounded-pill bg-white text-success fs-20 shadow pointer font-weight-normal align-items-center justify-content-center"
+                                  for="image"><i class="fad fa-pencil"></i></label>
+                              </div>
+                              <div class="avatar-preview w-100px h-100px position-relative rounded-pill shadow">
+                                <div class="w-100 h-100 rounded-pill" id="image-imagePreview"
+                                  style="background-image: url('/avtar1.png');">
+                                </div>
+                              </div>
+                            </div>
+
+                          </div>
+
+                        </div>
+
+                      </div>
+
+                      <div class="col-12">
+                        <div class="form-group my-3">
+                          <label for="firt-name">Meta*</label>
+                          <textarea required="required" name="meta"
+                            class="form-control form-control-solid" type="text" placeholder="Enter Meta"></textarea>
+                        </div>
+                      </div>
+
+
+                      <div class="col-12">
+                        <div class="form-group my-3">
+                          <label for="firt-name">Blog*</label>
+                          <textarea required="required" name="additionalData"
+                            class="form-control form-control-solid ckeditor" type="text" placeholder="Enter points"
+                            onkeypress='isNumberKey(event)'></textarea>
+                        </div>
+                      </div>
+
+                      <!-- FAQs Section -->
+                      <div class="col-12">
+                        <div class="card my-3">
+                          <div class="card-header bg-light text-bold">Blog FAQs</div>
+                          <div class="card-body">
+                            <div id="faq-container" class="mb-2">
+                              <!-- Dynamic FAQs will be added here -->
+                            </div>
+                            <button type="button" class="btn btn-xs btn-primary font-weight-bold" onclick="addFaqRow()"><i class="fas fa-plus"></i>&nbsp;Add FAQ</button>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="col-12 text-right mt-4 mb-2">
+                        
+                      <!-- <div class="col-4">
+                        <div class="form-group my-3" style="display: flex;align-items: center;">
+                          <label for="schedule" class="control-label text-bold mb-0" style="margin-right: 20px;">Schedule*</label>
+                          <input placeholder="Select schedule date and time"
+                            class="form-control form-control-solid"
+                            name="schedule" type="datetime-local" required autocomplete="off">
+                        </div>
+                      </div> -->
+                        <button class="btn btn-sm btn-success text-uppercase" type="submit"><i
+                            class="far fa-check-circle"></i>&nbsp;Submit</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </form>
+            </div>
+
+          </div>
+        </main>
+        <%- include("../../partials/footer") %>
+
+          <script>
+            let faqIndex = 0;
+            function addFaqRow() {
+              const container = document.getElementById('faq-container');
+              const html = `
+                <div class="row mb-3 faq-row align-items-center" id="faq-row-${faqIndex}">
+                  <div class="col-md-5">
+                    <input type="text" name="faqs[${faqIndex}][question]" class="form-control form-control-solid" placeholder="Enter Question" required />
+                  </div>
+                  <div class="col-md-6">
+                    <textarea name="faqs[${faqIndex}][answer]" class="form-control form-control-solid" placeholder="Enter Answer" rows="2" required></textarea>
+                  </div>
+                  <div class="col-md-1 text-center">
+                    <button type="button" class="btn btn-sm btn-danger rounded-pill" onclick="removeFaqRow(${faqIndex})"><i class="far fa-trash-alt"></i></button>
+                  </div>
+                </div>
+              `;
+              container.insertAdjacentHTML('beforeend', html);
+              faqIndex++;
+            }
+            function removeFaqRow(idx) {
+              const row = document.getElementById(`faq-row-${idx}`);
+              if (row) row.remove();
+            }
+
+            $(window).on('load', function () {
+
+              $('#preloader_admin').hide();
+
+            })
+          </script>
+
+
+
+
+          <script>
+            $(document).ready(function () {
+
+              if ($('#accordionSidenavPages a').hasClass('active')) {
+                $('#accordionSidenavPages a.active').parent().parent().prev('a').removeClass('collapsed');
+                $('#accordionSidenavPages a.active').parent().parent().addClass('show');
+                // console.log(id);
+              } else {
+                $('#takeonebar').addClass('slamdown');
+              }
+            });
+
+          </script>
+
+
+          </script>
+
+
+
+          <script>
+            function readURL(input) {
+              if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                  $('#' + input.id + '-imagePreview').css('background-image', 'url(' + e.target.result + ')');
+                  $('#' + input.id + '-imagePreview').hide();
+                  $('#' + input.id + '-imagePreview').fadeIn(650);
+                }
+                reader.readAsDataURL(input.files[0]);
+              }
+            }
+            $(".imageUpload").change(function () {
+              readURL(this);
+            });
+          </script>
+
+
+
+
+
+
+          <!-- <script>
+  // This is only for the Inputs to work dynamically
+
+function setTheme(H, inputType) {
+// Convert hex to RGB first
+let r = 0, g = 0, b = 0;
+if (H.length == 4) {
+  r = "0x" + H[1] + H[1];
+  g = "0x" + H[2] + H[2];
+  b = "0x" + H[3] + H[3];
+} else if (H.length == 7) {
+  r = "0x" + H[1] + H[2];
+  g = "0x" + H[3] + H[4];
+  b = "0x" + H[5] + H[6];
+}
+// Then to HSL
+r /= 255;
+g /= 255;
+b /= 255;
+let cmin = Math.min(r,g,b),
+    cmax = Math.max(r,g,b),
+    delta = cmax - cmin,
+    h = 0,
+    s = 0,
+    l = 0;
+
+if (delta == 0)
+  h = 0;
+else if (cmax == r)
+  h = ((g - b) / delta) % 6;
+else if (cmax == g)
+  h = (b - r) / delta + 2;
+else
+  h = (r - g) / delta + 4;
+
+h = Math.round(h * 60);
+
+if (h < 0)
+  h += 360;
+
+l = (cmax + cmin) / 2;
+s = delta == 0 ? 0 : delta / (1 - Math.abs(2 * l - 1));
+s = +(s * 100).toFixed(1);
+l = +(l * 100).toFixed(1);
+
+document.documentElement.style.setProperty(`--${inputType}-color-h`, h);
+document.documentElement.style.setProperty(`--${inputType}-color-s`, s + '%');
+document.documentElement.style.setProperty(`--${inputType}-color-l`, l + '%');
+
+hsl = h + ' ' + s + ' ' + l + '';
+
+//   $('#'+inputType+'-color-input').val( hsl );
+
+$('input[name="input[' + inputType + '_hsl]"').val( hsl );
+}
+
+const inputs = ['primary', 'secondary', 'info', 'success', 'danger', 'warning', 'muted', 'dark', 'light', 'black', 'white', 'blue','indigo', 'purple', 'pink', 'red', 'orange','yellow', 'green', 'teal', 'cyan', 'gray', 'graydark'];
+
+inputs.forEach((inputType) => {
+document.querySelector(`#${inputType}-color-input`)
+  .addEventListener('change', (e) => {
+  setTheme(e.target.value, inputType);
+
+});
+
+});
+
+</script> -->

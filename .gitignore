@@ -1,0 +1,81 @@
+# Dependencies
+node_modules/
+jspm_packages/
+web_modules/
+
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+!.env.sample
+*.pem
+*.key
+*.cert
+*.crt
+*firebase-service-account*.json
+serviceAccountKey*.json
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Uploads & User generated content
+uploads/
+public/uploads/
+src/uploads/
+src/public/uploads/
+!uploads/.gitkeep
+!public/uploads/.gitkeep
+!src/uploads/.gitkeep
+!src/public/uploads/.gitkeep
+public/
+
+# Runtime & Process files
+pids/
+*.pid
+*.seed
+*.pid.lock
+
+# Coverage & Testing
+coverage/
+.nyc_output/
+
+# Build & Cache
+dist/
+build/
+.cache/
+.temp/
+tmp/
+temp/
+.eslintcache
+
+# Editor & IDE directories
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+*.swo
+*.sw?
+*~
+
+# Operating System files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini

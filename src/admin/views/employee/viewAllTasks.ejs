@@ -1,0 +1,248 @@
+<%- include("../../partials/head") %>
+<%- include("../../partials/bodyStartWithNavBar") %>
+<%- include("../../partials/sideNav") %>
+<%- include("../../partials/alertMsg") %>
+
+<div id="layoutSidenav_content">
+    <main>
+
+        <!-- PAGE HEADER -->
+        <div class="page-header pb-10 page-header-dark bg-info">
+            <div class="container-fluid">
+                <div class="d-flex justify-content-between align-items-center flex-wrap">
+                    
+                    <div>
+                        <h1 class="page-header-title">
+                            <i class="fad fa-project-diagram mr-2"></i>
+                            Project Manager
+                        </h1>
+                        <div class="page-header-subtitle">
+                            All Projects / Tasks
+                        </div>
+                    </div>
+
+                    <a href="/add-task" class="btn btn-light font-weight-bold text-primary">
+                        <i class="fad fa-plus-circle"></i> Add Task
+                    </a>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- CONTENT -->
+        <div class="container-fluid mt-n10">
+
+            <div class="card shadow-sm border-0 mb-4">
+                
+                <!-- CARD HEADER -->
+                <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+                    <h6 class="mb-0 font-weight-bold text-primary">
+                        <i class="fad fa-tasks mr-2"></i>All Tasks
+                    </h6>
+                    <span class="badge badge-pill badge-primary px-3 py-2">
+                        <%= tasks.length %> Tasks
+                    </span>
+                </div>
+
+                <!-- CARD BODY -->
+                <div class="card-body p-3">
+                    <div class="table-responsive">
+
+                        <table class="table table-hover align-middle" id="tasksTable">
+                            
+                            <thead class="thead-light">
+                                <tr>
+                                    <th>S.No</th>
+                                    <th>Task</th>
+                                    <th>Description</th>
+                                    <th class="text-center">Status</th>
+                                    <th>Created By</th>
+                                    <th>Team Lead</th>
+                                    <th>Date</th>
+                                    <th class="text-center">Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                <% if (tasks && tasks.length > 0) { %>
+
+                                    <% tasks.forEach(function(task, index) { %>
+                                        <tr class="task-row">
+
+                                            <td class="text-muted">
+                                                <%= index + 1 %>
+                                            </td>
+
+                                            <td>
+                                                <div class="font-weight-bold text-dark">
+                                                    <%= task.name %>
+                                                </div>
+                                            </td>
+
+                                            <td class="text-muted small">
+                                                <%= task.description || 'No description' %>
+                                            </td>
+
+                                            <td class="text-center">
+                                                <% if (task.isActive) { %>
+                                                    <span class="badge badge-success badge-pill px-3">
+                                                        ● Active
+                                                    </span>
+                                                <% } else { %>
+                                                    <span class="badge badge-secondary badge-pill px-3">
+                                                        ● Inactive
+                                                    </span>
+                                                <% } %>
+                                            </td>
+
+                                            <td>
+                                                <% if (task.adminname && task.adminname) { %>
+                                                    <div class="d-flex align-items-center">
+                                                        <div class="avatar-sm bg-info text-white rounded-circle mr-2 d-flex align-items-center justify-content-center">
+                                                            <%= task.adminname.charAt(0).toUpperCase() %>
+                                                        </div>
+                                                        <span><%= task.adminname %></span>
+                                                    </div>
+                                                <% } else if (task.teamlead && task.teamlead) { %>
+                                                    
+                                                    <div class="d-flex align-items-center">
+                                                        <div class="avatar-sm bg-info text-white rounded-circle mr-2 d-flex align-items-center justify-content-center">
+                                                            <%= task.teamlead.charAt(0).toUpperCase() %>
+                                                        </div>
+                                                        <span><%= task.teamlead %></span>
+                                                    </div>
+                                                <% } else {%>
+                                                    <span class="text-muted">—</span>
+                                                <% } %>
+                                            </td>
+
+                                              <td>
+                                                <% if (task.teamlead && task.teamlead) { %>
+                                                    <div class="d-flex align-items-center">
+                                                        <div class="avatar-sm bg-info text-white rounded-circle mr-2 d-flex align-items-center justify-content-center">
+                                                            <%= task.teamlead.charAt(0).toUpperCase() %>
+                                                        </div>
+                                                        <span><%= task.teamlead %></span>
+                                                    </div>
+                                                <% } else { %>
+                                                    <span class="text-muted">—</span>
+                                                <% } %>
+                                            </td>
+
+                                            <td class="text-muted small">
+                                                <%= new Date(task.createdAt).toLocaleDateString('en-IN', {
+                                                    day: '2-digit',
+                                                    month: 'short',
+                                                    year: 'numeric'
+                                                }) %>
+                                            </td>
+
+                                            <td class="text-center">
+                                                <a href="/edit-task/<%= task._id %>" 
+                                                   class="btn btn-sm btn-outline-primary"
+                                                   title="Edit">
+                                                    <i class="fad fa-edit"></i>
+                                                </a>
+                                            </td>
+
+                                        </tr>
+                                    <% }); %>
+
+                                <% } else { %>
+
+                                    <tr>
+                                        <td colspan="7" class="text-center py-5 text-muted">
+                                            <i class="fad fa-inbox fa-2x mb-2 d-block"></i>
+                                            No tasks found
+                                            <a href="/add-task" class="d-block mt-2 text-info">
+                                                + Add your first task
+                                            </a>
+                                        </td>
+                                    </tr>
+
+                                <% } %>
+                            </tbody>
+
+                        </table>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <%- include("../../partials/footer") %>
+</div>
+
+<!-- SCRIPTS -->
+<script>
+    $(window).on('load', function () {
+        $('#preloader_admin').hide();
+    });
+
+    $(document).ready(function () {
+
+        // Sidebar active fix
+        if ($('#accordionSidenavPages a').hasClass('active')) {
+            $('#accordionSidenavPages a.active')
+                .parent().parent().prev('a')
+                .removeClass('collapsed');
+            $('#accordionSidenavPages a.active')
+                .parent().parent()
+                .addClass('show');
+        }
+
+        // DataTable
+        if ($.fn.DataTable) {
+            $('#tasksTable').DataTable({
+                responsive: true,
+                searching: true,
+                pageLength: 10,
+                lengthChange: false,
+                order: [[5, 'desc']],
+                dom: '<"d-flex justify-content-between mb-2"f>rt<"d-flex justify-content-between mt-2"lip>',
+                language: {
+                    search: "",
+                    searchPlaceholder: "Search tasks...",
+                    emptyTable: "No tasks available"
+                }
+            });
+        }
+    });
+</script>
+
+<!-- CUSTOM STYLES -->
+<style>
+    .task-row:hover {
+        background-color: #f8f9fc;
+        transition: 0.2s ease;
+    }
+
+    .avatar-sm {
+        width: 32px;
+        height: 32px;
+        font-size: 14px;
+        font-weight: bold;
+    }
+
+    .table td, .table th {
+        vertical-align: middle;
+        padding: 12px 10px;
+    }
+
+    .badge-pill {
+        font-size: 12px;
+        font-weight: 500;
+    }
+
+    .card {
+        border-radius: 10px;
+    }
+
+    .btn-outline-primary:hover {
+        background-color: #4e73df;
+        color: #fff;
+    }
+</style>

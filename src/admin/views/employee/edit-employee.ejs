@@ -1,0 +1,286 @@
+<%- include("../../partials/head") %>
+  <%- include("../../partials/bodyStartWithNavBar/") %>
+    <%- include("../../partials/sideNav") %>
+
+      <div id="layoutSidenav_content">
+        <main>
+          <%- include("../../partials/alertMsg") %>
+
+            <!-- PAGE HEADER -->
+            <div class="page-header pt-4 pb-4 page-header-dark bg-info">
+              <div class="container-fluid">
+                <div class="row align-items-center">
+
+                  <div class="col">
+                    <h1 class="page-header-title text-white mb-1">
+                      <i class="fad fa-users mr-2"></i> Employee Manager
+                    </h1>
+                    <div class="page-header-subtitle text-white">
+                      Edit Employee
+                    </div>
+                  </div>
+
+                  <div class="col-auto">
+                    <a href="/employee-view"
+                      class="btn btn-light btn-sm font-weight-bold text-uppercase text-primary shadow-sm">
+                      <i class="fa fa-list mr-1"></i> View Employees
+                    </a>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+
+            <!-- CONTENT -->
+            <div class="container-fluid mt-5">
+              <div class="card mb-4">
+                <div class="card-header">
+                  Edit Employee
+                </div>
+
+                <div class="card-body">
+                  <form action="/employee-update/<%= employee._id %>" method="post" data-parsley-validate>
+
+                    <div class="row">
+
+                      <!-- Name -->
+                      <div class="col-md-6">
+                        <div class="form-group">
+                          <label class="font-weight-semibold">Full Name *</label>
+                          <input type="text" name="name" class="form-control" value="<%= employee.name %>" required>
+                        </div>
+                      </div>
+
+                      <!-- Email -->
+                      <div class="col-md-6">
+                        <div class="form-group">
+                          <label class="font-weight-semibold">Email *</label>
+                          <input type="email" name="email" class="form-control" value="<%= employee.email %>" required>
+                        </div>
+                      </div>
+
+                      <!-- Email -->
+                      <div class="col-md-6">
+                        <div class="form-group">
+                          <label class="font-weight-semibold">Password *</label>
+                          <input type="text" name="password" class="form-control" value="<%= employee.password %>" required>
+                        </div>
+                      </div>
+                      <!--------Personal Email-->
+                      <div class="col-md-6">
+                        <div class="form-group">
+                          <label class="font-weight-semibold">Personal Email *</label>
+                          <input type="email" name="personalEmail" class="form-control" value="<%= employee.personalEmail %>" required>
+                        </div>
+                      </div>
+                      <!-- Blood Group -->
+                      <div class="col-md-6">
+                        <div class="form-group  
+">
+                          <label class="font-weight-semibold">
+                            Blood Group
+                          </label>
+                          <input type="text" name="bloodGroup" class="form-control" maxlength="3" value="<%= employee.bloodGroup %>">
+                        </div>
+                      </div>
+                      
+
+                      <!-- Joining Date -->
+                      <div class="col-md-6">
+                        <div class="form-group">
+                          <label class="font-weight-semibold">
+                            Joining Date <span class="text-danger">*</span>
+                          </label>
+                          <input type="date" name="joiningDate" class="form-control"
+                            value="<%= employee.joiningDate ? employee.joiningDate.toISOString().split('T')[0] : '' %>"
+                            required>
+                        </div>
+                      </div>
+
+
+                      <!-- Phone -->
+                      <div class="col-md-6">
+                        <div class="form-group">
+                          <label class="font-weight-semibold">Phone</label>
+                          <input type="text" name="phone" class="form-control" value="<%= employee.phone %>">
+                        </div>
+                      </div>
+
+                      <!-- Designation (Department list) -->
+                      <div class="col-md-6">
+                        <div class="form-group">
+                          <label class="font-weight-semibold">
+                            Designation*
+                          </label>
+                          <input type="text" name="designation" id="designation" class="form-control"
+                            value="<%= employee.designation %>" required>
+                        </div>
+                      </div>
+                      <div class="col-md-6">
+                        <div class="form-group">
+                          <label class="font-weight-semibold">
+                            Employee ID*
+                          </label>
+                          <input type="text" name="employeeId" id="employeeId" class="form-control"
+                            value="<%= employee.employeeId %>" required>
+                        </div>
+                      </div>
+
+                      <!-- Department -->
+                      <div class="col-md-6">
+                        <div class="form-group">
+                          <label class="font-weight-semibold">Department *</label>
+                          <select name="departmentId" class="form-control" required>
+                            <option value="">Select Department</option>
+                            <% departments.forEach(dep=> { %>
+                              <option value="<%= dep._id %>" <%=employee.departmentId.toString()===dep._id.toString()
+                                ? 'selected' : '' %>>
+                                <%= dep.name %>
+                              </option>
+                              <% }) %>
+                          </select>
+                        </div>
+                      </div>
+
+                      <!-- Status -->
+                      <div class="col-md-6">
+                        <div class="form-group">
+                          <label class="font-weight-semibold">Status</label>
+                          <select name="status" class="form-control">
+                            <option value="active" <%=employee.status==='active' ? 'selected' : '' %>>Active</option>
+                            <option value="inactive" <%=employee.status==='inactive' ? 'selected' : '' %>>Inactive
+                            </option>
+                          </select>
+                        </div>
+                      </div>
+                      <!-- Assign Team Lead -->
+<div class="col-md-6">
+  <div class="form-group">
+    <label class="font-weight-semibold">
+      Assign Team Lead
+    </label>
+    <select name="teamLeadId" id="teamLeadSelect" class="form-control">
+      <option value="">Select Team Lead</option>
+
+      <% teamLeads.forEach(lead => { %>
+        <option value="<%= lead._id %>"
+          <%= employee.teamLeadId && employee.teamLeadId.toString() === lead._id.toString() ? 'selected' : '' %>>
+          <%= lead.name %>
+        </option>
+      <% }) %>
+
+    </select>
+  </div>
+</div>
+
+<!-- Make Team Lead -->
+<div class="col-md-6">
+  <div class="form-group">
+    <label class="font-weight-semibold d-block">
+      Make Team Lead?
+    </label>
+
+    <div class="custom-control custom-radio custom-control-inline">
+      <input type="radio" id="leadYes" name="isTeamLead" value="true"
+        class="custom-control-input"
+        <%= employee.isTeamLead ? 'checked' : '' %>>
+      <label class="custom-control-label" for="leadYes">Yes</label>
+    </div>
+
+    <div class="custom-control custom-radio custom-control-inline">
+      <input type="radio" id="leadNo" name="isTeamLead" value="false"
+        class="custom-control-input"
+        <%= !employee.isTeamLead ? 'checked' : '' %>>
+      <label class="custom-control-label" for="leadNo">No</label>
+    </div>
+
+  </div>
+</div>
+
+<!-- Salary Structure -->
+<div class="col-12">
+  <hr>
+  <h6 class="font-weight-bold text-info mb-3">
+    <i class="fas fa-money-bill mr-1"></i> Salary Structure
+  </h6>
+</div>
+
+<div class="col-md-6">
+  <div class="form-group">
+    <label class="font-weight-semibold">Basic Salary</label>
+    <input type="number" name="salaryDetails[basicSalary]" class="form-control" min="0"
+      value="<%= employee.salaryDetails ? employee.salaryDetails.basicSalary || '' : '' %>">
+  </div>
+</div>
+
+<div class="col-md-6">
+  <div class="form-group">
+    <label class="font-weight-semibold">Bonus</label>
+    <input type="number" name="salaryDetails[bonus]" class="form-control" min="0"
+      value="<%= employee.salaryDetails ? employee.salaryDetails.bonus || '' : '' %>">
+  </div>
+</div>
+
+<div class="col-md-4">
+  <div class="form-group">
+    <label class="font-weight-semibold">HRA</label>
+    <input type="number" name="salaryDetails[allowances][hra]" class="form-control" min="0"
+      value="<%= employee.salaryDetails && employee.salaryDetails.allowances ? employee.salaryDetails.allowances.hra || '' : '' %>">
+  </div>
+</div>
+
+<div class="col-md-4">
+  <div class="form-group">
+    <label class="font-weight-semibold">Travel Allowance</label>
+    <input type="number" name="salaryDetails[allowances][travel]" class="form-control" min="0"
+      value="<%= employee.salaryDetails && employee.salaryDetails.allowances ? employee.salaryDetails.allowances.travel || '' : '' %>">
+  </div>
+</div>
+
+<div class="col-md-4">
+  <div class="form-group">
+    <label class="font-weight-semibold">Other Allowance</label>
+    <input type="number" name="salaryDetails[allowances][other]" class="form-control" min="0"
+      value="<%= employee.salaryDetails && employee.salaryDetails.allowances ? employee.salaryDetails.allowances.other || '' : '' %>">
+  </div>
+</div>
+
+
+                      <!-- Submit -->
+                      <div class="col-12 text-right mt-3">
+                        <button type="submit" class="btn btn-success btn-sm text-uppercase shadow-sm">
+                          <i class="far fa-save mr-1"></i> Update
+                        </button>
+                      </div>
+
+                    </div>
+
+                  </form>
+                </div>
+              </div>
+            </div>
+
+        </main>
+        <%- include("../../partials/footer") %>
+      </div>
+      <script>
+  const leadYes = document.getElementById("leadYes");
+  const leadNo = document.getElementById("leadNo");
+  const teamLeadSelect = document.getElementById("teamLeadSelect");
+
+  function toggleTeamLead() {
+    if (leadYes.checked) {
+      // Disable dropdown & remove selection
+      teamLeadSelect.disabled = true;
+      teamLeadSelect.value = "";
+    } else {
+      teamLeadSelect.disabled = false;
+    }
+  }
+
+  leadYes.addEventListener("change", toggleTeamLead);
+  leadNo.addEventListener("change", toggleTeamLead);
+
+  // Run on page load
+  toggleTeamLead();
+</script>

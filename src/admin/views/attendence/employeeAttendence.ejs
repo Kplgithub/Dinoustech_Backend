@@ -1,0 +1,190 @@
+<%- include("../../partials/head") %>
+<%- include("../../partials/bodyStartWithNavBar") %>
+<%- include("../../partials/sideNav") %>
+
+<div id="layoutSidenav_content">
+  <main>
+
+    <!-- HEADER -->
+    <div class="page-header pt-4 pb-4 bg-primary text-white">
+      <div class="container-fluid">
+        <h1 class="mb-1">
+          <i class="fas fa-clock mr-2"></i>  Attendance
+        </h1>
+        <div>View Todays attendance</div>
+      </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="container-fluid mt-4">
+      <div class="card">
+        <div class="card-header">
+          Attendance Records
+        </div>
+
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-bordered table-hover"
+                   id="attendanceTable"
+                   width="100%">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Designation</th>
+                  <th>Date</th>
+                  <th>Clock In</th>
+                  <th>Clock In Location</th>
+                  <th>Clock Out</th>
+                  <th>Clock Out Location</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <%- include("../../partials/footer") %>
+</div>
+
+<script>
+$(document).ready(function () {
+
+  $('#attendanceTable').DataTable({
+    processing: true,
+    serverSide: false,
+    searching: false,
+    ajax: {
+      url: "/getTodayAttendance",  
+      type: "GET",
+      dataSrc: function(res) {
+        return res.attendance || [];
+      }
+    },
+    columns: [
+      // Employee Name
+      {
+        data: "employeeName",
+        render: function(data) {
+          return data || "-";
+        }
+      },
+      // Email
+      {
+        data: "email",
+        render: function(data) {
+          return data || "-";
+        }
+      },
+      // Designation
+      {
+        data: "designation",
+        render: function(data) {
+          return data || "-";
+        }
+      },
+
+      // Date
+      {
+        data: "date",
+        render: function(data) {
+          return data || "-";
+        }
+      },
+
+      // // Clock In Time
+      // {
+      //   data: "clockInTime",
+      //   render: function(data) {
+      //     return data
+      //       ? new Date(data).toLocaleTimeString("en-IN")
+      //       : "-";
+      //   }
+      // },
+
+      {
+  data: "clockInTime",
+  render: function(data) {
+    if (!data) return "-";
+    // Extract time directly from ISO string, ignoring timezone
+    const timePart = data.split("T")[1];          // "09:26:15.000Z"
+    const [hours, minutes, seconds] = timePart.split(":");
+    const h = parseInt(hours);
+    const ampm = h >= 12 ? "PM" : "AM";
+    const h12 = h % 12 || 12;
+    return `${h12}:${minutes}:${seconds.split(".")[0]} ${ampm}`;
+  }
+},
+
+
+      // Clock In Address
+      {
+        data: "clockInAddress",
+        render: function(data) {
+          if (!data) return "-";
+          return data.split(",").slice(0,3).join(",");
+        }
+      },
+
+      // Clock Out Time
+      // {
+      //   data: "clockOutTime",
+      //   render: function(data) {
+      //     return data
+      //       ? new Date(data).toLocaleTimeString("en-IN")
+      //       : "-";
+      //   }
+      // },
+
+
+{
+  data: "clockOutTime",
+  render: function(data) {
+    if (!data) return "-";
+    const timePart = data.split("T")[1];
+    const [hours, minutes, seconds] = timePart.split(":");
+    const h = parseInt(hours);
+    const ampm = h >= 12 ? "PM" : "AM";
+    const h12 = h % 12 || 12;
+    return `${h12}:${minutes}:${seconds.split(".")[0]} ${ampm}`;
+  }
+},
+
+      // Clock Out Address
+      {
+        data: "clockOutAddress",
+        render: function(data) {
+          if (!data) return "-";
+          return data.split(",").slice(0,3).join(",");
+        }
+      },
+
+      // Status
+      {
+        data: "status",
+        render: function(data) {
+          if (data === "present") {
+            return '<span class="badge badge-success">Present</span>';
+          }
+          if (data === "half-day") {
+            return '<span class="badge badge-warning">Half Day</span>';
+          }
+          return '<span class="badge badge-danger">Absent</span>';
+        }
+      }
+
+    ],
+    order: [[0, "desc"]],
+    language: {
+      zeroRecords: "No attendance records found"
+    }
+  });
+
+});
+</script>

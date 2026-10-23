@@ -1,0 +1,230 @@
+<%- include("../../partials/head") %>
+<%- include("../../partials/bodyStartWithNavBar") %>
+<%- include("../../partials/sideNav") %>
+<%- include("../../partials/alertMsg") %>
+
+<div id="layoutSidenav_content">
+<main>
+
+<!-- HEADER -->
+<div class="page-header pt-4 pb-4 bg-info text-white">
+  <div class="container-fluid d-flex justify-content-between">
+    <h3>Employee Manager</h3>
+    <a href="/employee-add" class="btn btn-light btn-sm">Add Employee</a>
+  </div>
+</div>
+
+<div class="container-fluid mt-4">
+<div class="card">
+<div class="card-header">Employee List</div>
+<div class="card-body">
+
+  <!-- FILTERS -->
+  <div class="row mb-3">
+    <div class="col-md-3">
+      <input type="text" id="searchInput" class="form-control" placeholder="Search employee">
+    </div>
+    <div class="col-md-3">
+      <select id="departmentFilter" class="form-control">
+        <option value="">All Departments</option>
+        <% departments.forEach(dep => { %>
+          <option value="<%= dep._id %>"><%= dep.name %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <select id="statusFilter" class="form-control">
+        <option value="">All Status</option>
+        <option value="active">Active</option>
+        <option value="inactive">Inactive</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <button id="resetFilter" class="btn btn-secondary w-100">Reset</button>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-responsive">
+    <table class="table table-bordered table-striped table-hover nowrap" id="employee_datatable" style="width:100%">
+      <thead>
+        <tr>
+          <th>S.No</th>
+          <th>Name</th>
+          <th>Employee ID</th>
+          <th>Team Lead</th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>Designation</th>
+          <th>Department</th>
+          <th>Status</th>
+          <th>Joining Date</th>
+          <th>System</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+    </table>
+  </div>
+
+</div>
+</div>
+</div>
+
+</main>
+<%- include("../../partials/footer") %>
+</div>
+<style>
+  #employee_datatable th,
+#employee_datatable td {
+  white-space: nowrap;
+}
+</style>
+
+
+
+<!-- ===== SCRIPTS ===== -->
+<script>
+$(document).ready(function () {
+
+  /* ---------- DataTable ---------- */
+  const table = $('#employee_datatable').DataTable({
+    processing: true,
+    serverSide: true,
+    ordering: false,
+    searching: false,
+  scrollX: true, 
+    ajax: {
+      url: "/employee-data-table",
+      type: "POST",
+      data: function (d) {
+        d.searchValue = $("#searchInput").val();
+        d.departmentId = $("#departmentFilter").val();
+        d.status = $("#statusFilter").val();
+      }
+    },
+
+    columns: [
+      { data: "count" },
+      { data: "name" },
+      { data: "employeeId" },
+       { data: "isTeamLead" },
+      { data: "email" },
+      { data: "phone" },
+      { data: "designation" },
+      { data: "department" },
+     
+      {
+        data: "status",
+        render: function (data) {
+          return data === "active"
+            ? '<span class="badge badge-success">Active</span>'
+            : '<span class="badge badge-danger">Inactive</span>';
+        }
+      },
+      { data: "joiningDate" },
+      { data: "systemStatus" },
+      { data: "action" }
+    ]
+  });
+
+  /* ---------- Filter events ---------- */
+  $("#searchInput").keyup(function () { table.ajax.reload(); });
+  $("#departmentFilter, #statusFilter").change(function () { table.ajax.reload(); });
+  $("#resetFilter").click(function () {
+    $("#searchInput").val("");
+    $("#departmentFilter").val("");
+    $("#statusFilter").val("");
+    table.ajax.reload();
+  });
+
+  /* ---------- Open Assign Modal ---------- */
+  $(document).on("click", ".openSystemModal", function () {
+    const employeeId = $(this).data("id");
+
+    // Reset form fields and store employee ID
+    $("#modalEmployeeId").val(employeeId);
+    $("#assetName").val("");
+    $("#assetCategory").val("");
+    $("#assetTag").val("");
+    $("#serialNumber").val("");
+    $("#assetDescription").val("");
+
+    $("#systemModal").modal("show");
+  });
+
+  /* ---------- Submit Assign ---------- */
+  $("#assignSystemBtn").click(function () {
+    const employeeId  = $("#modalEmployeeId").val();
+    const name        = $("#assetName").val().trim();
+    const category    = $("#assetCategory").val();
+    const assetTag    = $("#assetTag").val().trim();
+    const serialNumber = $("#serialNumber").val().trim();
+    const description = $("#assetDescription").val().trim();
+
+    // Basic validation
+    if (!name) {
+      Swal.fire("Validation", "Asset name is required.", "warning");
+      return;
+    }
+    if (!category) {
+      Swal.fire("Validation", "Please select a category.", "warning");
+      return;
+    }
+
+    // Disable button to prevent double-submit
+    $("#assignSystemBtn").prop("disabled", true).text("Assigning...");
+
+    $.post("/asset-create-assign", {
+      employeeId,
+      name,
+      category,
+      assetTag,
+      serialNumber,
+      description
+    }, function (res) {
+
+      $("#assignSystemBtn").prop("disabled", false).text("Assign");
+
+      if (res.success) {
+        $("#systemModal").modal("hide");
+        Swal.fire("Success", res.message, "success");
+        table.ajax.reload(null, false);
+      } else {
+        Swal.fire("Error", res.message, "error");
+      }
+
+    }).fail(function () {
+      $("#assignSystemBtn").prop("disabled", false).text("Assign");
+      Swal.fire("Error", "Something went wrong. Please try again.", "error");
+    });
+  });
+
+  /* ---------- Unassign System ---------- */
+  $(document).on("click", ".unassignSystem", function () {
+    const employeeId = $(this).data("id");
+
+    Swal.fire({
+      title: "Unassign System?",
+      text: "This will mark the asset as available.",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#d33",
+      confirmButtonText: "Unassign"
+    }).then((result) => {
+      if (result.isConfirmed) {
+        $.post(`/employee-unassign-system/${employeeId}`, function (res) {
+          if (res.success) {
+            Swal.fire("Success", res.message, "success");
+            table.ajax.reload(null, false);
+          } else {
+            Swal.fire("Error", res.message, "error");
+          }
+        }).fail(function () {
+          Swal.fire("Error", "Something went wrong. Please try again.", "error");
+        });
+      }
+    });
+  });
+
+});
+</script>

@@ -1,0 +1,321 @@
+<%- include("../../partials/head") %> <%-
+include("../../partials/bodyStartWithNavBar/") %> <%-
+include("../../partials/sideNav") %>
+<div id="layoutSidenav_content">
+  <main>
+    <%- include("../../partials/alertMsg") %>
+    <div class="page-header pb-10 page-header-dark bg-info">
+      <div class="container-fluid">
+        <div class="row align-items-center">
+          <div class="col">
+            <div class="page-header-content">
+              <h1 class="page-header-title fs-md-35 fs-20">
+                <div class="page-header-icon">
+                  <i class="fad fa-at text-white"></i>
+                </div>
+                <span class="text-capitalize"> Offer Manager </span>
+              </h1>
+              <div class="page-header-subtitle fs-md-19 fs-14 text-capitalize">
+                Edit Offer
+              </div>
+            </div>
+          </div>
+          <div class="col-auto mb-md-0 mb-3">
+            <a
+              href="/view-all-portfolio"
+              class="btn btn-sm btn-light font-weight-bold text-uppercase text-primary float-right"
+              ><i class="fad fa-eye"></i>&nbsp; View All Offers</a
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="container-fluid mt-n10">
+      <div class="card">
+        <div class="card-header">Edit Offer</div>
+        <!-- id="demo-form2" -->
+        <form
+        action="/edit-portfolio-data" method="post" class="card-body" enctype="multipart/form-data" autocomplete=""
+        >
+          <input type="hidden" name="offerId" value="<%=data._id %>" />
+          <% if(msg) {%>
+          <span style="color: red; font-size: small"><%=msg %></span>
+          <%}%>
+        <input type="hidden" name="typename" value="portfolio">
+          <div class="sbp-preview">
+            <div class="sbp-preview-content">
+              <div class="row mx-0">
+                <div class="col-md-6">
+                  <div class="form-group my-3">
+                    <label for="domain">Domain*</label>
+                    <% if(data.domain) {%>
+                    <input
+                      class="form-control form-control-solid"
+                      value="<%=data.domain %>"
+                      id="domain"
+                      type="text"
+                      name="domain"
+                      placeholder="Enter Domain (e.g. example.com)"
+                      required
+                    />
+                    <%}else{ %>
+                    <input
+                      class="form-control form-control-solid"
+                      id="domain"
+                      type="text"
+                      placeholder="Enter Domain (e.g. example.com)"
+                      name="domain"
+                      required
+                    />
+                    <% }%>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-group my-3">
+                    <label for="title">Title*</label>
+                    <% if(data.title) {%>
+                    <input
+                      class="form-control form-control-solid"
+                      value="<%=data.title %>"
+                      id="title"
+                      type="text"
+                      name="title"
+                      placeholder="Enter Title"
+                      required
+                    />
+                    <%}else{ %>
+                    <input
+                      class="form-control form-control-solid"
+                      id="title"
+                      type="text"
+                      placeholder="Enter Title"
+                      name="title"
+                      required
+                    />
+                    <% }%>
+                  </div>
+                </div>
+               
+                <div class="col-md-12">
+                  <div class="form-group my-3">
+                    <label for="description">Description*</label>
+                    <% if(data.description) {%>
+                    <textarea
+                      class="form-control form-control-solid"
+                      id="description"
+                      name="description"
+                      rows="3"
+                      placeholder="Enter Description"
+                      required
+                    ><%=data.description %></textarea>
+                    <% }else{ %>
+                    <textarea
+                      class="form-control form-control-solid"
+                      id="description"
+                      name="description"
+                      rows="3"
+                      placeholder="Enter Description"
+                      required
+                    ></textarea>
+                    <% } %>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-group my-3">
+                    <label for="technology">Technology*</label>
+                    <% if(data.technology) {%>
+                    <input
+                      class="form-control form-control-solid"
+                      value="<%=data.technology %>"
+                      id="technology"
+                      type="text"
+                      name="technology"
+                      placeholder="Enter Technology (e.g. Node.js, React)"
+                      required
+                    />
+                    <%}else{ %>
+                    <input
+                      class="form-control form-control-solid"
+                      id="technology"
+                      type="text"
+                      placeholder="Enter Technology (e.g. Node.js, React)"
+                      name="technology"
+                      required
+                    />
+                    <% }%>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-group my-3">
+                    <label for="category">Category*</label>
+                    <select class="form-control form-control-solid" id="category" name="category" required>
+                      <option value="">Select Category</option>
+                      <% if(categories && categories.length > 0) { %>
+                        <% categories.forEach(function(category) { %>
+                          <option value="<%= category._id %>" <%= data.category && data.category.toString() === category._id.toString() ? 'selected' : '' %>>
+                            <%= category.name %>
+                          </option>
+                        <% }); %>
+                      <% } %>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-group my-3">
+                    <label for="image">Image</label>
+                    <% if(data.image) {%>
+                    <div class="mb-2">
+                      <img src="/portfolio/<%=data.image %>" style="width:100px;height:100px;object-fit:cover;" class="img-thumbnail" />
+                      <small class="text-muted d-block">Current Image</small>
+                    </div>
+                    <% } %>
+                    <input class="form-control form-control-solid imageUpload" id="image" type="file"
+                      name="image" accept="image/*" />
+                    <small class="text-muted">Leave empty to keep current image</small>
+                    <div id="image-imagePreview" style="width:100px;height:100px;background:#f4f4f4;margin-top:10px;background-size:cover;"></div>
+                  </div>
+                </div>
+                
+               
+            
+              
+               
+                <div class="col-md-12 text-right mt-4 mb-2">
+                  <button
+                    class="btn btn-sm btn-success text-uppercase"
+                    type="submit">
+                    <i class="far fa-check-circle"></i>&nbsp;Submit
+                  </button>
+                </div>
+               
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+  <%- include("../../partials/footer") %>
+
+  <script>
+    $(window).on("load", function () {
+      $("#preloader_admin").hide();
+    });
+  </script>
+
+  <script>
+    $(document).ready(function () {
+      if ($("#accordionSidenavPages a").hasClass("active")) {
+        $("#accordionSidenavPages a.active")
+          .parent()
+          .parent()
+          .prev("a")
+          .removeClass("collapsed");
+        $("#accordionSidenavPages a.active").parent().parent().addClass("show");
+        // console.log(id);
+      } else {
+        $("#takeonebar").addClass("slamdown");
+      }
+    });
+  </script>
+  <script>
+    $("#sortable, #sortable2").sortable();
+  </script>
+  <script>
+    $(".alert").delay(3000).fadeOut();
+  </script>
+ <script>
+  function readURL(input) {
+    if (input.files && input.files[0]) {
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        $("#" + input.id + "-imagePreview").css(
+          "background-image",
+          "url(" + e.target.result + ")"
+        );
+        $("#" + input.id + "-imagePreview").hide();
+        $("#" + input.id + "-imagePreview").fadeIn(650);
+      };
+      reader.readAsDataURL(input.files[0]);
+    }
+  }
+  $(".imageUpload").change(function () {
+    readURL(this);
+  });
+</script>
+
+  <script type="text/javascript">
+    $.datetimepicker.setLocale("en");
+    $(".datetimepickerget").datetimepicker({
+      lang: "en",
+      formatDate: "d.m.Y",
+      step: 5,
+      startDate: new Date(),
+    });
+  </script>
+  <script type="text/javascript">
+    $(".datepicker").datepicker({
+      lang: "en",
+      formatDate: "d.m.Y",
+      step: 5,
+    });
+  </script>
+
+  <script>
+    function validate(evt) {
+      var theEvent = evt || window.event;
+
+      // Handle paste
+      if (theEvent.type === "paste") {
+        key = event.clipboardData.getData("text/plain");
+      } else {
+        // Handle key press
+        var key = theEvent.keyCode || theEvent.which;
+        key = String.fromCharCode(key);
+      }
+      var regex = /[0-9]|\./;
+      if (!regex.test(key)) {
+        theEvent.returnValue = false;
+        if (theEvent.preventDefault) theEvent.preventDefault();
+      }
+    }
+  </script>
+  <script>
+    function isNumberKey(evt) {
+      onkeypress = "validate(event)"; //var e = evt || window.event;
+      var charCode = evt.which ? evt.which : evt.keyCode;
+      if (charCode != 46 && charCode > 31 && (charCode < 48 || charCode > 57))
+        return false;
+      else {
+        var itemdecimal = evt.srcElement.value.split(".");
+        if (itemdecimal.length > 1 && charCode == 46) return false;
+
+        return true;
+      }
+    }
+  </script>
+
+  <script>
+    jQuery(document).ready(function () {
+      "use strict";
+
+      jQuery(
+        "#example-datetime-local-input, #example-datetime-local-input2, #start_date, #end_date, #dob-date, #expire_date"
+      ).datetimepicker();
+    });
+  </script>
+
+  <script>
+    $(".imageUpload").change(function () {
+      var input = this;
+      if (input.files && input.files[0]) {
+        var reader = new FileReader();
+        reader.onload = function (e) {
+          $("#image-imagePreview").css("background-image", "url(" + e.target.result + ")");
+          $("#image-imagePreview").hide();
+          $("#image-imagePreview").fadeIn(650);
+        };
+        reader.readAsDataURL(input.files[0]);
+      }
+    });
+  </script>
+</div>

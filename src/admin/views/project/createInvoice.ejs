@@ -1,0 +1,370 @@
+<%- include("../../partials/head") %>
+<%- include("../../partials/bodyStartWithNavBar/") %>
+<%- include("../../partials/sideNav") %>
+<style>
+  .form-label {
+    font-size: 0.85rem;
+    color: #6c757d;
+    margin-bottom: 4px;
+  }
+  .form-control,
+  .form-select {
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+</style>
+<style>
+  .bg-gradient-primary {
+    background: linear-gradient(135deg, #0d6efd, #0dcaf0);
+  }
+</style>
+
+<style>
+ /* Match Bootstrap select look */
+.select2-container--bootstrap4 .select2-selection--single {
+  height: calc(2.25rem + 2px);
+  padding: 6px 12px;
+  border: 1px solid #ced4da;
+  border-radius: 10px;
+  background-color: #fff;
+}
+
+/* Align text vertically */
+.select2-container--bootstrap4 .select2-selection__rendered {
+  line-height: 1.5;
+  padding-left: 0;
+}
+
+/* Dropdown arrow */
+.select2-container--bootstrap4 .select2-selection__arrow {
+  height: 100%;
+  right: 10px;
+}
+
+/* Focus state (same as Bootstrap) */
+.select2-container--bootstrap4.select2-container--focus
+.select2-selection--single {
+  border-color: #86b7fe;
+  box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+}
+
+/* Placeholder color */
+.select2-container--bootstrap4 .select2-selection__placeholder {
+  color: #6c757d;
+}
+
+
+</style>
+
+<div id="layoutSidenav_content">
+  <main>
+    <div class="page-header pb-10 page-header-dark bg-info">
+      <!-- <div class="page-header pb-10 page-header-dark bg-gradient-primary"> -->
+
+      <div class="container-fluid">
+        <div class="row align-items-center">
+          <div class="col">
+            <div class="page-header-content">
+              <h1 class="page-header-title fs-md-35 fs-20">
+                <div class="page-header-icon">
+                  <i class="fad fa-briefcase text-white"></i>
+                </div>
+                <span class="text-capitalize"> Project Manager </span>
+              </h1>
+              <div class="page-header-subtitle fs-md-19 fs-14 text-capitalize">
+                  <h3 class="mb-1 text-white"><%= invoice ? "Edit Invoice" : "Create Invoice" %></h3>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-auto mb-md-0 mb-3">
+            <a href="/viewAllCreatedInvoices"
+              class="btn btn-sm btn-light font-weight-bold text-uppercase text-primary float-right">
+              <i class="fad fa-eye"></i>&nbsp; View All Invoices
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+      <!-- <div class="card-body p-4"> -->
+        <div class="container-fluid mt-n10">
+  <div class="card shadow-lg border-0 rounded-4">
+    <div class="card-body p-4 p-md-5">
+
+        <form action="<%= invoice ? `/updateInvoice/${invoice._id}` : '/creatInvoiceData' %>" method="POST" id="invoiceForm" class="needs-validation" novalidate>
+
+          <!-- Company Selection -->
+          <div class="row mb-4">
+            <div class="col-12">
+              <!-- <h6 class="text-primary border-bottom pb-2 mb-3"> -->
+                <h6 class="text-uppercase fw-bold text-secondary mb-3 d-flex align-items-center">
+  <span class="badge bg-primary me-2 rounded-pill"></span>
+
+                <i class="fas fa-user-circle me-2"></i>Company Details
+              </h6>
+            </div>
+
+            <!-- Company Name -->
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-semibold">Select / Enter Company Name <span class="text-danger">*</span></label>
+             <select id="billing_name" name="billing_name" class="form-control select2" required>
+  <option></option>
+  <% clients.forEach(client => { %>
+    <option value="<%= client.company_name %>"
+      <%= invoice && invoice.billing_name === client.company_name ? "selected" : "" %>>
+      <%= client.company_name %>
+    </option>
+  <% }); %>
+</select>
+
+              <div class="invalid-feedback">Please select a company.</div>
+            </div>
+
+            <!-- Invoice Type -->
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-semibold">Invoice Type <span class="text-danger">*</span></label>
+              <select id="invoice_type" name="type" class="form-control" required>
+                <option value="" disabled selected>Select Type</option>
+                <option value="PERFORMA" <%= invoice && invoice.type === "PERFORMA" ? "selected" : "" %>>Performa</option>
+                <option value="TAX" <%= invoice && invoice.type === "TAX" ? "selected" : "" %>>Tax</option>
+              </select>
+              <div class="invalid-feedback">Please select invoice type.</div>
+            </div>
+          </div>
+
+          <!-- Company Address -->
+          <div class="row mb-4">
+            <div class="col-md-4 mb-3">
+              <label class="form-label fw-semibold">Invoice Number</label>
+              <input type="text" id="invoice_no" name="invoice_no" class="form-control" value="<%= invoice_no %>">
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-semibold">Company Address</label>
+              <input type="text" id="company_address" name="company_address" class="form-control" placeholder="Full company address" value="<%= invoice ? invoice.company_address : '' %>">
+            </div>
+
+            <div class="col-md-4 mb-3">
+              <label class="form-label fw-semibold">GST Number</label>
+              <input type="text" id="gst_number" name="gst_number" class="form-control" placeholder="e.g. 22AAAAA0000A1Z5" value="<%= invoice ? invoice.gst_number : '' %>">
+            </div>
+
+            <div class="col-md-3 mb-3">
+              <label class="form-label fw-semibold">State</label>
+              <input type="text" id="state" name="state" class="form-control" placeholder="e.g. Rajasthan" value="<%= invoice ? invoice.state : '' %>">
+            </div>
+
+            <div class="col-md-2 mb-3">
+              <label class="form-label fw-semibold">State Code</label>
+              <input type="text" id="state_code" name="state_code" class="form-control" placeholder="Code" value="<%= invoice ? invoice.state_code : '' %>">
+            </div>
+<div class="col-md-3 mb-3">
+    <label class="form-label fw-semibold">Country</label>
+    <input type="text" id="country" name="country" class="form-control" placeholder="Country" value="<%= invoice ? invoice.country : '' %>">
+  </div>
+            <div class="col-md-3 mb-3">
+              <label class="form-label fw-semibold">Invoice Amount <span class="text-danger">*</span></label>
+              <input type="number" name="invoice_amount" step="0.01" min="0" class="form-control" value="<%= invoice ? invoice.invoice_amount : '' %>" required>
+            </div>
+          </div>
+
+          <!-- Service Section -->
+          <div class="row mb-4">
+            <div class="col-12">
+              <h6 class="text-primary border-bottom pb-2 mb-3"><i class="fas fa-cogs me-2"></i>Service Details</h6>
+            </div>
+
+            <div class="col-md-12 mb-3">
+              <textarea name="description_of_service" class="form-control" rows="3" placeholder="Describe the services..."><%= invoice ? invoice.description_of_service : '' %></textarea>
+            </div>
+
+            <div class="col-md-4 mb-3">
+               <label class="form-label fw-semibold">HSN/SAC Code <span class="text-danger">*</span></label>
+              <input type="text" name="hsn_sac" class="form-control" placeholder="HSN/SAC Code" value="<%= invoice ? invoice.hsn_sac : '' %>">
+            </div>
+
+            <div class="col-md-4 mb-3">
+              <label class="form-label fw-semibold">Quantity<span class="text-danger">*</span></label>
+              <input type="number" name="quantity" class="form-control" value="<%= invoice ? invoice.quantity : 1 %>" min="1">
+            </div>
+
+          <div class="col-md-4 mb-3">
+            <label class="form-label fw-semibold d-block">
+              GST Status <span class="text-danger">*</span>
+            </label>
+
+            <select name="with_gst" class="form-select mt-1" required>
+            
+
+              <option value="true"
+                <%= invoice && invoice.with_gst === true ? "selected" : "" %> selected>
+                With GST
+              </option>
+
+              <option value="false"
+                <%= invoice && invoice.with_gst === false ? "selected" : "" %>>
+                Without GST
+              </option>
+            </select>
+          </div>
+
+
+          <div class="d-flex justify-content-between pt-3">
+            <!-- <button type="submit" class="btn btn-success px-4"> -->
+              <button type="submit" class="btn btn-success btn-lg px-5 shadow-sm">
+
+              <i class="fas fa-save me-1"></i><%= invoice ? "Update Invoice" : "Save Invoice" %>
+            </button>
+          </div>
+
+        </form>
+      </div>
+          </div>
+  </div>
+
+
+  </main>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<script>
+$(document).ready(function () {
+    $('#billing_name').select2({
+        theme: "bootstrap4",
+        tags: true,
+        placeholder: "Type or search client",
+        width: "100%"
+    });
+
+    const clients = <%- JSON.stringify(clients) %>;
+
+    // Handle company selection change
+    $("#billing_name").change(function () {
+        let type = $('#invoice_type').val();
+        let selectedName = $(this).val();
+        let found = clients.find(c => c.company_name === selectedName);
+
+        if (!selectedName) {
+            return; // No company selected, do nothing
+        }
+
+        if (found) {
+            // Company found in clients array
+            if (type === "TAX") {
+                // For TAX invoice, always autofill
+                $("#company_address").val(found.company_address);
+                $("#gst_number").val(found.gst_number);
+                $("#state").val(found.state);
+                $("#state_code").val(found.state_code);
+                $("#country").val(found.country || "");
+            } else if (type === "PERFORMA") {
+                // For PERFORMA invoice, clear fields when creating
+                // Check if we're in edit mode
+                const isEditMode = <%= invoice ? 'true' : 'false' %>;
+                if (!isEditMode) {
+                    // Creating new PERFORMA invoice - clear fields
+                    $("#company_address").val("");
+                    $("#gst_number").val("");
+                    $("#state").val("");
+                    $("#state_code").val("");
+                    $("#country").val("");
+                } else {
+                    // Editing existing PERFORMA invoice - keep current values
+                    // Don't change anything
+                }
+            } else {
+                // No invoice type selected yet - store the company data for later
+                // Don't autofill yet, wait for type selection
+                // You could store it in a variable for later use
+                window.selectedCompanyData = found;
+            }
+        } else {
+            // New company entered (not in clients array)
+            const isEditMode = <%= invoice ? 'true' : 'false' %>;
+            if (!isEditMode) {
+                // Creating new invoice - clear fields
+                $("#company_address").val("");
+                $("#gst_number").val("");
+                $("#state").val("");
+                $("#state_code").val("");
+                $("#country").val("");
+            }
+        }
+    });
+
+    // Handle invoice type change
+    $("#invoice_type").change(function () {
+        let type = $(this).val();
+        let selectedName = $("#billing_name").val();
+
+        if (!selectedName) {
+            alert("Please select company first");
+            $(this).val("");
+            return;
+        }
+
+        let found = clients.find(c => c.company_name === selectedName);
+        const isEditMode = <%= invoice ? 'true' : 'false' %>;
+
+        if (type === "TAX") {
+            if (found) {
+                // Autofill for TAX invoice
+                $("#company_address").val(found.company_address);
+                $("#gst_number").val(found.gst_number);
+                $("#state").val(found.state);
+                $("#state_code").val(found.state_code);
+                $("#country").val(found.country || "");
+            } else {
+                // New company for TAX invoice - user needs to enter details
+                alert("Please enter company details for TAX invoice");
+            }
+        } else {
+            // PERFORMA invoice
+            if (!isEditMode) {
+                // Creating new PERFORMA - clear fields
+                $("#company_address").val(found.company_address);
+                $("#gst_number").val(found.gst_number);
+                $("#state").val(found.state);
+                $("#state_code").val(found.state_code);
+                $("#country").val(found.country || "");
+            }
+            // If editing existing PERFORMA, do nothing (keep current values)
+        }
+    });
+
+    // Alternative approach: Auto-select invoice type and fill data immediately
+    $("#billing_name").on('select2:select', function (e) {
+        const selectedName = $(this).val();
+        const found = clients.find(c => c.company_name === selectedName);
+        const isEditMode = <%= invoice ? 'true' : 'false' %>;
+
+        if (found && !isEditMode) {
+            // If creating new invoice and company exists, prompt for type
+            const userChoice = confirm("Found existing company '" + selectedName + "'. Do you want to create a TAX invoice? (Click OK for TAX, Cancel for PERFORMA)");
+            
+            if (userChoice) {
+                // User wants TAX invoice
+                $("#invoice_type").val("TAX").trigger('change');
+                // Autofill data immediately
+                $("#company_address").val(found.company_address);
+                $("#gst_number").val(found.gst_number);
+                $("#state").val(found.state);
+                $("#state_code").val(found.state_code);
+                $("#country").val(found.country || "");
+            } else {
+                // User wants PERFORMA invoice
+                $("#invoice_type").val("PERFORMA").trigger('change');
+                // Clear fields for PERFORMA
+                 $("#company_address").val(found.company_address);
+                $("#gst_number").val(found.gst_number);
+                $("#state").val(found.state);
+                $("#state_code").val(found.state_code);
+                $("#country").val(found.country || "");
+            }
+        }
+    });
+});
+</script>
+
+<%- include("../../partials/footer") %>

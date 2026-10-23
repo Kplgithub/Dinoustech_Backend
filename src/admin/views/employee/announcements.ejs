@@ -1,0 +1,213 @@
+<%- include("../../partials/head") %>
+<%- include("../../partials/bodyStartWithNavBar") %>
+<%- include("../../partials/sideNav") %>
+
+<div id="layoutSidenav_content">
+  <main>
+    <%- include("../../partials/alertMsg") %>
+
+    <!-- PAGE HEADER -->
+    <div class="page-header pt-4 pb-4 page-header-dark bg-info">
+      <div class="container-fluid">
+        <div class="row align-items-center">
+          <!-- Title -->
+          <div class="col">
+            <h1 class="page-header-title text-white mb-1">
+              <i class="fas fa-bullhorn mr-2"></i> Announcements Manager
+            </h1>
+            <div class="page-header-subtitle text-white">
+              Add New Announcement
+            </div>
+          </div>
+
+          <!-- Top Right Button -->
+          <div class="col-auto">
+            <a href="/employee-view-announcements"
+               class="btn btn-light btn-sm font-weight-bold text-uppercase text-primary shadow-sm">
+              <i class="fa fa-list mr-1"></i> View Announcements
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="container-fluid mt-4">
+      <!-- COMPOSE ANNOUNCEMENT CARD -->
+      <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+          <h6 class="m-0 font-weight-bold text-primary">
+            <i class="fas fa-paper-plane mr-2"></i> Compose New Announcement
+          </h6>
+        </div>
+        <div class="card-body">
+          <form action="/employee-send-announcement" method="POST" id="announcementForm">
+            <!-- Category & Target Row -->
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label class="font-weight-semibold">Category <span class="text-danger">*</span></label>
+                  <select name="type" id="selectType" class="form-control" required>
+                    <option value="announcement">📢 Important Announcement</option>
+                    <option value="holiday">🌴 Holiday Notice</option>
+                    <option value="urgent">⚠️ Urgent Alert</option>
+                    <option value="general">ℹ️ General Info</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label class="font-weight-semibold">Target Audience <span class="text-danger">*</span></label>
+                  <select name="target" id="selectTarget" class="form-control" required>
+                    <option value="all">👥 All Employees (Company Broadcast)</option>
+                    <option value="department">🏢 Specific Department</option>
+                    <option value="employee">👤 Specific Employee</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Department Selector (Conditional) -->
+            <div class="form-group" id="deptContainer" style="display: none;">
+              <label class="font-weight-semibold">Select Department <span class="text-danger">*</span></label>
+              <select name="departmentId" id="selectDept" class="form-control">
+                <option value="">-- Choose Department --</option>
+                <% departments.forEach(dept => { %>
+                  <option value="<%= dept._id %>"><%= dept.name %></option>
+                <% }) %>
+              </select>
+            </div>
+
+            <!-- Employee Selector (Conditional) -->
+            <div class="form-group" id="empContainer" style="display: none;">
+              <label class="font-weight-semibold">Select Employee <span class="text-danger">*</span></label>
+              <select name="employeeId" id="selectEmp" class="form-control">
+                <option value="">-- Choose Employee --</option>
+                <% employees.forEach(emp => { %>
+                  <option value="<%= emp._id %>">
+                    <%= emp.name %> (<%= emp.employeeId %> <%= emp.designation ? '- ' + emp.designation : '' %>)
+                  </option>
+                <% }) %>
+              </select>
+            </div>
+
+            <!-- Title -->
+            <div class="form-group">
+              <label class="font-weight-semibold">
+                Announcement Title <span class="text-danger">*</span>
+              </label>
+              <input
+                type="text"
+                name="title"
+                id="inputTitle"
+                class="form-control"
+                placeholder="e.g., Office Closed for Diwali Festival"
+                maxlength="100"
+                required
+              />
+            </div>
+
+            <!-- Message Body -->
+            <div class="form-group">
+              <div class="d-flex justify-content-between align-items-center">
+                <label class="font-weight-semibold">
+                  Message Content <span class="text-danger">*</span>
+                </label>
+                <small id="charCounter" class="text-muted">0 / 500</small>
+              </div>
+              <textarea
+                name="message"
+                id="inputMessage"
+                rows="4"
+                class="form-control"
+                placeholder="Enter the message body or detailed instructions..."
+                maxlength="500"
+                required
+              ></textarea>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="text-right mt-4">
+              <button type="reset" class="btn btn-secondary btn-sm mr-2 px-3 shadow-sm" id="btnReset">
+                <i class="fas fa-undo mr-1"></i> Reset
+              </button>
+              <button type="submit" class="btn btn-primary btn-sm px-4 shadow-sm" id="btnSubmit">
+                <i class="fas fa-paper-plane mr-1"></i> Broadcast Announcement
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <%- include("../../partials/footer") %>
+</div>
+
+<!-- CLIENT JAVASCRIPT FOR DYNAMIC TARGETING -->
+<script>
+  (function () {
+    const inputTitle = document.getElementById("inputTitle");
+    const inputMessage = document.getElementById("inputMessage");
+    const selectType = document.getElementById("selectType");
+    const selectTarget = document.getElementById("selectTarget");
+    const deptContainer = document.getElementById("deptContainer");
+    const empContainer = document.getElementById("empContainer");
+    const selectDept = document.getElementById("selectDept");
+    const selectEmp = document.getElementById("selectEmp");
+    const charCounter = document.getElementById("charCounter");
+
+    // Character Counter
+    inputMessage.addEventListener("input", function () {
+      charCounter.textContent = this.value.length + " / 500";
+    });
+
+    // Target Audience Toggle
+    selectTarget.addEventListener("change", function () {
+      if (this.value === "department") {
+        deptContainer.style.display = "block";
+        empContainer.style.display = "none";
+        selectDept.required = true;
+        selectEmp.required = false;
+        selectEmp.value = "";
+      } else if (this.value === "employee") {
+        empContainer.style.display = "block";
+        deptContainer.style.display = "none";
+        selectEmp.required = true;
+        selectDept.required = false;
+        selectDept.value = "";
+      } else {
+        deptContainer.style.display = "none";
+        empContainer.style.display = "none";
+        selectDept.required = false;
+        selectEmp.required = false;
+        selectDept.value = "";
+        selectEmp.value = "";
+      }
+    });
+
+    document.getElementById("btnReset").addEventListener("click", function () {
+      setTimeout(function () {
+        deptContainer.style.display = "none";
+        empContainer.style.display = "none";
+        charCounter.textContent = "0 / 500";
+      }, 50);
+    });
+
+    // Form submission validation
+    document.getElementById("announcementForm").addEventListener("submit", function (e) {
+      if (selectTarget.value === "department" && !selectDept.value) {
+        e.preventDefault();
+        alert("Please select a target department.");
+        selectDept.focus();
+        return false;
+      }
+      if (selectTarget.value === "employee" && !selectEmp.value) {
+        e.preventDefault();
+        alert("Please select a target employee.");
+        selectEmp.focus();
+        return false;
+      }
+    });
+  })();
+</script>

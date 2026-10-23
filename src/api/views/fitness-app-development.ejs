@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+
+    <meta name="robots" content="MAX-IMAGE-PREVIEW:LARGE, INDEX, FOLLOW">
+    <link rel="icon" href="images/logos/favicon.png">
+    <title>Fitness App Development Company | Fitness Application Development</title>
+    <meta name="title" content="Fitness App Development Company | Fitness Application Development">
+    <meta name="description"
+        content="Partner with the best fitness app development company to build feature-rich and scalable fitness apps that drive engagement and enhance user experience.">
+    <link rel="canonical" href="https://www.dinoustech.com/fitness-app-development.html" />
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link rel="stylesheet" href="bootstrap-5.3.3-dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="css/solutions.css">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-048J81F43G"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+
+        gtag('config', 'G-048J81F43G');
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [{
+        "@type": "Question",
+        "name": "How much does it cost to develop a fitness app?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The cost of developing a fitness app depends on several factors, such as features, complexity, platform (iOS, Android, or both), and third-party integrations. On average, it can range from $10,000 to $100,000."
+        }
+      },{
+        "@type": "Question",
+        "name": "How long does it take to develop a fitness app?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The development timeline varies based on the app’s complexity and features. A basic fitness app may take around 3-4 months, while an advanced one with AI and wearables integration may take 6-9 months."
+        }
+      },{
+        "@type": "Question",
+        "name": "Can you integrate wearable devices with a fitness app?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes, we specialize in integrating wearable devices such as Apple Watch, Fitbit, and Google Fit to enhance user experience and data tracking capabilities."
+        }
+      },{
+        "@type": "Question",
+        "name": "Do you provide post-launch support and maintenance?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Absolutely! Dinoustech offers ongoing support, updates, and maintenance services to ensure your fitness app remains up-to-date and functions smoothly."
+        }
+      },{
+        "@type": "Question",
+        "name": "Can you customize the fitness app according to our business model?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes, as a reputed fitness mobile app development company, we create fully customized fitness applications that align with your business goals, branding, and target audience."
+        }
+      },{
+        "@type": "Question",
+        "name": "How can a fitness app generate revenue?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "A fitness app can generate revenue through multiple streams, including subscription plans, in-app purchases, affiliate marketing, advertisement partnerships, and selling fitness-related products."
+        }
+      },{
+        "@type": "Question",
+        "name": "What platforms do you develop fitness apps for?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "We develop fitness apps for Android, iOS, and cross-platform solutions to ensure a seamless experience for all users."
+        }
+      }]
+    }
+    </script>
+
+</head>
+
+<body>
+
+    <!-- Modal -->
+    <div class="modal modal-lg fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content p-3">
+                <div class="d-flex justify-content-end"> <button type="button" class="btn-close" data-bs-dismiss="modal"
+                        aria-label="Close"></button></div>
+                <div class="modal_header">
+                    <span class="modal-title  " id="exampleModalLabel">
+                        Wait! Before You Press <abbr class="red">X</abbr>, <br> <abbr class="full">See What You Could
+                            Gain!</abbr>
+                    </span>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-lg-6   mdl_bg d-flex align-items-center justify-content-center">
+                            <div><img src="images/home-images/mail-image.webp" alt=""></div>
+                        </div>
+                        <div class="col-lg-6  custom_modal_form">
+                            <form id="dino_modal_form" class="modal_form">
+                                <div class="row">
+                                    <div class="col ">
+                                        <div class=" d-flex align-items-center form-control">
+                                            <i class="bi bi-person pe-1"></i>
+                                            <input type="text" placeholder="Full Name" name="name"
+                                                class=" border-0 w-100">
+                                        </div>
+                                    </div>
+                                </div>
+                                <input type="hidden" name="pagefrom" id="pagefrom" value="">
+                                <div class="row">
+                                    <div class="col">
+                                        <div class=" d-flex align-items-center form-control">
+                                            <i class="bi bi-envelope-at pe-1"></i>
+                                            <input type="email" placeholder="E-Mail Address" name="email"
+                                                class=" border-0 w-100">
+                                        </div>
+                                    </div>
+                                </div>
+                                <input type="text" placeholder="Subject" name="subject" class=" border-0 w-100"
+                                    value="Subject" hidden>
+
+                                <div class="row">
+                                    <div class="col">
+                                        <div class=" d-flex align-items-center form-control">
+                                            <i class="bi bi-telephone-plus pe-1"></i>
+                                            <input type="number" maxlength="10" placeholder="Mobile No." name="number"
+                                                oninput="javascript: if (this.value.length > this.maxLength) this.value = this.value.slice(0, this.maxLength);"
+                                                class=" border-0 w-100">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col">
+                                        <div class=" d-flex form-control">
+                                            <i class="bi bi-envelope pe-1"></i>
+                                            <textarea type="text" placeholder="Message" class=" border-0 w-100"
+                                                name="message" id=""></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                                 <div class="g-recaptcha" data-sitekey="6LdZdEErAAAAAHKdXzgbTMUfVgWXt0NFg6FRDIHD"></div>
+                                <div class="modal-footer">
+                                    <button type="submit" class="btn ">SUBMIT</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <header>
+        <%- include("../components/header") %>
+    </header>
+
+    <section class="fitness_bg text-center text-white">
+        <div class="container">
+            <div class="row">
+
+                <div class=" col-12">
+
+                    <h1>Fitness App Development Company</h1>
+                    <p>In today’s fast-paced digital world, staying fit and leading a healthy lifestyle has become a
+                        priority for many. The demand for fitness applications has surged as people look for convenient
+                        and efficient ways to track their fitness progress, exercise routines, and diet plans. As a
+                        leading Fitness App Development Company, Dinoustech specializes in creating innovative and
+                        user-friendly fitness apps that cater to the unique needs of individuals and businesses.</p>
+                    <div class="ast_bttn mt-5 ">
+                        <a href="contact-us.html"> LET'S TALK <i class="bi bi-arrow-right"></i></a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="marquee_section solution_marquee">
+        <h2 class="marquee_heading text-center  mb-3">World's Top <span>Brands Trust Us</span> </h2>
+        <div class="marquee_logo">
+            <div class="marquee-group ">
+                <img src="images/home-images/adani1.webp" alt="adani logo image">
+                <img src="images/home-images/akamai1.webp" alt="akamai logo image">
+                <img src="images/home-images/Samsung_Logo1.webp" alt="samsung logo image">
+                <img src="images/home-images/casio1.webp" alt="casio logo image">
+                <img src="images/home-images/Alcatel_logo1.webp" alt="alcate logo image">
+                <img src="images/home-images/Hinduja1.webp" alt="hinduja logo image">
+                <img src="images/home-images/Jio_True1.webp" alt="jio logo image">
+                <img src="images/home-images/pepsi.webp" alt="pepsi logo image">
+            </div>
+            <div class="marquee-group ">
+                <img src="images/home-images/adani1.webp" alt="adani logo image">
+                <img src="images/home-images/akamai1.webp" alt="akamai logo image">
+                <img src="images/home-images/Samsung_Logo1.webp" alt="samsung logo image">
+                <img src="images/home-images/casio1.webp" alt="casio logo image">
+                <img src="images/home-images/Alcatel_logo1.webp" alt="alcate logo image">
+                <img src="images/home-images/Hinduja1.webp" alt="hinduja logo image">
+                <img src="images/home-images/Jio_True1.webp" alt="jio logo image">
+                <img src="images/home-images/pepsi.webp" alt="pepsi logo image">
+            </div>
+        </div>
+    </section>
+    <section class="ast_first_service  pb-5">
+        <div class="container">
+            <div class="row d-flex align-items-center">
+                <div class="col-md-7">
+                    <div class="ast_services_head">
+                        <h2>Why Choose Dinoustech as Your <span>Fitness App Development Company?</span></h2>
+
+                        <p>At Dinoustech, we bring a wealth of experience and expertise in developing cutting-edge
+                            fitness solutions. Our team of skilled fitness app developers leverages the latest
+                            technology to build engaging, scalable, and highly functional apps that help users achieve
+                            their health and fitness goals. </p>
+
+                        <div class="ast_services_bttn mt-5">
+                            <a data-bs-toggle="modal" data-bs-target="#contactPopupAll" href=""> <img
+                                    src="images/solutions-imgs/animation.svg" alt=""> Talk to Experts</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-5 taxi-app-img">
+                    <img src="images/solutions-imgs/fitness-app-img.png" alt="">
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="project-team pb-5 pt-3">
+        <div class="container">
+            <div class="row hc_clients_project ast_clints_projects p-5">
+                <div class="col-md-3 col-lg-3 text-center">
+                    <span>450+</span>
+                    <p>Projects Launched</p>
+                </div>
+                <div class="col-md-3 col-lg-3 text-center">
+                    <span>7+</span>
+                    <p>Years Of Experience</p>
+                </div>
+                <div class="col-md-3 col-lg-3 text-center">
+                    <span>20+</span>
+                    <p>Dedicated Developers</p>
+                </div>
+                <div class="col-md-3 col-lg-3 text-center">
+                    <span>96%</span>
+                    <p>Clients Retention</p>
+                </div>
+                <div class="ast_client_projects mt-5 text-center " data-aos="zoom-out-down" data-aos-duration="500"
+                    data-aos-delay="180">
+                    <a data-bs-toggle="modal" data-bs-target="#contactPopupAll" href="">Discuss Your Project Idea</a>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="astrology_services pt-4 pb-4">
+        <div class="container">
+            <div class="row">
+                <div class=" col-md-6 col-lg-6 astrology_services_head  pb-5">
+                    <h2>Our Fitness <span>App Development Services</span></h2>
+                    <div class="services_border ln aos-init aos-animate" data-aos="fade-right" data-aos-duration="400"
+                        data-aos-delay="300"></div>
+                    <p>We offer end-to-end fitness app development services that cater to fitness startups, gyms,
+                        personal trainers, and healthcare organizations. Our services include:
+                    </p>
+
+                    <img src="/health-imgs/fitness-services-img.webp" alt="">
+
+                </div>
+                <div class="col-md-6 col-lg-6">
+                    <div class="">
+                        <div class="ast_services_box d-flex gap-3 mb-3" data-aos="zoom-out-down" data-aos-duration="500"
+                            data-aos-delay="180">
+                            <div class="ast_img r gap-4">
+                                <img src="images/solutions-imgs/custom-fitness-app.png" alt="">
+
+                            </div>
+                            <div class="ast_services_content">
+                                <h3>Custom Fitness App Development</h3>
+                                <p>Our custom app solutions are designed to match your unique business model,
+                                    offering features like real-time tracking, secure payments,
+                                    and scalable functionalities to drive growth and streamline operations.
+                                </p>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="">
+                        <div class="ast_services_box d-flex  gap-3 mb-3" data-aos="zoom-out-down"
+                            data-aos-duration="500" data-aos-delay="180">
+                            <div class="ast_img  gap-4">
+                                <img src="images/solutions-imgs/diet&workout-icon.png" alt="">
+
+                            </div>
+                            <div class="ast_services_content">
+                                <h3>Workout and Diet Tracking Solutions</h3>
+                                <p>Our Workout and Diet Tracking Solutions empower users to monitor fitness goals, track
+                                    nutrition, and achieve healthier lifestyles with personalized plans and real-time
+                                    progress updates.
+                                </p>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="">
+                        <div class="ast_services_box d-flex  gap-3 mb-3" data-aos="zoom-out-down"
+                            data-aos-duration="500" data-aos-delay="180">
+                            <div class="ast_img gap-4">
+                                <img src="images/solutions-imgs/integration.png" alt="">
+
+                            </div>
+                            <div class="ast_services_content">
+                                <h3>Integration with Wearable Devices</h3>
+                                <p>Our Integration with Wearable Devices ensures seamless connectivity, allowing users
+                                    to sync fitness data, track performance, and enhance their experience with real-time
+                                    health insights.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="">
+                        <div class="ast_services_box d-flex  gap-3 mb-3" data-aos="zoom-out-down"
+                            data-aos-duration="500" data-aos-delay="180">
+                            <div class="ast_img  gap-4">
+                                <img src="images/solutions-imgs/car-secure.png" alt="">
+
+                            </div>
+                            <div class="ast_services_content">
+                                <h3>User Engagement Features</h3>
+                                <p>Our User Engagement Features include virtual training, gamification, leaderboards,
+                                    and community forums, fostering motivation and interaction to keep users committed
+                                    to their fitness goals and app engagement.
+                                </p>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="ast_solutions pt-5 pb-4">
+        <div class="container">
+            <div class="row">
+                <div class="ast_solutions_head text-center">
+                    <h2> Our Fitness Mobile<span> App Development Solutions</span> </h2>
+                    <p>management. From real-time activity tracking and personalized workout plans to secure payment
+                        gateways and intuitive dashboards, our solutions are scalable, user-friendly, and tailored to
+                        meet the unique needs of fitness businesses, ensuring growth and operational efficiency.
+                    </p>
+                </div>
+                <div class="col-md-4 col-lg-4 mt-5">
+                    <div data-aos="zoom-in" class=" ast_solution_box">
+                        <img src="images/solutions-imgs/check_pink.png" alt="">
+                        <h3 class=" mt-3"> App Consulting</h3>
+                        <p>Provides customers a detailed prediction report for daily,
+                            weekly, monthly and yearly readings.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-4 col-lg-4 mt-5">
+                    <div data-aos="zoom-in" class=" ast_solution_box">
+                        <img src="images/solutions-imgs/check_pink.png" alt="">
+                        <h3 class=" mt-3"> App Design</h3>
+                        <p>This option provides users the ease of communicating with fitness trainers or support teams
+                            through calls, messages, and emails.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-4 col-lg-4 mt-5">
+                    <div data-aos="zoom-in" class=" ast_solution_box">
+                        <img src="images/solutions-imgs/check_pink.png" alt="">
+                        <h3 class=" mt-3">Cross-platform App Development</h3>
+                        <p>This feature leverages customers to get personal assistance in
+                            app and other services all through the app.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-4 col-lg-4 mt-5">
+                    <div data-aos="zoom-in" class=" ast_solution_box">
+                        <img src="images/solutions-imgs/check_pink.png" alt="">
+                        <h3 class=" mt-3">iOS App Development</h3>
+                        <p>Our iOS app development services for Fitness app development are designed to deliver
+                            seamless, user-friendly platforms.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-4 col-lg-4 mt-5">
+                    <div data-aos="zoom-in" class=" ast_solution_box">
+                        <img src="images/solutions-imgs/check_pink.png" alt="">
+                        <h3 class=" mt-3">Android App Development</h3>
+                        <p>Our Android app development services for Fitness App development offer robust, scalable, and
+                            user-friendly applications.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-4 col-lg-4 mt-5">
+                    <div data-aos="zoom-in" class=" ast_solution_box">
+                        <img src="images/solutions-imgs/check_pink.png" alt="">
+                        <h3 class=" mt-3"> App Testing</h3>
+                        <p>
+                            Our app testing services for Fitness App development ensure flawless performance, security,
+                            and user experience.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+    <section class=" pt-5 pb-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <div class="ast_conact-us_box ">
+                        <div class="row">
+                            <div class="col-md-9">
+                                <h2>Looking for a Mobile App Solution to your Business?</h2>
+                                <p>Engage our specialists to turn your idea into Reality!</p>
+                                <div class="ast_contact_bttn mt-5">
+                                    <a data-bs-toggle="modal" data-bs-target="#contactPopupAll" href="">Get A Quote</a>
+                                </div>
+                            </div>
+                            <div class="col-md-3 get_a_quote_img">
+                                <img src="images/solutions-imgs/schedule_img.png" alt="">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="ast_dvlp_features pt-4 pb-5">
+        <div class="container">
+            <div class="row">
+                <div class="ast_features_head text-center text-white mb-3">
+                    <h2>Key Features of a <span>Successful Fitness App</span></h2>
+                    <p>As a renowned Fitness App Development Company in India, Dinoustech ensures that your fitness
+                        application has all the essential features that users expect:</p>
+                </div>
+                <div class="col-md-6 col-lg-3 mt-3 ">
+                    <div class="ast_features_box">
+                        <div class=" inner_ast_box d-flex flex-column justify-content-center align-items-center gap-2">
+                            <img src="images/solutions-imgs/featureicon.svg" alt="">
+                            <div class="ast_features_line"></div>
+                        </div>
+                        <div class="ast_features_content">
+                            <h3>Customizable UI/UX</h3>
+                            <p>Unique design options tailored to business needs. </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3 mt-3 ">
+                    <div class="ast_features_box">
+                        <div class=" inner_ast_box  d-flex flex-column justify-content-center align-items-center gap-2">
+                            <img src="images/solutions-imgs/featureicon.svg" alt="">
+                            <div class="ast_features_line"></div>
+                        </div>
+
+                        <div class="ast_features_content">
+                            <h3>Fitness Website Development</h3>
+                            <p>Creating engaging and responsive websites for fitness businesses.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3 mt-3">
+                    <div class="ast_features_box">
+                        <div class=" inner_ast_box  d-flex flex-column justify-content-center align-items-center gap-2">
+                            <img src="images/solutions-imgs/featureicon.svg" alt="">
+                            <div class="ast_features_line"></div>
+                        </div>
+                        <div class="ast_features_content">
+                            <h3>AI-based Personalization</h3>
+                            <p>Intelligent recommendations for workouts and diets.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3 mt-3">
+                    <div class="ast_features_box ">
+                        <div class=" inner_ast_box  d-flex flex-column justify-content-center align-items-center gap-2">
+                            <img src="images/solutions-imgs/featureicon.svg" alt="">
+                            <div class="ast_features_line"></div>
+                        </div>
+                        <div class="ast_features_content">
+                            <h3>Integration with Healthcare APIs</h3>
+                            <p>Syncing with Google Fit, Apple Health, and other health data platforms.</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- <div class="col-md-6 col-lg-3 mt-3">
+                <div class="ast_features_box">
+                    <div class=" inner_ast_box  d-flex flex-column justify-content-center align-items-center gap-2"> 
+                        <img src="images/solutions-imgs/featureicon.svg" alt="">
+                        <div class="ast_features_line"></div>
+                    </div>
+                    <div class="ast_features_content">
+                        <h3>Integration</h3>
+                        <p>Integration connects different systems and applications, enabling seamless data exchange and 
+                            collaboration to enhance functionality, efficiency, and user experience across platforms.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3 mt-3">
+                <div class="ast_features_box">
+                    <div class=" inner_ast_box  d-flex flex-column justify-content-center align-items-center gap-2"> 
+                        <img src="images/solutions-imgs/featureicon.svg" alt="">
+                        <div class="ast_features_line"></div>
+                    </div>
+                    <div class="ast_features_content">
+                        <h3>App Testing</h3>
+                        <p>App testing ensures functionality, usability, and performance by identifying bugs 
+                            and optimizing user experience, leading to a reliable and high-quality application.⁤
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3 mt-3">
+                <div class="ast_features_box">
+                    <div class=" inner_ast_box  d-flex flex-column justify-content-center align-items-center gap-2"> 
+                        <img src="images/solutions-imgs/featureicon.svg" alt="">
+                        <div class="ast_features_line"></div>
+                    </div>
+                    <div class="ast_features_content">
+                        <h3>App Security</h3>
+                        <p>
+                            App security safeguards user data and privacy through robust encryption, secure authentication, 
+                            and vulnerability assessments, ensuring a safe user experience and trust.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3 mt-3">
+                <div class="ast_features_box">
+                    <div class=" inner_ast_box  d-flex flex-column justify-content-center align-items-center gap-2"> 
+                        <img src="images/solutions-imgs/featureicon.svg" alt="">
+                        <div class="ast_features_line"></div>
+                    </div>
+                    <div class="ast_features_content">
+                        <h3>Storage</h3>
+                        <p>Storage solutions provide efficient data management, enabling secure access, backup, 
+                            and retrieval, while optimizing performance and scalability for applications and users.
+                        </p>
+                    </div>
+                </div>
+            </div> -->
+            </div>
+        </div>
+    </section>
+    <section class="fitness-app-industries pt-5 pb-5">
+        <div class="container">
+            <div class="row g-4 justify-content-center">
+                <div class="fitness-app-inds-serv-head text-center mb-4">
+                    <h2>Industries We Serve</h2>
+                    <p>Dinoustech, a trusted health and fitness app development company, delivers solutions across
+                        multiple industries, including:</p>
+                </div>
+                <div class="col-6 col-md-3 col-lg-2">
+                    <div class="fitness-app-inds-box">
+                        <div class="fitness-app-inds-img">
+                            <img src="health-imgs/fit-well-icon.png" alt="">
+                        </div>
+                        <p>Fitness & Wellness Centers</p>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3 col-lg-2">
+                    <div class="fitness-app-inds-box">
+                        <div class="fitness-app-inds-img">
+                            <img src="health-imgs/gym-trainer.png" alt="">
+                        </div>
+                        <p>Gyms & Personal Trainers</p>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3 col-lg-2">
+                    <div class="fitness-app-inds-box">
+                        <div class="fitness-app-inds-img">
+                            <img src="health-imgs/telemedician.png" alt="">
+                        </div>
+                        <p>Healthcare & Telemedicine</p>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3 col-lg-2">
+                    <div class="fitness-app-inds-box">
+                        <div class="fitness-app-inds-img">
+                            <img src="health-imgs/yoga-medi.png" alt="">
+                        </div>
+                        <p>Yoga & Meditation Platforms</p>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3 col-lg-2">
+                    <div class="fitness-app-inds-box">
+                        <div class="fitness-app-inds-img">
+                            <img src="health-imgs/athletics-well.png" alt="">
+                        </div>
+                        <p>Sports & Athletics Organizations</p>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3 col-lg-2">
+                    <div class="fitness-app-inds-box">
+                        <div class="fitness-app-inds-img">
+                            <img src="health-imgs/corporate-wellness.png" alt="">
+                        </div>
+                        <p>Corporate Wellness Programs</p>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3 col-lg-2">
+                    <div class="fitness-app-inds-box">
+                        <div class="fitness-app-inds-img">
+                            <img src="health-imgs/physical-theripy.png" alt="">
+                        </div>
+                        <p>Physical Therapy & Rehabilitation Centers</p>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3 col-lg-2">
+                    <div class="fitness-app-inds-box">
+                        <div class="fitness-app-inds-img">
+                            <img src="health-imgs/home-workout.png" alt="">
+                        </div>
+                        <p>Home Workout & Virtual Training Services</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="fitness-app-start-with">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <div class="fitness-app-start-box text-center">
+                        <h2>Get Started with the Best <span>Fitness <br> App Development Company</span></h2>
+                        <p>Dinoustech is your trusted partner for developing top-tier fitness apps that offer seamless
+                            functionality, engaging UI/UX, and innovative features. Whether you need a personal trainer
+                            app, a gym management solution, or a wellness platform, we’ve got you covered.</p>
+                        <p>Contact Dinoustech today to discuss your fitness app development requirements and bring your
+                            vision to life!</p>
+                        <div class="fitness-app-start-bttn mt-5">
+                            <a href="">Your Idea, Our Solution</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="fitness-app-in-country pt-5 pb-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-5 col-lg-5 order-lg-2">
+                    <div class="fitness-app-in-country-img">
+                        <img src="health-imgs/fitness-app-in-india.png" alt="">
+                    </div>
+                </div>
+                <div class="col-md-7 col-lg-7">
+                    <div class="fitness-app-in-country-content text-white">
+                        <h2>Fitness App Development Company in India</h2>
+                        <p>As a leading Fitness App Development Company in India, we provide cost-effective and
+                            high-quality fitness app development solutions to businesses worldwide. Our development team
+                            follows an agile approach, ensuring that your app is built to perfection while meeting all
+                            industry standards.</p>
+                        <p>India is one of the fastest-growing digital markets, and mobile fitness apps are gaining
+                            immense popularity. By choosing Dinoustech Private Limited, you get access to a team of
+                            highly skilled developers, state-of-the-art technologies, and a commitment to delivering
+                            excellence at competitive prices.</p>
+                    </div>
+
+                </div>
+
+            </div>
+            <div class="row">
+                <div class="col-md-5 col-lg-5 ">
+                    <div class="fitness-app-in-country-img">
+                        <img src="health-imgs/fitness-app-in-usa.png" alt="">
+                    </div>
+                </div>
+                <div class="col-md-7 col-lg-7">
+                    <div class="fitness-app-in-country-content text-white">
+                        <h2>Fitness App Development Company in USA</h2>
+                        <p>Dinoustech extends its fitness app development company in USA services to businesses across
+                            North America, helping them create cutting-edge fitness applications tailored to their
+                            audience. Whether you're a startup or an established brand, our experts ensure a smooth
+                            development process and timely delivery.</p>
+                        <p>The USA has a highly competitive fitness market, and having a feature-rich, well-optimized
+                            mobile application can give businesses a competitive edge. Our development team focuses on
+                            creating high-performance apps that deliver an intuitive user experience, ensuring customer
+                            retention and engagement.</p>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </section>
+    <section class="technolgy_expert pt-5">
+        <div class="container">
+            <div class="techno-head">
+                <p class="short-name text-center">OTHER TECHNOLOGIES WE WORK ON</p>
+                <h2 class="text-center">Tailored Technologies to Conquer Your <br> Development Challenges</h2>
+                <p class="subtitle text-center">Harness the power of our advanced technologies to elevate user
+                    interaction and drive engagement.</p>
+            </div>
+            <div class="row">
+                <div class="col-12">
+                    <ul class="nav nav-pills tech_expert_pills gap-3 mb-3 mt-4" id="pills-tab" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link  tech_expert_link active" id="pills-frontend-tab"
+                                data-bs-toggle="pill" data-bs-target="#pills-frontend" type="button" role="tab"
+                                aria-controls="pills-frontend" aria-selected="true">Frontend</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link tech_expert_link" id="pills-backend-tab" data-bs-toggle="pill"
+                                data-bs-target="#pills-backend" type="button" role="tab" aria-controls="pills-backend"
+                                aria-selected="false" tabindex="-1">Backend</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link tech_expert_link" id="pills-mobile-tab" data-bs-toggle="pill"
+                                data-bs-target="#pills-mobile" type="button" role="tab" aria-controls="pills-mobile"
+                                aria-selected="false" tabindex="-1">Mobile</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link tech_expert_link" id="pills-database-tab" data-bs-toggle="pill"
+                                data-bs-target="#pills-database" type="button" role="tab" aria-controls="pills-database"
+                                aria-selected="false" tabindex="-1">Database</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link tech_expert_link" id="pills-cloud-tab" data-bs-toggle="pill"
+                                data-bs-target="#pills-cloud" type="button" role="tab" aria-controls="pills-cloud"
+                                aria-selected="false" tabindex="-1">Cloud</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link tech_expert_link" id="pills-DevOps-tab" data-bs-toggle="pill"
+                                data-bs-target="#pills-DevOps" type="button" role="tab" aria-controls="pills-DevOps"
+                                aria-selected="false" tabindex="-1">DevOps</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link tech_expert_link" id="pills-ecommerce-tab" data-bs-toggle="pill"
+                                data-bs-target="#pills-ecommerce" type="button" role="tab"
+                                aria-controls="pills-ecommerce" aria-selected="false" tabindex="-1">Ecommerce</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link tech_expert_link" id="pills-crm-tab" data-bs-toggle="pill"
+                                data-bs-target="#pills-crm" type="button" role="tab" aria-controls="pills-crm"
+                                aria-selected="false" tabindex="-1">CRM</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link tech_expert_link" id="pills-cms-tab" data-bs-toggle="pill"
+                                data-bs-target="#pills-cms" type="button" role="tab" aria-controls="pills-cms"
+                                aria-selected="false" tabindex="-1">CMS</button>
+                        </li>
+                    </ul>
+                    <div class="tab-content tech_expert_content" id="pills-tabContent">
+                        <div class="tab-pane tech_expert_pane fade show active" id="pills-frontend" role="tabpanel"
+                            aria-labelledby="pills-frontend-tab" tabindex="0">
+                            <div class="row">
+                                <div class="col d-flex align-items-center justify-content-center flex-wrap">
+                                    <div class="tech_expert_service">
+                                        <img src="images/tech1.png" alt="">
+                                    </div>
+                                    <div class="tech_expert_service">
+                                        <img src="images/tech2.png" alt="">
+                                    </div>
+                                    <div class="tech_expert_service">
+                                        <img src="images/tech3.png" alt="">
+                                    </div>
+                                    <div class="tech_expert_service">
+                                        <img src="images/tech4.png" alt="">
+                                    </div>
+                                    <div class="tech_expert_service">
+                                        <img src="images/tech5.png" alt="">
+                                    </div>
+                                    <div class="tech_expert_service">
+                                        <img src="images/tech6.png" alt="">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tab-pane tech_expert_pane fade" id="pills-backend" role="tabpanel"
+                            aria-labelledby="pills-backend-tab" tabindex="0">
+                            <div class="row">
+                                <div class="col d-flex align-items-center justify-content-center">
+                                    <div class="expert_item">
+                                        <img src="images/techb1.png" alt="">
+                                    </div>
+                                    <div class="expert_item">
+                                        <img src="images/techb2.png" alt="">
+                                    </div>
+                                    <div class="expert_item">
+                                        <img src="images/techb3.png" alt="">
+                                    </div>
+                                    <div class="expert_item">
+                                        <img src="images/techb4.png" alt="">
+                                    </div>
+                                    <div class="expert_item">
+                                        <img src="images/techb5.png" alt="">
+                                    </div>
+                                    <div class="expert_item">
+                                        <img src="images/techb6.png" alt="">
+                                    </div>
+                                    <div class="expert_item">
+                                        <img src="images/techb7.png" alt="">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tab-pane tech_expert_pane fade" id="pills-mobile" role="tabpanel"
+                            aria-labelledby="pills-mobile-tab" tabindex="0">
+                            <div class="row">
+                                <div class="col d-flex align-items-center justify-content-center">
+                                    <div class="expert_item">
+                                        <img src="images/techm1.png" alt="">
+                                    </div>
+                                    <div class="expert_item">
+                                        <img src="images/techm2.png" alt="">
+                                    </div>
+                                    <div class="expert_item">
+                                        <img src="images/techm3.png" alt="">
+                                    </div>
+                                    <div class="expert_item">
+                                        <img src="images/techm4.png" alt="">
+                                    </div>
+                                    <div class="expert_item">
+                                        <img src="images/techm5.png" alt="">
+                                    </div>
+                                    <div class="expert_item">
+                                        <img src="images/techm6.png" alt="">
+                                    </div>
+                                    <div class="expert_item">
+                                        <img src="images/techm7.png" alt="">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tab-pane tech_expert_pane fade" id="pills-database" role="tabpanel"
+                            aria-labelledby="pills-database-tab" tabindex="0">
+                            <div class="row">
+                                <div class="col d-flex align-items-center justify-content-center">
+                                    <div class="expert_item">
+                                        <img src="images/techdb1.png" alt="">
+                                    </div>
+                                    <div class="expert_item">
+                                        <img src="images/techdb2.png" alt="">
+                                    </div>
+                                    <div class="expert_item">
+                                        <img src="images/techdb3.png" alt="">
+                                    </div>
+                                    <div class="expert_item">
+                                        <img src="images/techdb4.png" alt="">
+                                    </div>
+                                    <div class="expert_item">
+                                        <img src="images/techdb5.png" alt="">
+                                    </div>
+                                    <div class="expert_item">
+                                        <img src="images/techdb6.png" alt="">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tab-pane tech_expert_pane fade" id="pills-cloud" role="tabpanel"
+                            aria-labelledby="pills-cloud-tab" tabindex="0">
+                            <div class="row">
+                                <div class="col d-flex align-items-center justify-content-center">
+                                    <div class="expert_item">
+                                        <img src="images/techc1.png" alt="">
+                                    </div>
+                                    <div class="expert_item">
+                                        <img src="images/techc2.png" alt="">
+                                    </div>
+                                    <div class="expert_item">
+                                        <img src="images/techc3.png" alt="">
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tab-pane tech_expert_pane fade" id="pills-DevOps" role="tabpanel"
+                            aria-labelledby="pills-DevOps-tab" tabindex="0">
+                            <div class="row">
+                                <div class="col d-flex align-items-center justify-content-center">
+                                    <div class="expert_item">
+                                        <img src="images/techdv1.png" alt="">
+                                    </div>
+                                    <div class="expert_item">
+                                        <img src="images/techdv2.png" alt="">
+                                    </div>
+                                    <div class="expert_item">
+                                        <img src="images/techdv3.png" alt="">
+                                    </div>
+                                    <div class="expert_item">
+                                        <img src="images/techdv4.png" alt="">
+                                    </div>
+                                    <div class="expert_item">
+                                        <img src="images/techdv5.png" alt="">
+                                    </div>
+                                    <div class="expert_item">
+                                        <img src="images/techdv6.png" alt="">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tab-pane tech_expert_pane fade" id="pills-ecommerce" role="tabpanel"
+                            aria-labelledby="pills-ecommerce-tab" tabindex="0">
+                            <div class="row">
+                                <div class="col d-flex align-items-center justify-content-center">
+                                    <div class="expert_item">
+                                        <img src="images/techdv1.png" alt="">
+                                    </div>
+                                    <div class="expert_item">
+                                        <img src="images/techdv2.png" alt="">
+                                    </div>
+                                    <div class="expert_item">
+                                        <img src="images/techdv3.png" alt="">
+                                    </div>
+                                    <div class="expert_item">
+                                        <img src="images/techdv4.png" alt="">
+                                    </div>
+                                    <div class="expert_item">
+                                        <img src="images/techdv5.png" alt="">
+                                    </div>
+                                    <div class="expert_item">
+                                        <img src="images/techdv6.png" alt="">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tab-pane tech_expert_pane fade" id="pills-crm" role="tabpanel"
+                            aria-labelledby="pills-crm-tab" tabindex="0">
+                            <div class="row">
+                                <div class="col d-flex align-items-center justify-content-center">
+                                    <div class="expert_item">
+                                        <img src="images/techdcr1.png" alt="">
+                                    </div>
+                                    <div class="expert_item">
+                                        <img src="images/techcr2.png" alt="">
+                                    </div>
+                                    <div class="expert_item">
+                                        <img src="images/techcr3.png" alt="">
+                                    </div>
+                                    <div class="expert_item">
+                                        <img src="images/techcr4.png" alt="">
+                                    </div>
+                                    <div class="expert_item">
+                                        <img src="images/techcr5.png" alt="">
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tab-pane tech_expert_pane fade" id="pills-cms" role="tabpanel"
+                            aria-labelledby="pills-cms-tab" tabindex="0">
+                            <div class="row">
+                                <div class="col d-flex align-items-center justify-content-center">
+                                    <div class="expert_item">
+                                        <img src="images/techcms1.png" alt="">
+                                    </div>
+                                    <div class="expert_item">
+                                        <img src="images/techcms2.png" alt="">
+                                    </div>
+                                    <div class="expert_item">
+                                        <img src="images/techcms3.png" alt="">
+                                    </div>
+                                    <div class="expert_item">
+                                        <img src="images/techcms4.png" alt="">
+                                    </div>
+                                    <div class="expert_item">
+                                        <img src="images/techcms5.png" alt="">
+                                    </div>
+                                    <div class="expert_item">
+                                        <img src="images/techcms6.png" alt="">
+                                    </div>
+                                    <div class="expert_item">
+                                        <img src="images/techcms7.png" alt="">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="fitness-why-invest pt-5 pb-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-7 col-lg-7">
+                    <div class="fitness-why-invest-content">
+                        <h2>Why Invest in <span>Fitness App Development?</span></h2>
+                        <p class=" mb-4">With millions of users relying on mobile fitness apps, investing in a fitness
+                            application development solution can be highly profitable. The fitness industry is booming,
+                            and mobile apps provide immense opportunities for businesses to expand their customer base,
+                            offer personalized services, and generate revenue through subscriptions, advertisements, and
+                            in-app purchases.</p>
+                        <p class=" mb-4">Moreover, fitness apps encourage healthier lifestyles, reduce the need for
+                            expensive gym memberships, and allow users to track their progress with ease. The ability to
+                            integrate with smart wearables and provide AI-driven recommendations makes fitness apps even
+                            more valuable in today’s tech-driven world.</p>
+                    </div>
+                </div>
+                <div class="col-md-5 col-lg-5">
+                    <div class="fitness-why-invest-img">
+                        <img src="/health-imgs/why-fitness-app.png" alt="">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="fitness-app-faqs pt-5 pb-5">
+        <div class="container">
+            <div class="row">
+                <div class="fitness-app-faqs-heading text-center mb-4">
+                    <h2>Frequently Asked Questions </h2>
+                </div>
+                <div class="col-12">
+                    <div class="accordion fitness-app-accordian" id="accordionExample">
+                        <div class="accordion-item fitness-app-accordian-item">
+                            <h2 class="accordion-header fitness-app-accordian-header">
+                                <button class="accordion-button fitness-app-accordian-bttn" type="button"
+                                    data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true"
+                                    aria-controls="collapseOne">
+                                    1. How much does it cost to develop a fitness app?
+                                </button>
+                            </h2>
+                            <div id="collapseOne" class="accordion-collapse collapse show"
+                                data-bs-parent="#accordionExample">
+                                <div class="accordion-body fitness-app-body">
+                                    The cost of developing a fitness app depends on several factors, such as features,
+                                    complexity, platform (iOS, Android, or both), and third-party integrations. On
+                                    average, it can range from $10,000 to $100,000.</div>
+                            </div>
+                        </div>
+                        <div class="accordion-item fitness-app-accordian-item">
+                            <h2 class="accordion-header fitness-app-accordian-header">
+                                <button class="accordion-button collapsed fitness-app-accordian-bttn" type="button"
+                                    data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false"
+                                    aria-controls="collapseTwo">
+                                    2. How long does it take to develop a fitness app?
+                                </button>
+                            </h2>
+                            <div id="collapseTwo" class="accordion-collapse collapse"
+                                data-bs-parent="#accordionExample">
+                                <div class="accordion-body fitness-app-body">
+                                    The development timeline varies based on the app’s complexity and features. A basic
+                                    fitness app may take around 3-4 months, while an advanced one with AI and wearables
+                                    integration may take 6-9 months.</div>
+                            </div>
+                        </div>
+                        <div class="accordion-item fitness-app-accordian-item">
+                            <h2 class="accordion-header fitness-app-accordian-header">
+                                <button class="accordion-button collapsed fitness-app-accordian-bttn" type="button"
+                                    data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false"
+                                    aria-controls="collapseThree">
+                                    3. Can you integrate wearable devices with a fitness app?
+                                </button>
+                            </h2>
+                            <div id="collapseThree" class="accordion-collapse collapse"
+                                data-bs-parent="#accordionExample">
+                                <div class="accordion-body fitness-app-body">
+                                    Yes, we specialize in integrating wearable devices such as Apple Watch, Fitbit, and
+                                    Google Fit to enhance user experience and data tracking capabilities.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item fitness-app-accordian-item">
+                            <h2 class="accordion-header fitness-app-accordian-header">
+                                <button class="accordion-button collapsed fitness-app-accordian-bttn" type="button"
+                                    data-bs-toggle="collapse" data-bs-target="#collapseFour" aria-expanded="false"
+                                    aria-controls="collapseFour">
+                                    4. Do you provide post-launch support and maintenance?
+                                </button>
+                            </h2>
+                            <div id="collapseFour" class="accordion-collapse collapse"
+                                data-bs-parent="#accordionExample">
+                                <div class="accordion-body fitness-app-body">
+                                    Absolutely! Dinoustech offers ongoing support, updates, and maintenance services to
+                                    ensure your fitness app remains up-to-date and functions smoothly.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item fitness-app-accordian-item">
+                            <h2 class="accordion-header fitness-app-accordian-header">
+                                <button class="accordion-button collapsed fitness-app-accordian-bttn" type="button"
+                                    data-bs-toggle="collapse" data-bs-target="#collapseFive" aria-expanded="false"
+                                    aria-controls="collapseFive">
+                                    5. Can you customize the fitness app according to our business model?
+                                </button>
+                            </h2>
+                            <div id="collapseFive" class="accordion-collapse collapse"
+                                data-bs-parent="#accordionExample">
+                                <div class="accordion-body fitness-app-body">
+                                    Yes, as a reputed fitness mobile app development company, we create fully customized
+                                    fitness applications that align with your business goals, branding, and target
+                                    audience.</div>
+                            </div>
+                        </div>
+                        <div class="accordion-item fitness-app-accordian-item">
+                            <h2 class="accordion-header fitness-app-accordian-header">
+                                <button class="accordion-button collapsed fitness-app-accordian-bttn" type="button"
+                                    data-bs-toggle="collapse" data-bs-target="#collapseSix" aria-expanded="false"
+                                    aria-controls="collapseSix">
+                                    6. How can a fitness app generate revenue?
+                                </button>
+                            </h2>
+                            <div id="collapseSix" class="accordion-collapse collapse"
+                                data-bs-parent="#accordionExample">
+                                <div class="accordion-body fitness-app-body">
+                                    A fitness app can generate revenue through multiple streams, including subscription
+                                    plans, in-app purchases, affiliate marketing, advertisement partnerships, and
+                                    selling fitness-related products.</div>
+                            </div>
+                        </div>
+                        <div class="accordion-item fitness-app-accordian-item">
+                            <h2 class="accordion-header fitness-app-accordian-header">
+                                <button class="accordion-button collapsed fitness-app-accordian-bttn" type="button"
+                                    data-bs-toggle="collapse" data-bs-target="#collapseSeven" aria-expanded="false"
+                                    aria-controls="collapseSeven">
+                                    7. What platforms do you develop fitness apps for?
+                                </button>
+                            </h2>
+                            <div id="collapseSeven" class="accordion-collapse collapse"
+                                data-bs-parent="#accordionExample">
+                                <div class="accordion-body fitness-app-body">
+                                    We develop fitness apps for Android, iOS, and cross-platform solutions to ensure a
+                                    seamless experience for all users.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="blog_section pb-5 pt-5">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="blog_heading text-center ">
+                    <h2>Our Blog- Latest <span>tech insights</span> </h2>
+                    <p>Read the tech stories on click read more button and view all blog button</p>
+                </div>
+                <div class=" col-md-6 col-lg-4 mt-3">
+                    <div class="blog_content">
+                        <div class="log_img">
+                            <a href="/blog/what-is-hybrid-app-development-a-short-guide!.html"><img
+                                    src="images/hybrid-app-development.png"
+                                    alt="Modern Shopify eCommerce website design showcasing app development services for enhanced online shopping experiences."></a>
+                        </div>
+                        <div class="blog_entry pt-2 ">
+                            <ul class=" d-flex align-items-center justify-content-between ps-4 pe-4 m-0">
+                                <li class="d-flex align-items-center"><i class="bi bi-person-circle me-1"></i>
+                                    <a href="">Kapil Sharma</a>
+                                </li>
+                                <li class="d-flex align-items-center">
+                                    <a href=""><time datetime="February 15, 2024">February
+                                            17, 2024</time></a>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="blog_inner_content">
+                            <h2>
+                                <a href="/blog/what-is-hybrid-app-development-a-short-guide!.html">What is Hybrid App
+                                    Development? <br> A Short Guide!</a>
+                            </h2>
+                            <p>
+                                Since the world is witnessing digitization at a scale beyond comparison, every
+                                business owner or solopreneur wants to have a mobile app for their enterprise.
+                                And for that, the first decision first decision first decision first decision they have
+                                to make is whether it will be a
+                                native, web, or hybrid app.
+                            </p>
+                            <div class="blog_bttn mt-3">
+                                <a href="/blog/what-is-hybrid-app-development-a-short-guide!.html">READ MORE</a>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class=" col-md-6 col-lg-4 mt-3">
+                    <div class="blog_content">
+                        <div class="log_img">
+                            <a href="/blog/fantasy-app-development-companies-in-india-2024.html"><img
+                                    src="images/fantasy-app-development.png"
+                                    alt="Cricket player on phone screen displaying 'Cricket' and 'India' for Fantsay app development."></a>
+                        </div>
+                        <div class="blog_entry pt-2 ">
+                            <ul class=" d-flex align-items-center justify-content-between ps-4 pe-4 m-0">
+                                <li class="d-flex align-items-center"><i class="bi bi-person-circle me-1"></i>
+                                    <a href="">Kapil Sharma</a>
+                                </li>
+                                <li class="d-flex align-items-center">
+                                    <a href=""><time datetime="February 15, 2024">February
+                                            25, 2024</time></a>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="blog_inner_content">
+                            <h2>
+                                <a href="/blog/fantasy-app-development-companies-in-india-2024.html">Fantasy App
+                                    Development Companies in India 2024</a>
+                            </h2>
+                            <p>
+
+                                Building mobile or web applications that let users participate in fantasy sports
+                                leagues and contests is made easier with the help of app
+                                development services. In the virtual game of fantasy sports, participants
+                                take on the role of team managers and their teams from real-life
+                                athletes in a variety of sports.
+
+                            </p>
+                            <div class="blog_bttn mt-3">
+                                <a href="/blog/fantasy-app-development-companies-in-india-2024.html">READ MORE</a>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class=" col-md-6 col-lg-4 mt-3">
+                    <div class="blog_content">
+                        <div class="log_img">
+                            <a href="/blog/leading-the-league-expert-fantasy-cricket-app-development-company.html"><img
+                                    src="images/app-development.png"
+                                    alt="A cricket ball and bat on the field, featuring a smartphone, highlighting the rise of fantasy cricket app development."></a>
+                        </div>
+                        <div class="blog_entry pt-2 ">
+                            <ul class=" d-flex align-items-center justify-content-between ps-4 pe-4 m-0">
+                                <li class="d-flex align-items-center"> <i class="bi bi-person-circle me-1"></i>
+                                    <a href="">Kapil Sharma</a>
+                                </li>
+                                <li class="d-flex align-items-center">
+                                    <a href=""><time datetime="February 15, 2024">April
+                                            15, 2024</time></a>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="blog_inner_content">
+                            <h2>
+                                <a href="/blog/leading-the-league-expert-fantasy-cricket-app-development-company.html">Leading
+                                    the League: Expert Fantasy Cricket App Development
+                                    Company</a>
+                            </h2>
+                            <p>
+
+                                The cricket buzz is all over place especially after the release of the T20 IPL
+                                (The Indian Premier League) in the sports industry with millions of cricket fans
+                                cheering their favorite players and teams while having a chance to even play
+                                them via the fantasy cricket apps available on the internet today!
+
+                            </p>
+                            <div class="blog_bttn mt-3">
+                                <a href="/blog/leading-the-league-expert-fantasy-cricket-app-development-company.html">READ
+                                    MORE</a>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 all_blogs_bttn">
+                    <a href="blog.html">VIEW ALL BLOGS </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <%- include("../components/footer") %>
+            <%- include("../components/subFooter") %>
+    </footer>
+
+    <div class="chat_with_cover">
+        <a href="https://wa.me/+919549581582">
+            <div class="chat_with d-flex align-items-center justify-content-center ">
+                <p class="  m-0">
+                    <!-- <i class="bi bi-chat-dots-fill"></i> -->
+                    <i class="bi bi-whatsapp"></i>
+                </p>
+                <p class=" m-0"> We are here !</p>
+            </div>
+        </a>
+
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js"
+        integrity="sha512-bLT0Qm9VnAYZDflyKcBaQ2gg0hSYNQrJ8RilYldYQ1FxQYoCLtUjuuRuZo+fjqhx/qtq/1itJ0C2ejDxltZVFg=="
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/owl.carousel.min.js"
+        integrity="sha512-bPs7Ae6pVvhOSiIcyUClR7/q2OAsRiovw4vAkX+zJbw3ShAeeqezq50RIIcIURq7Oa20rW2n2q+fyXBNcU9lrw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+    <script src="/css/scriptjs.js"></script>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+    <script>
+        AOS.init();
+    </script>
+
+
+    <script src="bootstrap-5.3.3-dist/js/style.js"></script>
+    <script src="bootstrap-5.3.3-dist/js/bootstrap.bundle.min.js"></script>
+
+
+
+    <script>
+        let inner_list_item = document.querySelectorAll(".inner_list_item");
+
+        for (let i = 0; i < inner_list_item.length; i++) {
+            inner_list_item[i].addEventListener("mouseover", (e) => {
+                // Remove the class from all li elements
+                inner_list_item.forEach((item) => {
+                    item.classList.remove("inner_list_item");
+                });
+
+                // Add the class to the hovered li element
+                inner_list_item[i].classList.add("inner_list_item");
+            });
+        }
+    </script>
+    <!--   -->
+
+</body>
+
+</html>

@@ -1,0 +1,132 @@
+<%- include("../../partials/head") %> 
+<%- include("../../partials/bodyStartWithNavBar/") %> 
+<%- include("../../partials/sideNav") %>
+<div id="layoutSidenav_content">
+  <main>
+    <%- include("../../partials/alertMsg") %>
+    <div class="page-header pb-10 page-header-dark bg-info">
+      <div class="container-fluid">
+        <div class="row align-items-center">
+          <div class="col">
+            <div class="page-header-content">
+              <h1 class="page-header-title fs-md-35 fs-20">
+                <div class="page-header-icon">
+                  <i class="fad fa-tags text-white"></i>
+                </div>
+                <span class="text-capitalize"> Portfolio Category Manager </span>
+              </h1>
+              <div class="page-header-subtitle fs-md-19 fs-14 text-capitalize">
+                Edit Category
+              </div>
+            </div>
+          </div>
+          <div class="col-auto mb-md-0 mb-3">
+            <a
+              href="/view-all-portfolio-categories"
+              class="btn btn-sm btn-light font-weight-bold text-uppercase text-primary float-right"
+              ><i class="fad fa-eye"></i>&nbsp; View All Categories</a
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="container-fluid mt-n10">
+      <div class="card">
+        <div class="card-header">Edit Category</div>
+        <form action="/edit-portfolio-category" method="post" class="card-body" autocomplete="">
+          <input type="hidden" name="categoryId" value="<%=data._id %>" />
+          <% if(msg) {%>
+            <span style="color: red; font-size: small"><%=msg %></span>
+          <%}%>
+          <div class="sbp-preview">
+            <div class="sbp-preview-content">
+              <div class="row mx-0">
+                <div class="col-md-6">
+                  <div class="form-group my-3">
+                    <label for="categoryId">Category ID</label>
+                    <input
+                      class="form-control form-control-solid"
+                      value="<%=data.categoryId %>"
+                      id="categoryId"
+                      type="text"
+                      name="categoryId"
+                      readonly
+                      style="background-color: #f8f9fa;"
+                    />
+                    <small class="text-muted">Category ID cannot be changed</small>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-group my-3">
+                    <label for="name">Category Name*</label>
+                    <input
+                      class="form-control form-control-solid"
+                      value="<%=data.name %>"
+                      id="name"
+                      type="text"
+                      name="name"
+                      placeholder="Enter Category Name"
+                      required
+                    />
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-group my-3">
+                    <label for="status">Status*</label>
+                    <select class="form-control form-control-solid" id="status" name="status" required>
+                      <option value="active" <%= data.status === 'active' ? 'selected' : '' %>>Active</option>
+                      <option value="inactive" <%= data.status === 'inactive' ? 'selected' : '' %>>Inactive</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-md-12">
+                  <div class="form-group my-3">
+                    <label for="description">Description</label>
+                    <textarea
+                      class="form-control form-control-solid"
+                      id="description"
+                      name="description"
+                      rows="3"
+                      placeholder="Enter Description"
+                    ><%=data.description || '' %></textarea>
+                  </div>
+                </div>
+                <div class="col-md-12 text-right mt-4 mb-2">
+                  <button class="btn btn-sm btn-success text-uppercase" type="submit">
+                    <i class="far fa-check-circle"></i>&nbsp;Submit
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+  <%- include("../../partials/footer") %>
+
+  <script>
+    $(window).on("load", function () {
+      $("#preloader_admin").hide();
+    });
+  </script>
+
+  <script>
+    $(document).ready(function () {
+      if ($("#accordionSidenavPages a").hasClass("active")) {
+        $("#accordionSidenavPages a.active")
+          .parent()
+          .parent()
+          .prev("a")
+          .removeClass("collapsed");
+        $("#accordionSidenavPages a.active").parent().parent().addClass("show");
+      } else {
+        $("#takeonebar").addClass("slamdown");
+      }
+    });
+  </script>
+
+  <script>
+    $(".alert").delay(3000).fadeOut();
+  </script>
+</div>

@@ -1,0 +1,132 @@
+<%- include("../../partials/head") %>
+<%- include("../../partials/bodyStartWithNavBar") %>
+<%- include("../../partials/sideNav") %>
+
+<div id="layoutSidenav_content">
+<main>
+
+<!-- HEADER -->
+<div class="page-header pt-4 pb-4 bg-primary text-white">
+  <div class="container-fluid d-flex justify-content-between">
+    <h4>Employee Attendance Summary</h4>
+  </div>
+</div>
+
+<!-- FILTER -->
+<div class="container-fluid mt-3">
+  <div class="card shadow-sm border-0 mb-3">
+    <div class="card-body">
+      <div class="row">
+
+        <div class="col-md-3">
+          <label>Month</label>
+          <input type="month" id="monthFilter" class="form-control form-control-sm">
+        </div>
+
+        <div class="col-md-3">
+          <label>Employee ID</label>
+          <input type="text" id="employeeFilter" class="form-control form-control-sm" placeholder="Enter Employee ID">
+        </div>
+
+        <div class="col-md-3 mt-4">
+          <button class="btn btn-primary btn-sm" id="applyFilter">Apply</button>
+          <button class="btn btn-secondary btn-sm" id="clearFilter">Clear</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TABLE -->
+<div class="container-fluid">
+  <div class="card shadow-sm border-0">
+    <div class="card-body">
+
+      <table class="table table-bordered" id="summaryTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Designation</th>
+            <th>Total Days</th>
+            <th>Present</th>
+            <th>Half Day</th>
+            <th>Absent</th>
+            <th>Total Hours</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+      </table>
+
+    </div>
+  </div>
+</div>
+
+</main>
+<%- include("../../partials/footer") %>
+</div>
+
+<script>
+let table;
+
+function loadTable(month = "", employee = "") {
+
+  let url = "/attendance-summary-data?";
+  if (month) url += "month=" + month + "&";
+  if (employee) url += "employee=" + employee;
+
+  if (table) {
+    table.destroy();
+  }
+
+  table = $('#summaryTable').DataTable({
+    ajax: {
+      url: url,
+      dataSrc: "data"
+    },
+    columns: [
+      {
+        data: null,
+        render: (d, t, r, meta) => meta.row + 1
+      },
+      { data: "name" },
+      { data: "designation" },
+      { data: "totalDays" },
+      { data: "present" },
+      { data: "halfday" },
+      { data: "absent" },
+      {
+        data: "totalHours",
+        render: d => (d || 0).toFixed(2) + " hrs"
+      },
+      {
+        data: null,
+        render: (d) => `
+          <a href="/attendance-details?employee=${d._id}" 
+             class="btn btn-sm btn-primary">
+             View All
+          </a>`
+      }
+    ]
+  });
+}
+
+// Initial load
+loadTable();
+
+// Apply Filter
+$("#applyFilter").click(function () {
+  const month = $("#monthFilter").val();
+  const employee = $("#employeeFilter").val();
+  loadTable(month, employee);
+});
+
+// Clear Filter
+$("#clearFilter").click(function () {
+  $("#monthFilter").val("");
+  $("#employeeFilter").val("");
+  loadTable();
+});
+</script>

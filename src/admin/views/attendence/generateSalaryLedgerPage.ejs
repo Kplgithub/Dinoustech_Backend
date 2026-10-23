@@ -1,0 +1,1431 @@
+<%- include("../../partials/head") %>
+<%- include("../../partials/bodyStartWithNavBar") %>
+<%- include("../../partials/sideNav") %>
+
+<div id="layoutSidenav_content">
+  <main>
+
+    <!-- HEADER -->
+    <div class="page-header pt-4 pb-4 bg-primary text-white">
+      <div class="container-fluid d-flex justify-content-between align-items-center">
+        <div>
+          <h1 class="mb-1">
+            <i class="fas fa-money-bill mr-2"></i> Salary Ledger
+          </h1>
+          <div>Generate employee salary ledger</div>
+        </div>
+        <div>
+          <a href="/salary-ledger-list" class="btn btn-light font-weight-bold">
+            <i class="fas fa-list mr-1"></i> View Salary Ledger
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="container-fluid mt-4">
+
+      <!-- Alerts -->
+      <% if (error) { %>
+        <div class="alert alert-danger alert-dismissible fade show">
+          <i class="fas fa-exclamation-circle mr-2"></i> <%= error %>
+          <button type="button" class="close" data-dismiss="alert">&times;</button>
+        </div>
+      <% } %>
+      <% if (success) { %>
+        <div class="alert alert-success alert-dismissible fade show">
+          <i class="fas fa-check-circle mr-2"></i> <%= success %>
+          <button type="button" class="close" data-dismiss="alert">&times;</button>
+        </div>
+      <% } %>
+
+      <form method="POST" action="/generate-Salary-Ledger">
+
+        <!-- ══════════════════════════════════════════ -->
+        <!-- Employee & Period                          -->
+        <!-- ══════════════════════════════════════════ -->
+        <div class="card mb-4 shadow-sm">
+          <div class="card-header bg-white font-weight-bold">
+            <i class="fas fa-user mr-2 text-primary"></i> Employee & Period
+          </div>
+          <div class="card-body row">
+
+            <div class="col-md-4">
+              <label class="font-weight-semibold">Employee</label>
+              <select name="employeeId" class="form-control" required>
+                <option value="">Select employee</option>
+                <% employees.forEach(emp => { %>
+                  <option value="<%= emp._id %>"
+                    <%= (formData && formData.employeeId == emp._id) ? 'selected' : '' %>>
+                    <%= emp.name %> — <%= emp.employeeId %>
+                  </option>
+                <% }) %>
+              </select>
+            </div>
+
+            <div class="col-md-4">
+              <label class="font-weight-semibold">Month</label>
+              <select name="month" class="form-control" required>
+                <option value="">Select month</option>
+                <%
+                  const months = [
+                    'January','February','March','April','May','June',
+                    'July','August','September','October','November','December'
+                  ];
+                  months.forEach((m, i) => {
+                    const val = String(i+1).padStart(2,'0');
+                %>
+                  <option value="<%= val %>"
+                    <%= (formData && formData.month == val) ? 'selected' : '' %>>
+                    <%= m %>
+                  </option>
+                <% }); %>
+              </select>
+            </div>
+
+            <div class="col-md-4">
+              <label class="font-weight-semibold">Year</label>
+              <select name="year" class="form-control" required>
+                <% const currentYear = new Date().getFullYear(); %>
+                <% for (let y = currentYear; y >= currentYear - 3; y--) { %>
+                  <option value="<%= y %>"
+                    <%= (formData && formData.year == y) ? 'selected' : '' %>>
+                    <%= y %>
+                  </option>
+                <% } %>
+              </select>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════ -->
+        <!-- Pending Allowance Alert                    -->
+        <!-- ══════════════════════════════════════════ -->
+        <div id="pending-allowance-alert" class="alert alert-warning alert-dismissible fade show shadow-sm"
+          style="display:none;">
+          <div class="d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center">
+              <div class="mr-3">
+                <i class="fas fa-exclamation-triangle fa-2x text-warning"></i>
+              </div>
+              <div>
+                <h6 class="alert-heading mb-1 font-weight-bold">
+                  <i class="fas fa-clock mr-1"></i>
+                  Pending Allowance Requests Found!
+                </h6>
+                <p class="mb-0">
+                  This employee has
+                  <strong><span id="pending-count">0</span> pending allowance request(s)</strong>
+                  totaling
+                  <strong>₹<span id="pending-total">0</span></strong>
+                  for this month.
+                  Please review and approve/reject before generating salary.
+                </p>
+                <!-- Pending Items List -->
+                <div id="pending-items-list" class="mt-2 small"></div>
+              </div>
+            </div>
+            <div class="ml-3 text-right" style="min-width: 160px;">
+              <a href="/view-allowance-page"
+                class="btn btn-warning btn-sm font-weight-bold"
+                target="_blank"
+                id="pending-review-btn">
+                <i class="fas fa-external-link-alt mr-1"></i>
+                Review Allowances
+              </a>
+              <div class="mt-1">
+                <small class="text-muted">Opens in new tab</small>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="close" data-dismiss="alert">&times;</button>
+        </div>
+
+        <!-- ══════════════════════════════════════════ -->
+        <!-- Attendance Summary Banner                  -->
+        <!-- ══════════════════════════════════════════ -->
+        <div id="attendance-summary" class="card mb-4 shadow-sm" style="display:none;">
+          <div class="card-header bg-white font-weight-bold">
+            <i class="fas fa-calendar-check mr-2 text-primary"></i>
+            Attendance & Days Summary
+          </div>
+          <div class="card-body">
+
+            <div class="row text-center mb-3">
+              <div class="col-md-3">
+                <div class="p-3 rounded bg-light">
+                  <div class="small font-weight-bold text-secondary mb-1">
+                    Total Calendar Days
+                  </div>
+                  <div class="h3 font-weight-bold text-dark mb-0" id="s-calendar">—</div>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="p-3 rounded" style="background:#e8f4fd;">
+                  <div class="small font-weight-bold text-secondary mb-1">Working Days</div>
+                  <div class="h3 font-weight-bold text-info mb-0" id="s-working">—</div>
+                  <small class="text-muted">(Excl. Weekends)</small>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="p-3 rounded" style="background:#fff8e1;">
+                  <div class="small font-weight-bold text-secondary mb-1">
+                    Weekends / Holidays
+                  </div>
+                  <div class="h3 font-weight-bold text-warning mb-0" id="s-weekends">—</div>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="p-3 rounded bg-light">
+                  <div class="small font-weight-bold text-secondary mb-1">Days Accounted</div>
+                  <div class="small text-muted mt-2" id="s-other">—</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="row text-center">
+              <div class="col-md-3 mb-2">
+                <div class="p-3 rounded text-white" style="background:#28a745;">
+                  <div class="small mb-1" style="opacity:0.8;">Present Days</div>
+                  <div class="h4 font-weight-bold mb-0" id="s-present">—</div>
+                </div>
+              </div>
+              <div class="col-md-3 mb-2">
+                <div class="p-3 rounded text-white" style="background:#ffc107;">
+                  <div class="small mb-1" style="opacity:0.8;">Half Days</div>
+                  <div class="h4 font-weight-bold mb-0" id="s-halfday">—</div>
+                </div>
+              </div>
+              <div class="col-md-3 mb-2">
+                <div class="p-3 rounded text-white" style="background:#17a2b8;">
+                  <div class="small mb-1" style="opacity:0.8;">Approved Leaves</div>
+                  <div class="h4 font-weight-bold mb-0" id="s-leaves">—</div>
+                  <div class="small mt-1" style="opacity:0.9;">
+                    <i class="fas fa-gift mr-1"></i>
+                    <span id="s-leave-relaxation-text">—</span>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-3 mb-2">
+                <div class="p-3 rounded text-white" style="background:#dc3545;">
+                  <div class="small mb-1" style="opacity:0.8;">Absent Days</div>
+                  <div class="h4 font-weight-bold mb-0" id="s-absent">—</div>
+                  <div class="small mt-1" style="opacity:0.9;">
+                    <i class="fas fa-gift mr-1"></i>
+                    <span id="s-absent-relaxation-text">—</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Relaxation Banner (inside attendance card) -->
+            <div id="relaxation-info-banner"
+              class="mt-3 alert alert-success mb-0"
+              style="display:none;">
+              <div class="d-flex align-items-start">
+                <i class="fas fa-gift mr-3 mt-1 fa-lg"></i>
+                <div style="flex: 1;">
+                  <!-- <strong>1 Day Free Benefit Applied!</strong> -->
+                  <div id="relaxation-banner-text" class="mt-2"></div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════ -->
+        <!-- ✅ RELAXATION NOTICE (Prominent)           -->
+        <!-- ══════════════════════════════════════════ -->
+        <div id="relaxation-notice" class="card mb-4 shadow-sm" style="display:none; border-left: 5px solid #28a745;">
+          <div class="card-body py-3">
+            <div class="d-flex align-items-center">
+
+              <!-- Icon -->
+              <div class="mr-3 text-center" style="min-width:48px;">
+                <i class="fas fa-gift fa-2x text-success"></i>
+              </div>
+
+              <!-- Content -->
+              <div style="flex:1;">
+                <div class="d-flex align-items-center mb-1">
+                  <h6 class="font-weight-bold text-success mb-0 mr-2">
+                    <i class="fas fa-check-circle mr-1"></i>
+                    1-Day Free Benefit Applied
+                  </h6>
+                  <span class="badge badge-success">Active</span>
+                </div>
+                <div id="relaxation-notice-body" class="text-dark" style="font-size:0.92rem; line-height:1.7;"></div>
+              </div>
+
+              <!-- Savings pill -->
+              <div class="ml-3 text-center px-3 py-2 rounded" style="background:#e9faf0; min-width:100px;">
+                <div class="small text-muted font-weight-bold mb-0" style="font-size:0.75rem; letter-spacing:0.04em;">SAVED</div>
+                <div id="relaxation-notice-savings" class="font-weight-bold text-success" style="font-size:1.25rem; line-height:1.2;"></div>
+                <div class="small text-muted" style="font-size:0.72rem;">this month</div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════ -->
+        <!-- Salary Details                             -->
+        <!-- ══════════════════════════════════════════ -->
+        <div class="card mb-4 shadow-sm">
+          <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <span class="font-weight-bold">
+              <i class="fas fa-rupee-sign mr-2 text-primary"></i> Salary Details
+            </span>
+            <small id="salary-loading" class="text-muted" style="display:none;">
+              <i class="fas fa-spinner fa-spin mr-1"></i> Fetching salary data...
+            </small>
+          </div>
+          <div class="card-body row">
+
+            <div class="col-md-6">
+              <label class="font-weight-semibold">Basic Salary</label>
+              <div class="input-group">
+                <div class="input-group-prepend">
+                  <span class="input-group-text">₹</span>
+                </div>
+                <input type="number" name="basicSalary" id="basicSalary"
+                  class="form-control"
+                  value="<%= formData ? formData.basicSalary || '' : '' %>"
+                  required oninput="calculateSalary()">
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="font-weight-semibold">Bonus</label>
+              <div class="input-group">
+                <div class="input-group-prepend">
+                  <span class="input-group-text">₹</span>
+                </div>
+                <input type="number" name="bonus" id="bonus"
+                  class="form-control"
+                  value="<%= formData ? formData.bonus || '' : '' %>"
+                  oninput="calculateSalary()">
+              </div>
+            </div>
+
+            <div class="col-md-4 mt-3">
+              <label class="font-weight-semibold">
+                HRA <small class="text-muted font-weight-normal">(breakdown of basic)</small>
+              </label>
+              <div class="input-group">
+                <div class="input-group-prepend">
+                  <span class="input-group-text">₹</span>
+                </div>
+                <input type="number" name="allowances[hra]" id="hra"
+                  class="form-control"
+                  value="<%= formData && formData.allowances ? formData.allowances.hra || '' : '' %>"
+                  oninput="calculateSalary()">
+              </div>
+            </div>
+
+            <div class="col-md-4 mt-3">
+              <label class="font-weight-semibold">
+                Travel <small class="text-muted font-weight-normal">(breakdown of basic)</small>
+              </label>
+              <div class="input-group">
+                <div class="input-group-prepend">
+                  <span class="input-group-text">₹</span>
+                </div>
+                <input type="number" name="allowances[travel]" id="travel"
+                  class="form-control"
+                  value="<%= formData && formData.allowances ? formData.allowances.travel || '' : '' %>"
+                  oninput="calculateSalary()">
+              </div>
+            </div>
+
+            <div class="col-md-4 mt-3">
+              <label class="font-weight-semibold">
+                Other Allowance <small class="text-muted font-weight-normal">(breakdown of basic)</small>
+              </label>
+              <div class="input-group">
+                <div class="input-group-prepend">
+                  <span class="input-group-text">₹</span>
+                </div>
+                <input type="number" name="allowances[other]" id="otherAllowance"
+                  class="form-control"
+                  value="<%= formData && formData.allowances ? formData.allowances.other || '' : '' %>"
+                  oninput="calculateSalary()">
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════ -->
+        <!-- Employee Claimed Allowances (Approved)     -->
+        <!-- ══════════════════════════════════════════ -->
+        <div id="claimed-allowances-card" class="card mb-4 shadow-sm" style="display:none;">
+          <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <span class="font-weight-bold">
+              <i class="fas fa-hand-holding-usd mr-2 text-success"></i>
+              Employee Claimed Allowances
+              <span id="claimed-count" class="badge badge-success ml-2">0</span>
+            </span>
+            <small class="text-muted">
+              <i class="fas fa-check-circle text-success mr-1"></i> Approved claims for this month
+            </small>
+          </div>
+          <div class="card-body p-0">
+            <table class="table table-bordered mb-0">
+              <thead class="thead-light">
+                <tr>
+                  <th style="width:5%;">#</th>
+                  <th style="width:15%;">Date</th>
+                  <th style="width:40%;">Description</th>
+                  <th style="width:20%;">Amount (₹)</th>
+                  <th style="width:10%;">Include</th>
+                  <th style="width:10%;">Status</th>
+                </tr>
+              </thead>
+              <tbody id="claimed-allowances-body">
+              </tbody>
+              <tfoot class="bg-light">
+                <tr>
+                  <td colspan="3" class="text-right font-weight-bold">
+                    Total Claimed Allowances
+                  </td>
+                  <td class="font-weight-bold text-success" id="claimed-total">₹ 0</td>
+                  <td colspan="2" class="text-center">
+                    <span id="claimed-included-count" class="badge badge-success">0</span>
+                    included
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          <div id="no-claimed-allowances" class="card-body text-center py-4" style="display:none;">
+            <i class="fas fa-info-circle fa-2x text-muted mb-2"></i>
+            <p class="text-muted mb-0">No approved allowance claims found for this month</p>
+          </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════ -->
+        <!-- Deductions                                 -->
+        <!-- ══════════════════════════════════════════ -->
+        <div class="card mb-4 shadow-sm">
+          <div class="card-header bg-white font-weight-bold">
+            <i class="fas fa-minus-circle mr-2 text-danger"></i> Deductions
+          </div>
+          <div class="card-body row">
+
+            <div class="col-md-6">
+              <label class="font-weight-semibold">Other Deductions</label>
+              <div class="input-group">
+                <div class="input-group-prepend">
+                  <span class="input-group-text">₹</span>
+                </div>
+                <input type="number" name="otherDeductions" id="otherDeductions"
+                  class="form-control"
+                  value="<%= formData ? formData.otherDeductions || '' : '' %>"
+                  oninput="calculateSalary()">
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="font-weight-semibold">
+                Manual Absent Days
+                <small class="text-muted font-weight-normal">(leave blank for auto)</small>
+              </label>
+              <input type="number" name="manualAbsentDays" id="manualAbsentDays"
+                class="form-control"
+                placeholder="Leave blank for auto calculation"
+                value="<%= formData ? formData.manualAbsentDays || '' : '' %>"
+                oninput="calculateSalary()">
+              <small class="text-muted">
+                <i class="fas fa-info-circle mr-1"></i>
+                1 day relaxation benefit still applies on manual entry
+              </small>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════ -->
+        <!-- Salary Calculation Summary                 -->
+        <!-- ══════════════════════════════════════════ -->
+        <div id="salary-summary-card" class="card mb-4 shadow-sm" style="display:none;">
+          <div class="card-header bg-white font-weight-bold">
+            <i class="fas fa-calculator mr-2 text-primary"></i>
+            Salary Calculation Summary
+          </div>
+          <div class="card-body p-0">
+            <table class="table table-bordered mb-0">
+              <tbody>
+
+                <!-- EARNINGS -->
+                <tr style="background:#f0fff4;">
+                  <td colspan="2" class="font-weight-bold text-success py-2">
+                    <i class="fas fa-arrow-up mr-2"></i> Earnings
+                  </td>
+                </tr>
+                <tr>
+                  <td>Basic Salary</td>
+                  <td class="text-right font-weight-bold" id="calc-basic">₹ 0</td>
+                </tr>
+
+                <tr class="bg-light">
+                  <td colspan="2" class="pl-4 text-muted small font-weight-bold py-1">
+                    Allowances (Breakdown of Basic)
+                  </td>
+                </tr>
+                <tr>
+                  <td class="pl-5 text-muted">&nbsp;↳ HRA</td>
+                  <td class="text-right text-muted" id="calc-hra">₹ 0</td>
+                </tr>
+                <tr>
+                  <td class="pl-5 text-muted">&nbsp;↳ Travel Allowance</td>
+                  <td class="text-right text-muted" id="calc-travel">₹ 0</td>
+                </tr>
+                <tr>
+                  <td class="pl-5 text-muted">&nbsp;↳ Other Allowance</td>
+                  <td class="text-right text-muted" id="calc-other">₹ 0</td>
+                </tr>
+
+                <tr>
+                  <td>Bonus</td>
+                  <td class="text-right" id="calc-bonus">₹ 0</td>
+                </tr>
+
+                <!-- Claimed Allowances Summary -->
+                <tr id="calc-claimed-section" style="display:none; background:#f0fff4;">
+                  <td>
+                    <i class="fas fa-hand-holding-usd mr-1 text-success"></i>
+                    Employee Claimed Allowances
+                    <small class="text-muted" id="calc-claimed-count-label">(0 claims)</small>
+                  </td>
+                  <td class="text-right text-success font-weight-bold"
+                    id="calc-claimed-total">₹ 0</td>
+                </tr>
+
+                <tbody id="calc-claimed-details"></tbody>
+
+                <tr class="table-success">
+                  <td class="font-weight-bold">Total Earnings</td>
+                  <td class="text-right font-weight-bold" id="calc-total-earnings">₹ 0</td>
+                </tr>
+
+                <!-- DEDUCTIONS -->
+                <tr style="background:#fff5f5;">
+                  <td colspan="2" class="font-weight-bold text-danger py-2">
+                    <i class="fas fa-arrow-down mr-2"></i> Deductions
+                  </td>
+                </tr>
+
+                <tr class="bg-light">
+                  <td colspan="2" class="pl-4 text-muted small font-weight-bold py-1">
+                    Attendance Info
+                  </td>
+                </tr>
+                <tr>
+                  <td class="pl-5 text-muted">
+                    &nbsp;↳ Present:
+                    <span id="calc-present-days" class="text-success font-weight-bold">0</span> days
+                    &nbsp;|&nbsp; Half Days:
+                    <span id="calc-half-days" class="text-warning font-weight-bold">0</span>
+                  </td>
+                  <td class="text-right text-muted">—</td>
+                </tr>
+
+                <!-- Leave Deduction -->
+                <tr>
+                  <td>
+                    Approved Leave Deduction
+                    <small class="text-muted">
+                      (<span id="calc-raw-leave-days">0</span> leave day<span id="calc-leave-plural">s</span> total)
+                    </small>
+                  </td>
+                  <td class="text-right text-danger" id="calc-leave-deduction">- ₹ 0</td>
+                </tr>
+
+                <!-- Leave Breakdown Details -->
+                <tr id="leave-breakdown-row" style="display:none; background:#fff8e1;">
+                  <td class="pl-5 text-muted small" colspan="2">
+                    <div class="d-flex justify-content-between align-items-center">
+                      <div>
+                        <i class="fas fa-info-circle mr-1"></i>
+                        &nbsp;↳ Leave Breakdown:
+                        <span id="leave-breakdown-text" class="font-weight-bold text-dark ml-2"></span>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Leave Relaxation Benefit -->
+                <tr id="leave-relaxation-benefit-row" style="display:none; background:#f0fff4;">
+                  <td class="pl-5 text-success">
+                    <i class="fas fa-gift mr-1"></i>
+                    &nbsp;↳ Leave Relaxation Benefit
+                    <span class="badge badge-success ml-1">1 Day Free</span>
+                    <small class="text-muted ml-1" id="leave-relaxation-detail"></small>
+                  </td>
+                  <td class="text-right text-success font-weight-bold"
+                    id="calc-leave-relaxation-amount">+ ₹ 0</td>
+                </tr>
+
+                <!-- Charged Leave Days -->
+                <tr id="leave-charged-row" style="display:none; background:#fff5f5;">
+                  <td class="pl-5 text-danger small">
+                    <i class="fas fa-minus-circle mr-1"></i>
+                    &nbsp;↳ Charged Leave Days:
+                    <span id="calc-charged-leave-days" class="font-weight-bold">0</span> day<span id="calc-charged-leave-plural">s</span>
+                    × ₹<span id="calc-perday-leave">0</span>/day
+                  </td>
+                  <td class="text-right text-danger small font-weight-bold" id="calc-charged-leave-amount">- ₹ 0</td>
+                </tr>
+
+                <!-- Absent Deduction -->
+                <tr>
+                  <td>
+                    Absent Deduction
+                    <small class="text-muted">
+                      (<span id="calc-raw-absent-days">0</span> absent day<span id="calc-absent-plural">s</span> total)
+                    </small>
+                  </td>
+                  <td class="text-right text-danger" id="calc-absent-deduction">- ₹ 0</td>
+                </tr>
+
+                <!-- Absent Breakdown Details -->
+                <tr id="absent-breakdown-row" style="display:none; background:#fff8e1;">
+                  <td class="pl-5 text-muted small" colspan="2">
+                    <div class="d-flex justify-content-between align-items-center">
+                      <div>
+                        <i class="fas fa-info-circle mr-1"></i>
+                        &nbsp;↳ Absent Breakdown:
+                        <span id="absent-breakdown-text" class="font-weight-bold text-dark ml-2"></span>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Absent Relaxation Benefit -->
+                <tr id="absent-relaxation-benefit-row" style="display:none; background:#f0fff4;">
+                  <td class="pl-5 text-success">
+                    <i class="fas fa-gift mr-1"></i>
+                    &nbsp;↳ Absent Relaxation Benefit
+                    <span class="badge badge-success ml-1">1 Day Free</span>
+                    <small class="text-muted ml-1" id="absent-relaxation-detail"></small>
+                  </td>
+                  <td class="text-right text-success font-weight-bold"
+                    id="calc-absent-relaxation-amount">+ ₹ 0</td>
+                </tr>
+
+                <!-- Charged Absent Days -->
+                <tr id="absent-charged-row" style="display:none; background:#fff5f5;">
+                  <td class="pl-5 text-danger small">
+                    <i class="fas fa-minus-circle mr-1"></i>
+                    &nbsp;↳ Charged Absent Days:
+                    <span id="calc-charged-absent-days" class="font-weight-bold">0</span> day<span id="calc-charged-absent-plural">s</span>
+                    × ₹<span id="calc-perday-absent">0</span>/day
+                  </td>
+                  <td class="text-right text-danger small font-weight-bold" id="calc-charged-absent-amount">- ₹ 0</td>
+                </tr>
+
+                <!-- Half Day -->
+                <tr>
+                  <td>
+                    Half Day Deduction
+                    <small class="text-muted">
+                      (<span id="calc-half-days-ded">0</span> day<span id="calc-half-plural">s</span>
+                      × ₹<span id="calc-halfperday">0</span>/half-day)
+                    </small>
+                  </td>
+                  <td class="text-right text-danger" id="calc-halfday-deduction">- ₹ 0</td>
+                </tr>
+
+                <!-- Other -->
+                <tr>
+                  <td>Other Deductions</td>
+                  <td class="text-right text-danger" id="calc-other-deduction">- ₹ 0</td>
+                </tr>
+
+                <tr class="table-danger">
+                  <td class="font-weight-bold">Total Deductions</td>
+                  <td class="text-right font-weight-bold text-danger"
+                    id="calc-total-deductions">- ₹ 0</td>
+                </tr>
+
+                <!-- NET SALARY -->
+                <tr style="background:#e8f0fe;">
+                  <td class="font-weight-bold h6 py-3">
+                    <i class="fas fa-money-bill-wave mr-2 text-primary"></i>
+                    Net Payable Salary
+                  </td>
+                  <td class="text-right font-weight-bold h5 text-primary py-3"
+                    id="calc-net-salary">₹ 0</td>
+                </tr>
+
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════ -->
+        <!-- Payment Status                             -->
+        <!-- ══════════════════════════════════════════ -->
+        <div class="card mb-4 shadow-sm">
+          <div class="card-header bg-white font-weight-bold">
+            <i class="fas fa-credit-card mr-2 text-primary"></i> Payment Status
+          </div>
+          <div class="card-body row align-items-center">
+
+            <div class="col-md-6">
+              <label class="font-weight-semibold">Status</label>
+              <div class="d-flex mt-2">
+                <div class="custom-control custom-radio custom-control-inline">
+                  <input type="radio" id="statusUnpaid" name="paymentStatus"
+                    value="unpaid" class="custom-control-input"
+                    <%= (formData && formData.paymentStatus === 'paid') ? '' : 'checked' %>>
+                  <label class="custom-control-label text-danger font-weight-bold"
+                    for="statusUnpaid">
+                    <i class="fas fa-times-circle mr-1"></i> Unpaid
+                  </label>
+                </div>
+                <div class="custom-control custom-radio custom-control-inline">
+                  <input type="radio" id="statusPaid" name="paymentStatus"
+                    value="paid" class="custom-control-input"
+                    <%= (formData && formData.paymentStatus === 'paid') ? 'checked' : '' %>>
+                  <label class="custom-control-label text-success font-weight-bold"
+                    for="statusPaid">
+                    <i class="fas fa-check-circle mr-1"></i> Paid
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6" id="paidDateWrapper" style="display:none;">
+              <label class="font-weight-semibold">Payment Date</label>
+              <input type="date" name="paidDate" class="form-control"
+                value="<%= formData ? formData.paidDate || '' : '' %>">
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════ -->
+        <!-- Remarks                                    -->
+        <!-- ══════════════════════════════════════════ -->
+        <div class="card mb-4 shadow-sm">
+          <div class="card-header bg-white font-weight-bold">
+            <i class="fas fa-comment-alt mr-2 text-primary"></i> Remarks
+          </div>
+          <div class="card-body">
+            <textarea name="remarks" class="form-control" rows="3"
+              placeholder="Add any remarks or notes..."><%= formData ? formData.remarks || '' : '' %></textarea>
+          </div>
+        </div>
+
+        <!-- Hidden Fields -->
+        <input type="hidden" name="netSalary"              id="netSalaryHidden"              value="">
+        <input type="hidden" name="absentRelaxation"       id="absentRelaxationHidden"       value="0">
+        <input type="hidden" name="leaveRelaxation"        id="leaveRelaxationHidden"        value="0">
+        <input type="hidden" name="effectiveAbsentDays"    id="effectiveAbsentDaysHidden"    value="0">
+        <input type="hidden" name="effectiveLeaveDays"     id="effectiveLeaveDaysHidden"     value="0">
+        <input type="hidden" name="totalClaimedAllowance"  id="totalClaimedAllowanceHidden"  value="0">
+        <input type="hidden" name="claimedAllowancesData"  id="claimedAllowancesDataHidden"  value="[]">
+
+        <!-- Submit -->
+        <div class="text-right mb-5">
+          <button type="submit" class="btn btn-primary btn-lg px-5">
+            <i class="fas fa-file-invoice mr-2"></i> Generate Ledger
+          </button>
+        </div>
+
+      </form>
+    </div>
+
+  </main>
+  <%- include("../../partials/footer") %>
+</div>
+
+<script>
+
+  // ─────────────────────────────────────────────────────
+  //  Globals
+  // ─────────────────────────────────────────────────────
+  let attendanceData    = null;
+  let claimedAllowances = [];
+  let pendingAllowances = [];
+  const RELAXATION      = 1;
+
+  // ─────────────────────────────────────────────────────
+  //  Bind change events
+  // ─────────────────────────────────────────────────────
+  ['employeeId', 'month', 'year'].forEach(name => {
+    document.querySelector(`[name="${name}"]`)
+      .addEventListener('change', fetchSalaryPreview);
+  });
+
+  // ─────────────────────────────────────────────────────
+  //  Fetch everything from API
+  // ─────────────────────────────────────────────────────
+  async function fetchSalaryPreview() {
+    const employeeId = document.querySelector('[name="employeeId"]').value;
+    const month      = document.querySelector('[name="month"]').value;
+    const year       = document.querySelector('[name="year"]').value;
+
+    if (!employeeId || !month || !year) return;
+
+    document.getElementById('salary-loading').style.display = 'inline';
+
+    try {
+      const res  = await fetch(
+        `/salary/calculate?employeeId=${employeeId}&month=${month}&year=${year}`
+      );
+      const data = await res.json();
+
+      if (data.error) {
+        console.error('API error:', data.error);
+        return;
+      }
+
+      attendanceData    = data;
+      claimedAllowances = data.claimedAllowances  || [];
+      pendingAllowances = data.pendingAllowances   || [];
+
+      // Fill salary fields
+      document.getElementById('basicSalary').value    = data.basicSalary        || '';
+      document.getElementById('bonus').value          = data.bonus              || '';
+      document.getElementById('hra').value            = data.allowances?.hra    || '';
+      document.getElementById('travel').value         = data.allowances?.travel || '';
+      document.getElementById('otherAllowance').value = data.allowances?.other  || '';
+      document.getElementById('manualAbsentDays').value = '';
+
+      // Attendance banner
+      document.getElementById('attendance-summary').style.display = 'block';
+      document.getElementById('s-calendar').textContent = data.totalCalendarDays;
+      document.getElementById('s-working').textContent  = data.totalWorkingDays;
+      document.getElementById('s-weekends').textContent = data.weekendDays;
+      document.getElementById('s-present').textContent  = data.presentDays;
+      document.getElementById('s-halfday').textContent  = data.halfDays;
+      document.getElementById('s-leaves').textContent   = data.leaveDays;
+      document.getElementById('s-absent').textContent   = data.absentDays;
+
+      const total = data.presentDays + data.halfDays + data.leaveDays + data.absentDays;
+      document.getElementById('s-other').textContent =
+        `Total Accounted: ${total} / ${data.totalWorkingDays} working days`;
+
+      // Update leave relaxation text in summary card
+      const leaveRelaxText = document.getElementById('s-leave-relaxation-text');
+      if (data.leaveRelaxation > 0) {
+        leaveRelaxText.innerHTML = `
+          <strong>${data.leaveRelaxation} day free</strong>,
+          <span>${data.effectiveLeaveDays} charged</span>
+        `;
+      } else if (data.leaveDays > 0) {
+        leaveRelaxText.textContent = `${data.leaveDays} day${data.leaveDays > 1 ? 's' : ''} charged`;
+      } else {
+        leaveRelaxText.textContent = 'No leaves taken';
+      }
+
+      // Update absent relaxation text in summary card
+      const absentRelaxText = document.getElementById('s-absent-relaxation-text');
+      if (data.absentRelaxation > 0) {
+        absentRelaxText.innerHTML = `
+          <strong>${data.absentRelaxation} day free</strong>,
+          <span>${data.effectiveAbsentDays} charged</span>
+        `;
+      } else if (data.absentDays > 0) {
+        absentRelaxText.textContent = `${data.absentDays} day${data.absentDays > 1 ? 's' : ''} charged`;
+      } else {
+        absentRelaxText.textContent = 'No absents';
+      }
+
+      // Show pending allowance alert
+      showPendingAllowanceAlert();
+
+      // Build claimed allowances table
+      buildClaimedAllowancesTable();
+
+      calculateSalary();
+
+    } catch (e) {
+      console.error('Salary preview failed:', e);
+    } finally {
+      document.getElementById('salary-loading').style.display = 'none';
+    }
+  }
+
+  // ─────────────────────────────────────────────────────
+  //  Show Pending Allowance Alert
+  // ─────────────────────────────────────────────────────
+  function showPendingAllowanceAlert() {
+    const alertEl   = document.getElementById('pending-allowance-alert');
+    const countEl   = document.getElementById('pending-count');
+    const totalEl   = document.getElementById('pending-total');
+    const listEl    = document.getElementById('pending-items-list');
+    const reviewBtn = document.getElementById('pending-review-btn');
+
+    if (!pendingAllowances || pendingAllowances.length === 0) {
+      alertEl.style.display = 'none';
+      return;
+    }
+
+    alertEl.style.display = 'block';
+    countEl.textContent   = pendingAllowances.length;
+
+    const pendingTotal  = pendingAllowances.reduce((sum, a) => sum + (a.amount || 0), 0);
+    totalEl.textContent = fmt(pendingTotal);
+
+    let listHtml = '<div class="mt-2 p-2 rounded" style="background:rgba(0,0,0,0.05);">';
+    listHtml += '<table class="table table-sm table-borderless mb-0">';
+    listHtml += '<thead><tr class="text-muted">';
+    listHtml += '<th>Date</th><th>Description</th><th class="text-right">Amount</th><th>Status</th>';
+    listHtml += '</tr></thead><tbody>';
+
+    pendingAllowances.forEach(item => {
+      listHtml += `
+        <tr>
+          <td><small>${formatDate(item.date)}</small></td>
+          <td><small>${escapeHtml(item.description || '—')}</small></td>
+          <td class="text-right"><small class="font-weight-bold">₹${fmt(item.amount || 0)}</small></td>
+          <td>
+            <span class="badge badge-warning">
+              <i class="fas fa-clock mr-1"></i>Pending
+            </span>
+          </td>
+        </tr>
+      `;
+    });
+
+    listHtml += '</tbody></table></div>';
+    listEl.innerHTML = listHtml;
+
+    const employeeId = document.querySelector('[name="employeeId"]').value;
+    reviewBtn.href   = `/view-allowance-page?employeeId=${employeeId}&status=pending`;
+  }
+
+  // ─────────────────────────────────────────────────────
+  //  Build Claimed Allowances Table
+  // ─────────────────────────────────────────────────────
+  function buildClaimedAllowancesTable() {
+    const card  = document.getElementById('claimed-allowances-card');
+    const tbody = document.getElementById('claimed-allowances-body');
+    const noMsg = document.getElementById('no-claimed-allowances');
+
+    card.style.display = 'block';
+    tbody.innerHTML    = '';
+
+    if (!claimedAllowances || claimedAllowances.length === 0) {
+      noMsg.style.display               = 'block';
+      tbody.parentElement.style.display = 'none';
+      document.getElementById('claimed-count').textContent = '0';
+      return;
+    }
+
+    noMsg.style.display               = 'none';
+    tbody.parentElement.style.display = 'table';
+    document.getElementById('claimed-count').textContent = claimedAllowances.length;
+
+    claimedAllowances.forEach((item, index) => {
+      const tr = document.createElement('tr');
+      tr.id    = `claimed-row-${index}`;
+      tr.innerHTML = `
+        <td class="text-center align-middle">${index + 1}</td>
+        <td class="align-middle">
+          <small class="text-muted">${formatDate(item.date)}</small>
+        </td>
+        <td>
+          <input type="text"
+            class="form-control form-control-sm border-0 bg-light"
+            id="claimed-desc-${index}"
+            value="${escapeHtml(item.description || '')}"
+            oninput="calculateSalary()"
+            placeholder="Description">
+          <input type="hidden" name="claimedAllowanceId[]" value="${item._id}">
+        </td>
+        <td>
+          <div class="input-group input-group-sm">
+            <div class="input-group-prepend">
+              <span class="input-group-text">₹</span>
+            </div>
+            <input type="number"
+              class="form-control"
+              id="claimed-amount-${index}"
+              value="${item.amount || 0}"
+              min="0" step="1"
+              oninput="calculateSalary()">
+          </div>
+        </td>
+        <td class="text-center align-middle">
+          <div class="custom-control custom-checkbox">
+            <input type="checkbox"
+              class="custom-control-input"
+              id="claimed-include-${index}"
+              checked
+              onchange="calculateSalary()">
+            <label class="custom-control-label" for="claimed-include-${index}"></label>
+          </div>
+        </td>
+        <td class="text-center align-middle">
+          <span class="badge badge-success">
+            <i class="fas fa-check mr-1"></i> Approved
+          </span>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // ─────────────────────────────────────────────────────
+  //  Main Salary Calculation
+  // ─────────────────────────────────────────────────────
+  function calculateSalary() {
+
+    const basic      = parseFloat(document.getElementById('basicSalary').value)    || 0;
+    const bonus      = parseFloat(document.getElementById('bonus').value)           || 0;
+    const hra        = parseFloat(document.getElementById('hra').value)             || 0;
+    const travel     = parseFloat(document.getElementById('travel').value)          || 0;
+    const otherAllow = parseFloat(document.getElementById('otherAllowance').value)  || 0;
+    const otherDed   = parseFloat(document.getElementById('otherDeductions').value) || 0;
+
+    const totalCalendarDays = attendanceData ? (attendanceData.totalCalendarDays || 0) : 0;
+    const totalWorkingDays  = attendanceData ? (attendanceData.totalWorkingDays  || 0) : 0;
+    const halfDaysCount     = attendanceData ? (attendanceData.halfDays          || 0) : 0;
+    const leaveDays         = attendanceData ? (attendanceData.leaveDays         || 0) : 0;
+    const presentDaysCount  = attendanceData ? (attendanceData.presentDays       || 0) : 0;
+
+    const manualVal = document.getElementById('manualAbsentDays').value.trim();
+    let rawAbsentDays = manualVal !== ""
+      ? (parseFloat(manualVal) || 0)
+      : (attendanceData ? (attendanceData.absentDays || 0) : 0);
+
+    // ── 1-day relaxation: LEAVE first, then ABSENT ──
+    const leaveRelaxation     = Math.min(leaveDays, RELAXATION);
+    const effectiveLeaveDays  = Math.max(0, leaveDays - leaveRelaxation);
+    const remainingRelaxation = RELAXATION - leaveRelaxation;
+    const absentRelaxation    = Math.min(rawAbsentDays, remainingRelaxation);
+    const effectiveAbsentDays = Math.max(0, rawAbsentDays - absentRelaxation);
+
+    const perDay = (basic > 0 && totalCalendarDays > 0)
+      ? basic / totalCalendarDays : 0;
+
+    const effectivePresent = presentDaysCount + (halfDaysCount * 0.5) + leaveDays;
+    const noShowAllMonth   = attendanceData !== null && effectivePresent === 0 && manualVal === "";
+
+    // ── Claimed allowances ──
+    let totalClaimedAllowance    = 0;
+    let includedClaimedCount     = 0;
+    let claimedAllowancesForForm = [];
+
+    if (claimedAllowances && claimedAllowances.length > 0) {
+      claimedAllowances.forEach((item, index) => {
+        const includeChk = document.getElementById(`claimed-include-${index}`);
+        const amountEl   = document.getElementById(`claimed-amount-${index}`);
+        const descEl     = document.getElementById(`claimed-desc-${index}`);
+
+        if (includeChk && amountEl) {
+          const isIncluded = includeChk.checked;
+          const editedAmt  = parseFloat(amountEl.value) || 0;
+          const editedDesc = descEl ? descEl.value : item.description;
+
+          if (isIncluded) {
+            totalClaimedAllowance += editedAmt;
+            includedClaimedCount++;
+          }
+
+          claimedAllowancesForForm.push({
+            _id:         item._id,
+            date:        item.date,
+            description: editedDesc,
+            amount:      editedAmt,
+            included:    isIncluded
+          });
+        }
+      });
+    }
+
+    // Footer update
+    const claimedTotalEl   = document.getElementById('claimed-total');
+    const claimedInclCount = document.getElementById('claimed-included-count');
+    if (claimedTotalEl)   claimedTotalEl.textContent  = '₹ ' + fmt(totalClaimedAllowance);
+    if (claimedInclCount) claimedInclCount.textContent = includedClaimedCount;
+
+    // ── Gross ──
+    const grossEarnings = basic + bonus + hra + travel + otherAllow + totalClaimedAllowance;
+
+    let absentDeduction, leaveDeduction, halfDayDeduction, totalDeductions, netSalary;
+
+    if (noShowAllMonth) {
+      absentDeduction  = grossEarnings;
+      leaveDeduction   = 0;
+      halfDayDeduction = 0;
+      totalDeductions  = absentDeduction + otherDed;
+      netSalary        = 0;
+    } else {
+      absentDeduction  = Math.round(perDay * effectiveAbsentDays);
+      leaveDeduction   = Math.round(perDay * effectiveLeaveDays);
+      halfDayDeduction = Math.round((perDay / 2) * halfDaysCount);
+      totalDeductions  = absentDeduction + leaveDeduction + halfDayDeduction + otherDed;
+      netSalary        = Math.max(0, grossEarnings - totalDeductions);
+    }
+
+    const absentRelaxationAmount = Math.round(perDay * absentRelaxation);
+    const leaveRelaxationAmount  = Math.round(perDay * leaveRelaxation);
+
+    // ── EARNINGS section ──
+    document.getElementById('calc-basic').textContent  = '₹ ' + fmt(basic);
+    document.getElementById('calc-hra').textContent    = '₹ ' + fmt(hra);
+    document.getElementById('calc-travel').textContent = '₹ ' + fmt(travel);
+    document.getElementById('calc-other').textContent  = '₹ ' + fmt(otherAllow);
+    document.getElementById('calc-bonus').textContent  = '₹ ' + fmt(bonus);
+
+    const claimedSection = document.getElementById('calc-claimed-section');
+    const claimedDetails = document.getElementById('calc-claimed-details');
+
+    if (totalClaimedAllowance > 0) {
+      claimedSection.style.display = 'table-row';
+      document.getElementById('calc-claimed-total').textContent =
+        '₹ ' + fmt(totalClaimedAllowance);
+      document.getElementById('calc-claimed-count-label').textContent =
+        `(${includedClaimedCount} claim${includedClaimedCount > 1 ? 's' : ''})`;
+
+      claimedDetails.innerHTML = '';
+      claimedAllowancesForForm.forEach(c => {
+        if (c.included) {
+          const row = document.createElement('tr');
+          row.style.background = '#f8fff8';
+          row.innerHTML = `
+            <td class="pl-5 text-muted small">
+              &nbsp;↳ ${escapeHtml(c.description)}
+              <span class="text-muted ml-2">(${formatDate(c.date)})</span>
+            </td>
+            <td class="text-right text-muted small">₹ ${fmt(c.amount)}</td>
+          `;
+          claimedDetails.appendChild(row);
+        }
+      });
+    } else {
+      claimedSection.style.display = 'none';
+      claimedDetails.innerHTML     = '';
+    }
+
+    document.getElementById('calc-total-earnings').textContent = '₹ ' + fmt(grossEarnings);
+
+    // ── ATTENDANCE info ──
+    document.getElementById('calc-present-days').textContent = presentDaysCount;
+    document.getElementById('calc-half-days').textContent    = halfDaysCount;
+
+    // ══════════════════════════════════════════════════════
+    // LEAVE DEDUCTION SECTION
+    // ══════════════════════════════════════════════════════
+    const rawLeaveDays = leaveDays;
+
+    document.getElementById('calc-raw-leave-days').textContent  = rawLeaveDays;
+    document.getElementById('calc-leave-plural').textContent    = rawLeaveDays !== 1 ? 's' : '';
+    document.getElementById('calc-perday-leave').textContent    = fmt(Math.round(perDay));
+    // Show GROSS leave deduction (before relaxation) so the +benefit row makes sense visually
+const grossLeaveDeduction = Math.round(perDay * leaveDays);
+document.getElementById('calc-leave-deduction').textContent = '- ₹ ' + fmt(grossLeaveDeduction);
+
+    const leaveBreakdownRow  = document.getElementById('leave-breakdown-row');
+    const leaveBreakdownText = document.getElementById('leave-breakdown-text');
+
+    if (rawLeaveDays > 0) {
+      leaveBreakdownRow.style.display = 'table-row';
+      if (leaveRelaxation > 0) {
+        leaveBreakdownText.innerHTML = `
+          <span class="text-success">${leaveRelaxation} day${leaveRelaxation > 1 ? 's' : ''} FREE</span>
+          <span class="text-muted mx-2">+</span>
+          <span class="text-danger">${effectiveLeaveDays} day${effectiveLeaveDays > 1 ? 's' : ''} CHARGED</span>
+          <span class="text-muted mx-2">=</span>
+          <span class="text-dark">${rawLeaveDays} total leave day${rawLeaveDays > 1 ? 's' : ''}</span>
+        `;
+      } else {
+        leaveBreakdownText.innerHTML = `
+          <span class="text-danger">${rawLeaveDays} day${rawLeaveDays > 1 ? 's' : ''} CHARGED</span>
+          <span class="text-muted ml-2">(No relaxation applied)</span>
+        `;
+      }
+    } else {
+      leaveBreakdownRow.style.display = 'none';
+    }
+
+    const leaveRelRow = document.getElementById('leave-relaxation-benefit-row');
+    const leaveRelAmt = document.getElementById('calc-leave-relaxation-amount');
+    const leaveRelDet = document.getElementById('leave-relaxation-detail');
+
+    if (leaveRelaxation > 0 && !noShowAllMonth) {
+      leaveRelRow.style.display = 'table-row';
+      leaveRelAmt.textContent   = '+ ₹ ' + fmt(leaveRelaxationAmount);
+      leaveRelDet.innerHTML = `
+        <strong>${rawLeaveDays} leave day${rawLeaveDays > 1 ? 's' : ''}</strong>
+        → <strong class="text-success">${leaveRelaxation} day${leaveRelaxation > 1 ? 's' : ''} FREE</strong>
+        → <strong class="text-danger">${effectiveLeaveDays} day${effectiveLeaveDays > 1 ? 's' : ''} charged</strong>
+      `;
+    } else {
+      leaveRelRow.style.display = 'none';
+    }
+
+    const leaveChargedRow        = document.getElementById('leave-charged-row');
+    const calcChargedLeaveDays   = document.getElementById('calc-charged-leave-days');
+    const calcChargedLeaveAmount = document.getElementById('calc-charged-leave-amount');
+
+    if (rawLeaveDays > 0 && !noShowAllMonth) {
+      leaveChargedRow.style.display        = 'table-row';
+      calcChargedLeaveDays.textContent     = effectiveLeaveDays;
+      document.getElementById('calc-charged-leave-plural').textContent = effectiveLeaveDays !== 1 ? 's' : '';
+      calcChargedLeaveAmount.textContent   = '- ₹ ' + fmt(leaveDeduction);
+    } else {
+      leaveChargedRow.style.display = 'none';
+    }
+
+    // ══════════════════════════════════════════════════════
+    // ABSENT DEDUCTION SECTION
+    // ══════════════════════════════════════════════════════
+    document.getElementById('calc-raw-absent-days').textContent  = rawAbsentDays;
+    document.getElementById('calc-absent-plural').textContent    = rawAbsentDays !== 1 ? 's' : '';
+    document.getElementById('calc-perday-absent').textContent    = fmt(Math.round(perDay));
+    const grossAbsentDeduction = Math.round(perDay * rawAbsentDays);
+document.getElementById('calc-absent-deduction').textContent = '- ₹ ' + fmt(grossAbsentDeduction);
+
+    const absentBreakdownRow  = document.getElementById('absent-breakdown-row');
+    const absentBreakdownText = document.getElementById('absent-breakdown-text');
+
+    if (rawAbsentDays > 0) {
+      absentBreakdownRow.style.display = 'table-row';
+      if (absentRelaxation > 0) {
+        absentBreakdownText.innerHTML = `
+          <span class="text-success">${absentRelaxation} day${absentRelaxation > 1 ? 's' : ''} FREE</span>
+          <span class="text-muted mx-2">+</span>
+          <span class="text-danger">${effectiveAbsentDays} day${effectiveAbsentDays > 1 ? 's' : ''} CHARGED</span>
+          <span class="text-muted mx-2">=</span>
+          <span class="text-dark">${rawAbsentDays} total absent day${rawAbsentDays > 1 ? 's' : ''}</span>
+        `;
+      } else {
+        absentBreakdownText.innerHTML = `
+          <span class="text-danger">${rawAbsentDays} day${rawAbsentDays > 1 ? 's' : ''} CHARGED</span>
+          <span class="text-muted ml-2">(No relaxation applied)</span>
+        `;
+      }
+    } else {
+      absentBreakdownRow.style.display = 'none';
+    }
+
+    const absentRelRow = document.getElementById('absent-relaxation-benefit-row');
+    const absentRelAmt = document.getElementById('calc-absent-relaxation-amount');
+    const absentRelDet = document.getElementById('absent-relaxation-detail');
+
+    if (absentRelaxation > 0 && !noShowAllMonth) {
+      absentRelRow.style.display = 'table-row';
+      absentRelAmt.textContent   = '+ ₹ ' + fmt(absentRelaxationAmount);
+      absentRelDet.innerHTML = `
+        <strong>${rawAbsentDays} absent day${rawAbsentDays > 1 ? 's' : ''}</strong>
+        → <strong class="text-success">${absentRelaxation} day${absentRelaxation > 1 ? 's' : ''} FREE</strong>
+        → <strong class="text-danger">${effectiveAbsentDays} day${effectiveAbsentDays > 1 ? 's' : ''} charged</strong>
+      `;
+    } else {
+      absentRelRow.style.display = 'none';
+    }
+
+    const absentChargedRow        = document.getElementById('absent-charged-row');
+    const calcChargedAbsentDays   = document.getElementById('calc-charged-absent-days');
+    const calcChargedAbsentAmount = document.getElementById('calc-charged-absent-amount');
+
+    if (rawAbsentDays > 0 && !noShowAllMonth) {
+      absentChargedRow.style.display        = 'table-row';
+      calcChargedAbsentDays.textContent     = effectiveAbsentDays;
+      document.getElementById('calc-charged-absent-plural').textContent = effectiveAbsentDays !== 1 ? 's' : '';
+      calcChargedAbsentAmount.textContent   = '- ₹ ' + fmt(absentDeduction);
+    } else {
+      absentChargedRow.style.display = 'none';
+    }
+
+    // Half day & other
+    document.getElementById('calc-half-days-ded').textContent     = halfDaysCount;
+    document.getElementById('calc-half-plural').textContent       = halfDaysCount !== 1 ? 's' : '';
+    document.getElementById('calc-halfperday').textContent        = fmt(Math.round(perDay / 2));
+    document.getElementById('calc-halfday-deduction').textContent = '- ₹ ' + fmt(halfDayDeduction);
+    document.getElementById('calc-other-deduction').textContent   = '- ₹ ' + fmt(otherDed);
+    document.getElementById('calc-total-deductions').textContent  = '- ₹ ' + fmt(totalDeductions);
+    document.getElementById('calc-net-salary').textContent        = '₹ ' + fmt(netSalary);
+
+    // ── Relaxation banner (inside attendance card) ──
+    const relaxBanner     = document.getElementById('relaxation-info-banner');
+    const relaxBannerText = document.getElementById('relaxation-banner-text');
+
+    if ((absentRelaxation > 0 || leaveRelaxation > 0) && !noShowAllMonth) {
+      relaxBanner.style.display = 'block';
+
+      let msg = '<div class="row">';
+
+      if (leaveRelaxation > 0) {
+        msg += `
+          <div class="col-md-6 mb-2">
+            <div class="p-2 border-left border-success" style="border-width:3px!important;">
+              <strong class="text-success">
+                <i class="fas fa-calendar-check mr-1"></i>Leave Benefit:
+              </strong>
+              <div class="mt-1">
+                ${rawLeaveDays} total →
+                <span class="text-success font-weight-bold">${leaveRelaxation} FREE</span> +
+                <span class="text-danger font-weight-bold">${effectiveLeaveDays} charged</span>
+              </div>
+              <div class="small text-muted mt-1">
+                Saved: ₹${fmt(leaveRelaxationAmount)}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (absentRelaxation > 0) {
+        msg += `
+          <div class="col-md-6 mb-2">
+            <div class="p-2 border-left border-success" style="border-width:3px!important;">
+              <strong class="text-success">
+                <i class="fas fa-user-times mr-1"></i>Absent Benefit:
+              </strong>
+              <div class="mt-1">
+                ${rawAbsentDays} total →
+                <span class="text-success font-weight-bold">${absentRelaxation} FREE</span> +
+                <span class="text-danger font-weight-bold">${effectiveAbsentDays} charged</span>
+              </div>
+              <div class="small text-muted mt-1">
+                Saved: ₹${fmt(absentRelaxationAmount)}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      msg += '</div>';
+      relaxBannerText.innerHTML = msg;
+    } else {
+      relaxBanner.style.display = 'none';
+    }
+
+    // ══════════════════════════════════════════════════════
+    // ✅ PROMINENT RELAXATION NOTICE
+    // ══════════════════════════════════════════════════════
+    const relaxNotice        = document.getElementById('relaxation-notice');
+    const relaxNoticeBody    = document.getElementById('relaxation-notice-body');
+    const relaxNoticeSavings = document.getElementById('relaxation-notice-savings');
+
+    if ((leaveRelaxation > 0 || absentRelaxation > 0) && !noShowAllMonth) {
+      relaxNotice.style.display = 'block';
+
+      const totalSaved = leaveRelaxationAmount + absentRelaxationAmount;
+      let rows = [];
+
+      if (leaveRelaxation > 0) {
+        const nothingCharged = effectiveLeaveDays === 0;
+        rows.push(`
+          <div class="d-flex align-items-center flex-wrap" style="gap:6px;">
+            <span class="badge badge-info" style="font-size:0.8rem;">
+              <i class="fas fa-calendar-times mr-1"></i>Leave
+            </span>
+            <span class="text-dark">
+              ${rawLeaveDays} day${rawLeaveDays !== 1 ? 's' : ''} taken
+            </span>
+            <i class="fas fa-arrow-right text-muted" style="font-size:0.75rem;"></i>
+            <span class="badge badge-success" style="font-size:0.8rem;">
+              ${leaveRelaxation} day FREE
+            </span>
+            ${nothingCharged
+              ? `<span class="text-success font-weight-bold">(nothing charged!)</span>`
+              : `<span class="text-muted">+</span>
+                 <span class="text-danger font-weight-bold">${effectiveLeaveDays} day${effectiveLeaveDays !== 1 ? 's' : ''} charged</span>
+                 <span class="text-muted">(saved ₹${fmt(leaveRelaxationAmount)})</span>`
+            }
+          </div>
+        `);
+      }
+
+      if (absentRelaxation > 0) {
+        const nothingCharged = effectiveAbsentDays === 0;
+        rows.push(`
+          <div class="d-flex align-items-center flex-wrap mt-1" style="gap:6px;">
+            <span class="badge badge-warning" style="font-size:0.8rem;">
+              <i class="fas fa-user-times mr-1"></i>Absent
+            </span>
+            <span class="text-dark">
+              ${rawAbsentDays} day${rawAbsentDays !== 1 ? 's' : ''} absent
+            </span>
+            <i class="fas fa-arrow-right text-muted" style="font-size:0.75rem;"></i>
+            <span class="badge badge-success" style="font-size:0.8rem;">
+              ${absentRelaxation} day FREE
+            </span>
+            ${nothingCharged
+              ? `<span class="text-success font-weight-bold">(nothing charged!)</span>`
+              : `<span class="text-muted">+</span>
+                 <span class="text-danger font-weight-bold">${effectiveAbsentDays} day${effectiveAbsentDays !== 1 ? 's' : ''} charged</span>
+                 <span class="text-muted">(saved ₹${fmt(absentRelaxationAmount)})</span>`
+            }
+          </div>
+        `);
+      }
+
+      relaxNoticeBody.innerHTML = rows.join('');
+
+      relaxNoticeSavings.innerHTML = `
+        <div style="font-size:0.7rem; font-weight:600; letter-spacing:0.04em; color:#6c757d; text-transform:uppercase;">Saved</div>
+        <div style="font-size:1.25rem; font-weight:700; color:#28a745;">₹${fmt(totalSaved)}</div>
+        <div style="font-size:0.7rem; color:#6c757d;">this month</div>
+      `;
+    } else {
+      relaxNotice.style.display = 'none';
+    }
+
+    // ── Hidden fields ──
+    document.getElementById('netSalaryHidden').value             = netSalary;
+    document.getElementById('absentRelaxationHidden').value      = absentRelaxation;
+    document.getElementById('leaveRelaxationHidden').value       = leaveRelaxation;
+    document.getElementById('effectiveAbsentDaysHidden').value   = effectiveAbsentDays;
+    document.getElementById('effectiveLeaveDaysHidden').value    = effectiveLeaveDays;
+    document.getElementById('totalClaimedAllowanceHidden').value = totalClaimedAllowance;
+    document.getElementById('claimedAllowancesDataHidden').value =
+      JSON.stringify(claimedAllowancesForForm);
+
+    document.getElementById('salary-summary-card').style.display = 'block';
+  }
+
+  // ─────────────────────────────────────────────────────
+  //  Helpers
+  // ─────────────────────────────────────────────────────
+  function fmt(num) {
+    return Number(num).toLocaleString('en-IN');
+  }
+
+  function formatDate(dateStr) {
+    if (!dateStr) return '—';
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return dateStr;
+    return d.toLocaleDateString('en-IN', {
+      day:   '2-digit',
+      month: 'short',
+      year:  'numeric'
+    });
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  // ─────────────────────────────────────────────────────
+  //  Payment date toggle
+  // ─────────────────────────────────────────────────────
+  document.querySelectorAll('[name="paymentStatus"]').forEach(radio => {
+    radio.addEventListener('change', function () {
+      document.getElementById('paidDateWrapper').style.display =
+        this.value === 'paid' ? 'block' : 'none';
+    });
+  });
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const selected = document.querySelector('[name="paymentStatus"]:checked');
+    if (selected && selected.value === 'paid') {
+      document.getElementById('paidDateWrapper').style.display = 'block';
+    }
+  });
+
+</script>
+
+<%- include("../../partials/footer") %>

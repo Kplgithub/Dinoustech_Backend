@@ -1,0 +1,415 @@
+<%- include("../../partials/head") %>
+  <%- include("../../partials/bodyStartWithNavBar") %>
+    <%- include("../../partials/sideNav") %>
+      <%- include("../../partials/alertMsg") %>
+
+        <div id="layoutSidenav_content">
+          <main>
+
+            <!-- HEADER -->
+            <div class="page-header pt-4 pb-4 bg-info text-white">
+              <div class="container-fluid d-flex justify-content-between align-items-center">
+                <div>
+                  <h1 class="mb-1">
+                    <i class="fas fa-calendar-alt mr-2"></i> Leave Manager
+                  </h1>
+                  <div>View & Manage Employee Leave Requests</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SUMMARY CARDS -->
+            <div class="container-fluid mt-4">
+              <div class="row">
+
+                <div class="col-xl-3 col-md-6 mb-3">
+                  <div class="card border-left-secondary shadow-sm h-100 py-2">
+                    <div class="card-body">
+                      <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                          <div class="text-xs font-weight-bold text-secondary text-uppercase mb-1">Total Requests</div>
+                          <div class="h4 mb-0 font-weight-bold text-gray-800">
+                            <%= typeof summary !=='undefined' ? summary.total : 0 %>
+                          </div>
+                        </div>
+                        <div class="col-auto">
+                          <i class="fas fa-list fa-2x text-secondary"></i>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-3">
+                  <div class="card border-left-warning shadow-sm h-100 py-2">
+                    <div class="card-body">
+                      <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                          <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Pending</div>
+                          <div class="h4 mb-0 font-weight-bold text-gray-800">
+                            <%= typeof summary !=='undefined' ? summary.pending : 0 %>
+                          </div>
+                        </div>
+                        <div class="col-auto">
+                          <i class="fas fa-clock fa-2x text-warning"></i>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-3">
+                  <div class="card border-left-success shadow-sm h-100 py-2">
+                    <div class="card-body">
+                      <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                          <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Approved</div>
+                          <div class="h4 mb-0 font-weight-bold text-gray-800">
+                            <%= typeof summary !=='undefined' ? summary.approved : 0 %>
+                          </div>
+                        </div>
+                        <div class="col-auto">
+                          <i class="fas fa-check-circle fa-2x text-success"></i>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-3">
+                  <div class="card border-left-danger shadow-sm h-100 py-2">
+                    <div class="card-body">
+                      <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                          <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">Rejected</div>
+                          <div class="h4 mb-0 font-weight-bold text-gray-800">
+                            <%= typeof summary !=='undefined' ? summary.rejected : 0 %>
+                          </div>
+                        </div>
+                        <div class="col-auto">
+                          <i class="fas fa-times-circle fa-2x text-danger"></i>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- FILTERS + TABLE -->
+            <div class="container-fluid">
+              <div class="card shadow-sm mb-4">
+
+                <div class="card-header d-flex justify-content-between align-items-center flex-wrap"
+                  style="gap:0.5rem;">
+                  <span><i class="fas fa-list mr-1"></i> Leave Requests</span>
+
+                  <!-- Filters -->
+                  <form method="GET" action="/employee-leave-list" class="d-flex flex-wrap align-items-center"
+                    style="gap:0.5rem;">
+
+                    <select name="status" class="form-control form-control-sm" style="width:130px;">
+                      <option value="">All Status</option>
+                      <option value="pending" <%=(typeof filters !=='undefined' && filters.status==='pending' )
+                        ? 'selected' : '' %>>Pending</option>
+                      <option value="approved" <%=(typeof filters !=='undefined' && filters.status==='approved' )
+                        ? 'selected' : '' %>>Approved</option>
+                      <option value="rejected" <%=(typeof filters !=='undefined' && filters.status==='rejected' )
+                        ? 'selected' : '' %>>Rejected</option>
+                      <option value="cancelled" <%=(typeof filters !=='undefined' && filters.status==='cancelled' )
+                        ? 'selected' : '' %>>Cancelled</option>
+                    </select>
+
+                    <select name="leaveType" class="form-control form-control-sm" style="width:130px;">
+                      <option value="">All Types</option>
+                      <option value="sick" <%=(typeof filters !=='undefined' && filters.leaveType==='sick' )
+                        ? 'selected' : '' %>>Sick</option>
+                      <option value="casual" <%=(typeof filters !=='undefined' && filters.leaveType==='casual' )
+                        ? 'selected' : '' %>>Casual</option>
+                      <option value="earned" <%=(typeof filters !=='undefined' && filters.leaveType==='earned' )
+                        ? 'selected' : '' %>>Earned</option>
+                    </select>
+
+                    <select name="month" class="form-control form-control-sm" style="width:120px;">
+                      <option value="">All Months</option>
+                      <% ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].forEach((m, i)=> { %>
+                        <option value="<%= i+1 %>" <%=(typeof filters !=='undefined' && filters.month==i+1) ? 'selected'
+                          : '' %>><%= m %>
+                        </option>
+                        <% }) %>
+                    </select>
+
+                    <select name="year" class="form-control form-control-sm" style="width:100px;">
+                      <% const cy=new Date().getFullYear(); %>
+                        <% for (let y=cy; y>= cy - 2; y--) { %>
+                          <option value="<%= y %>" <%=(typeof filters !=='undefined' && filters.year==y) ? 'selected'
+                            : '' %>><%= y %>
+                          </option>
+                          <% } %>
+                    </select>
+
+                    <input type="text" name="search" class="form-control form-control-sm" style="width:160px;"
+                      placeholder="Search employee..."
+                      value="<%= typeof filters !== 'undefined' ? filters.search || '' : '' %>">
+
+                    <button type="submit" class="btn btn-info btn-sm">
+                      <i class="fas fa-search mr-1"></i> Filter
+                    </button>
+                    <a href="/employee-leave-list" class="btn btn-secondary btn-sm">
+                      <i class="fas fa-redo mr-1"></i> Reset
+                    </a>
+
+                  </form>
+                </div>
+
+                <div class="card-body">
+                  <div class="table-responsive">
+                    <table class="table table-bordered table-hover text-nowrap" width="100%">
+                      <thead class="thead-light">
+                        <tr>
+                          <th>S.No</th>
+                          <th>Employee</th>
+                          <th>Leave Type</th>
+                          <th>Duration</th>
+                          <th>Days</th>
+                          <th>Reason</th>
+                          <th>Applied On</th>
+                          <th>Status</th>
+                          <th>Admin Remarks</th>
+                          <th>Action</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+
+                        <% if (typeof leaves !=='undefined' && leaves.length> 0) { %>
+                          <% leaves.forEach((leave, index)=> { %>
+                            <tr>
+
+                              <!-- S.No -->
+                              <td>
+                                <%= index + 1 %>
+                              </td>
+
+                              <!-- Employee -->
+                              <td>
+                                <div class="font-weight-bold">
+                                  <%= leave.employeeId?.name || '—' %>
+                                </div>
+                                <small class="text-muted">
+                                  <%= leave.employeeId?.employeeId || '' %>
+                                    <% if (leave.employeeId?.designation) { %> &middot; <%= leave.employeeId.designation
+                                        %>
+                                        <% } %>
+                                </small>
+                              </td>
+
+                              <!-- Leave Type -->
+                              <td>
+                                <% if (leave.leaveType==='sick' ) { %>
+                                  <span class="badge badge-danger">Sick</span>
+                                  <% } else if (leave.leaveType==='casual' ) { %>
+                                    <span class="badge badge-info">Casual</span>
+                                    <% } else { %>
+                                      <span class="badge badge-success">Earned</span>
+                                      <% } %>
+                              </td>
+
+                              <!-- Duration -->
+                              <td>
+                                <% if (leave.durationType==='half-day' ) { %>
+                                  <div>
+                                    <%= new Date(leave.halfDayDate).toLocaleDateString('en-IN', { day:'2-digit',
+                                      month:'short', year:'numeric' }) %>
+                                  </div>
+                                  <small class="text-muted text-capitalize">
+                                    <%= leave.halfDaySession %> session
+                                  </small>
+                                  <% } else { %>
+                                    <div>
+                                      <%= new Date(leave.fromDate).toLocaleDateString('en-IN', { day:'2-digit',
+                                        month:'short' }) %>
+                                        &rarr;
+                                        <%= new Date(leave.toDate).toLocaleDateString('en-IN', { day:'2-digit',
+                                          month:'short', year:'numeric' }) %>
+                                    </div>
+                                    <small class="text-muted">Multiple days</small>
+                                    <% } %>
+                              </td>
+
+                              <!-- Days -->
+                              <td>
+                                <span class="badge badge-secondary" style="font-size:0.8rem;">
+                                  <%= leave.totalDays %> day<%= leave.totalDays !==1 ? 's' : '' %>
+                                </span>
+                              </td>
+
+                              <!-- Reason -->
+                              <td
+                                style="max-width:160px; white-space:normal; word-break:break-word; font-size:0.82rem;">
+                                <%= leave.reason %>
+                              </td>
+
+                              <!-- Applied On -->
+                              <td>
+                                <%= new Date(leave.createdAt).toLocaleDateString('en-IN', { day:'2-digit',
+                                  month:'short', year:'numeric' }) %>
+                              </td>
+
+                              <!-- Status -->
+                              <td>
+                                <% if (leave.status==='pending' ) { %>
+                                  <span class="badge badge-warning text-dark">Pending</span>
+                                  <% } else if (leave.status==='approved' ) { %>
+                                    <span class="badge badge-success">Approved</span>
+                                    <% } else if (leave.status==='rejected' ) { %>
+                                      <span class="badge badge-danger">Rejected</span>
+                                      <% } else { %>
+                                        <span class="badge badge-secondary">Cancelled</span>
+                                        <% } %>
+                              </td>
+
+                              <!-- Admin Remarks -->
+                              <td style="max-width:140px; white-space:normal; font-size:0.8rem; color:#6c757d;">
+                                <%= leave.adminRemarks || '—' %>
+                              </td>
+
+                              <!-- Actions -->
+                              <td>
+                                <% if (leave.status==='pending' ) { %>
+
+                                  <button class="btn btn-success btn-sm openReviewModal" data-id="<%= leave._id %>"
+                                    data-action="approved" data-name="<%= leave.employeeId?.name %>">
+                                    <i class="fas fa-check mr-1"></i> Approve
+                                  </button>
+
+                                  <button class="btn btn-danger btn-sm openReviewModal mt-1" data-id="<%= leave._id %>"
+                                    data-action="rejected" data-name="<%= leave.employeeId?.name %>">
+                                    <i class="fas fa-times mr-1"></i> Reject
+                                  </button>
+
+                                  <% } else if (leave.status==='rejected' ) { %>
+
+                                    <!-- Only Approve button when rejected -->
+                                    <button class="btn btn-success btn-sm openReviewModal" data-id="<%= leave._id %>"
+                                      data-action="approved" data-name="<%= leave.employeeId?.name %>">
+                                      <i class="fas fa-check mr-1"></i> Approve
+                                    </button>
+
+                                    <% } else if (leave.status==='approved' ) { %>
+
+                                      <!-- Only Reject button when approved -->
+                                      <!-- <button class="btn btn-danger btn-sm openReviewModal"
+      data-id="<%= leave._id %>"
+      data-action="rejected"
+      data-name="<%= leave.employeeId?.name %>">
+      <i class="fas fa-times mr-1"></i> Reject
+    </button> -->
+
+                                      <% } else { %>
+
+                                        <!-- Cancelled — no actions -->
+                                        <span class="text-muted">—</span>
+
+                                        <% } %>
+                              </td>
+                            </tr>
+                            <% }) %>
+                              <% } else { %>
+                                <tr>
+                                  <td colspan="10" class="text-center text-muted py-4">
+                                    <i class="fas fa-inbox fa-2x mb-2 d-block"></i>
+                                    No leave requests found.
+                                  </td>
+                                </tr>
+                                <% } %>
+
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+          </main>
+
+          <%- include("../../partials/footer") %>
+        </div>
+
+
+        <!-- ========================= -->
+        <!-- REVIEW MODAL              -->
+        <!-- ========================= -->
+
+        <div class="modal fade" id="reviewModal" tabindex="-1">
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+
+              <div class="modal-header" id="reviewModalHeader">
+                <h5 class="modal-title" id="reviewModalTitle">Review Leave</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                  <span>&times;</span>
+                </button>
+              </div>
+
+              <div class="modal-body">
+                <p class="text-muted mb-3" id="reviewModalSub"></p>
+
+
+                <form id="reviewLeaveForm" method="POST" action="">
+                  <input type="hidden" name="status" id="reviewAction">
+
+                  <div class="form-group">
+                    <label>Admin Remarks <span class="text-muted">(optional)</span></label>
+                    <textarea name="adminRemarks" id="reviewRemarks" class="form-control" rows="3"
+                      placeholder="Add a note for the employee..."></textarea>
+                  </div>
+
+                  <button type="submit" class="btn btn-block font-weight-bold" id="reviewSubmitBtn">
+                    Confirm
+                  </button>
+                </form>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+
+        <!-- ========================= -->
+        <!-- SCRIPT                    -->
+        <!-- ========================= -->
+
+        <script>
+          // Replace the AJAX script with this
+          $(document).on("click", ".openReviewModal", function () {
+            const id = $(this).data("id");
+            const action = $(this).data("action");
+            const name = $(this).data("name");
+            const isApprove = action === "approved";
+
+            $("#reviewLeaveId").val(id);
+            $("#reviewAction").val(action);
+            $("#reviewRemarks").val("");
+
+            // ✅ Set form action dynamically
+            $("#reviewLeaveForm").attr("action", `/leave/${id}/review`);
+
+            $("#reviewModalTitle").text(isApprove ? "Approve Leave" : "Reject Leave");
+            $("#reviewModalSub").text(
+              (isApprove ? "Approving" : "Rejecting") + " leave for " + name + ". You may add optional remarks below."
+            );
+
+            $("#reviewModalHeader")
+              .removeClass("bg-success bg-danger text-white")
+              .addClass(isApprove ? "bg-success text-white" : "bg-danger text-white");
+
+            $("#reviewSubmitBtn")
+              .removeClass("btn-success btn-danger")
+              .addClass(isApprove ? "btn-success" : "btn-danger")
+              .text(isApprove ? "Confirm Approve" : "Confirm Reject");
+
+            $("#reviewModal").modal("show");
+          });
+        </script>

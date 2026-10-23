@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= invoice.type%> Invoice</title>
+    <style>
+        /* RESET EVERYTHING */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            color: #000;
+            background: #f4f4f4;
+        }
+
+        /* BACK BUTTONS - HIDDEN ON PRINT */
+        .back-button, .back-button-bottom {
+            display: inline-block;
+            background: #007bff;
+            color: #fff;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-weight: bold;
+            text-align: center;
+            margin: 10px;
+        }
+
+        @media print {
+            .back-button, .back-button-bottom { display: none !important; }
+            body { background: #fff; margin: 0; padding: 0; }
+        }
+
+        /* A4 Container */
+        .invoice-container {
+            width: 210mm;
+            min-height: 297mm;
+            margin: 0 auto;
+            padding: 15mm;
+            background: #fff;
+            border: 1px solid #000;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            page-break-after: auto;
+            page-break-inside: avoid;
+            page-break-before: auto;
+        }
+
+        /* HEADER */
+        .invoice-title {
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            text-transform: uppercase;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #000;
+            margin-bottom: 20px;
+            padding-top: 15px;
+        }
+
+        /* COMPANY HEADER */
+        .company-header {
+            display: flex;            
+            border-bottom: 1px solid #000;
+            align-items: center;
+            padding-bottom: 20px;
+            page-break-inside: avoid;
+        }
+
+        .logo-container {
+            flex: 0 0 150px;
+        }
+
+        .logo-container img {
+            width: 150px;
+            height: auto;
+            object-fit: contain;
+        }
+
+        .company-details {
+            flex: 1;
+            text-align: center;
+        }
+
+        .company-name {
+            font-size: 20px;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .company-gst {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .company-address {
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        /* DETAILS SECTION */
+        .details-section {
+            display: flex; 
+            page-break-inside: avoid;
+        }
+
+        .details-col {
+            flex: 1;
+            padding: 10px;
+            font-size: 14px;
+        }
+
+        .details-col:not(:last-child) {
+            border-right: 1px solid #000;
+             /* border-collapse: collapse; */
+        }
+
+        .section-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 15px;
+        }
+
+        .bold { font-weight: bold; }
+        .mt-10 { margin-top: 10px; }
+        .mb-10 { margin-bottom: 10px; }
+        .text-right { text-align: right; }
+        .text-center { text-align: center; }
+
+        /* MERGED TABLE AND BANK DETAILS */
+        .merged-section {
+            /* border: 1px solid #000; */ 
+            page-break-inside: avoid;
+        }
+
+        .merged-table {
+            width: 100%;
+            border-collapse: collapse;
+            border: none;
+        }
+
+        .merged-table thead th {          
+            border: 1px solid #000;
+            border-left: 0px;
+            padding: 8px 10px;
+            font-size: 14px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .merged-table thead th:last-child {
+          border-right: 0px;
+        }
+        .merged-table tbody td {
+            /* border: 1px solid #000; */
+           
+            padding: 8px 10px;
+            font-size: 14px;
+        }
+
+        /* First row (data row) */
+        .data-row td {
+            border-bottom: 1px solid #000 !important;
+        }
+
+        /* Bank details row */
+        .bank-row td {
+            padding: 8px 10px !important;
+            vertical-align: top;
+            border-bottom: none !important;
+        }
+
+        /* Left side bank details */
+        .bank-left {
+            border-right: 1px solid #000 !important;
+            padding-right: 10px !important;
+            width: 60%;
+        }
+
+        /* Right side totals */
+        .bank-right {
+            padding-left: 10px !important;
+            width: 40%;
+            vertical-align: top;
+        }
+
+        /* BANK & TOTALS TABLE INSIDE */
+        .bank-totals-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        .bank-totals-table td {
+            padding: 2px 0;
+            vertical-align: top;
+        }
+
+        .bank-totals-table .bank-title {
+            font-weight: bold;
+            padding-bottom: 5px;
+        }
+
+        .bank-totals-table .total-label {
+            text-align: right;
+            padding-right: 10px;
+            font-weight: bold;
+        }
+
+        .bank-totals-table .total-amount {
+            text-align: left;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        /* Column alignments */
+        .table-num { text-align: center; }
+        .table-desc { text-align: left; }
+        .table-amount { text-align: center; font-weight: bold; }
+
+        /* AMOUNT IN WORDS - NOW INSIDE THE SAME BOX */
+        .amount-words-row td {
+            padding: 15px 10px !important;
+            border-top: 1px solid #000 !important;
+            border-bottom: 1px solid #000 !important;
+            font-weight: bold;
+            font-size: 14px;
+            margin: 0px;
+        }
+
+        .amount-words-label {
+            font-weight: bold;
+        }
+
+        /* FOOTER SECTION */
+        .footer-section {
+            /* border: 1px solid #000; */
+            border-top: none;
+            page-break-inside: avoid;
+            margin-top: 0;
+        }
+
+        .footer-content {
+            display: flex;
+            min-height: 150px;
+        }
+
+        .terms-conditions {
+            flex: 3;
+            padding: 15px;
+            border-right: 1px solid #000;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .terms-conditions div {
+            margin-bottom: 5px;
+        }
+
+        .signature-section {
+            flex: 2;
+            padding: 15px;
+            font-size: 14px;
+            position: relative;
+            text-align: center;
+        }
+
+        .company-name-large {
+            font-weight: bold;
+            font-size: 16px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .company-name-small {
+            font-weight: bold;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .authorized-signatory {
+            margin-top: 60px;
+            text-align: center;
+        }
+
+        .signature-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .signature-name {
+            font-weight: bold;
+        }
+
+        /* CURRENCY */
+        .currency { font-family: Arial, sans-serif; }
+    </style>
+</head>
+<body>
+<!-- TOP BACK BUTTON -->
+
+<div class="invoice-container" >
+  <div style="border: 1px solid black">
+     
+
+    <!-- TITLE -->
+    <div class="invoice-title"><%= invoice.type || 'PERFORMA' %> INVOICE</div>
+
+    <!-- COMPANY HEADER -->
+    <div class="company-header">
+        <div class="logo-container">
+            <img src="<%= logo %>" alt="Company Logo">
+        </div>
+        <div class="company-details">
+            <div class="company-name">DINOUSTECH PRIVATE LIMITED</div>
+            <div class="company-gst">GSTIN: <%= invoice.gst_number || '08AAKCD5415F1ZQ' %></div>
+            <div class="company-address">
+                Plot no.2, 4th floor, Ganga Tower, Tagore Nagar,<br>
+                Chitrakoot Marg, Ajmer Road, Jaipur,<br>
+                Rajasthan, India, 302021
+            </div>
+        </div>
+    </div>
+
+    <!-- DETAILS SECTION -->
+    <div class="details-section">
+        <div class="details-col">
+            <div class="section-title">Billed To:</div>
+            <div class="bold mb-10"><%= invoice.billing_name || 'Patibandla Lakshmi Narayana' %></div>
+            <div class="mb-10">
+                <span class="bold">Address:</span>
+                <%= invoice.company_address || 'Purvi Mithila Apartment, #D208 31, Victorian Meadows Road, Silver Springs Layout, Munnekollal, Bengaluru, Karnataka 560037' %>
+            </div>
+            <div><span class="bold">GSTIN:</span> <%= invoice.gst_number || '' %></div>
+        </div>
+
+        <div class="details-col">
+            <div class="section-title">Place Of Service</div>
+            <div class="mt-10"><span class="bold">Country:</span> India</div>
+            <div><span class="bold">State:</span> <%= invoice.state || 'Karnataka' %></div>
+            <div><span class="bold">State Code:</span> <%= invoice.state_code || '29' %></div>
+        </div>
+
+        <div class="details-col">
+            <div class="section-title">Invoice Details</div>
+            <div class="mt-10"><span class="bold">Tax Invoice No.:</span> <%= invoice.invoice_no || 'P/24-25/85' %></div>
+            <div><span class="bold">Date:</span> <%= invoice.createdAt ? invoice.createdAt.toLocaleDateString("en-IN") : '25-11-2025' %></div>
+        </div>
+    </div>
+
+    <!-- MERGED TABLE, BANK DETAILS, AND AMOUNT IN WORDS -->
+    <div class="merged-section">
+        <table class="merged-table">
+            <thead>
+                <tr>
+                    <th style="width:5%;">Sr. No.</th>
+                    <th style="width:50%;">Description Of Service</th>
+                    <th style="width:20%;">HSN / SAC</th>
+                    <th style="width:10%;">Quantity</th>
+                    <th style="width:12.5%;">Rate</th>
+                    <th style="width:12.5%;">Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Data Row -->
+                <tr class="data-row">
+                    <td class="table-num">1</td>
+                    <td class="table-desc"><%= invoice.description_of_service || 'Application development API' %></td>
+                    <td class="table-num"><%= invoice.hsn_sac || '99831' %></td>
+                    <td class="table-num"><%= invoice.quantity || '1' %></td>
+                    <td class="table-amount">
+                        ₹ <%= ((invoice.invoice_amount || 5000) / (invoice.quantity || 1)).toLocaleString("en-IN") %> /-
+                    </td>
+                    <td class="table-amount">
+                        ₹ <%= (invoice.invoice_amount || 5000).toLocaleString("en-IN") %> /-
+                    </td>
+                </tr>
+                
+                <!-- Bank Details & Totals Row -->
+                <tr class="bank-row">
+                      <tr class="bank-row">
+                    <td colspan="3" class="bank-left">
+                        <div class="bank-details-inner">
+                          <div class="bank-title" style="font-weight: bold; color: black;">
+                            Bank Details for NEFT/RTGS/IMPS
+                            </div>
+                            <div class="bank-line">Account Name: Dinoustech Private Limited</div>
+                            <div class="bank-line">Account No.: 50200091101451</div>
+                            <div class="bank-line">IFSC Code: HDFC0008033</div>
+                            <div class="bank-line">Bank Name: HDFC Bank</div>
+                        </div>
+                    </td>
+                    <td colspan="3" class="bank-right">
+                        <div class="totals-inner">
+                            <% 
+                                // For ₹10,000 amount with 18% GST
+                                let invoiceAmount = invoice.invoice_amount || 10000;
+                                let gstAmt = Math.round(invoiceAmount * 0.18);
+                                let grandTotal = invoiceAmount + gstAmt;
+                            %>
+                            <div class="total-line">
+                                <span>Total:</span>
+                                <span class="currency">₹ <%= invoiceAmount.toLocaleString("en-IN") %>/-</span>
+                            </div>
+                            <div class="total-line">
+                                <span>IGST @18.0%:</span>
+                                <span class="currency">₹ <%= gstAmt.toLocaleString("en-IN") %>/-</span>
+                            </div>
+                            <div class="total-line grand">
+                                <span>Grand Total:</span>
+                                <span class="currency">₹ <%= grandTotal.toLocaleString("en-IN") %>/-</span>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                </tr>
+                
+                <!-- AMOUNT IN WORDS ROW - NOW INSIDE THE SAME TABLE -->
+                <tr class="amount-words-row">
+                    <td colspan="6">
+                        Amount In Words: <span class="bold"><%= invoice.amount_in_words || 'Eleven Thousand Eight Hundred Only' %></span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- FOOTER -->
+ <!-- FOOTER -->
+<div class="footer-section">
+    <div class="footer-content">
+        <div class="terms-conditions">
+            <!-- Merged PAN and Company Name line -->
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 14px;">
+                <span style="font-weight: bold;">1. PAN NO:- AAKCD5415F</span>
+               
+            </div>
+            <div><span class="bold">2.</span> Payment once made will not be refunded.</div>
+            <div><span class="bold">3.</span> All Rights Reserved to Dinoustech Private Limited</div>
+            <div><span class="bold">4.</span> Any Dispute is subject to Jaipur jurisdiction only.</div>
+        </div>
+        <div class="signature-section">
+            <div class="company-name-large">DINOUSTECH PRIVATE LIMITED</div>
+           
+            <div class="authorized-signatory">
+                <div class="signature-title">Director</div>
+                <div class="signature-name">Authorised Signatory (Kapil Sharma)</div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+</div>
+
+
+</body>
+</html>

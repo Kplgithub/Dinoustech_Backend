@@ -1,0 +1,178 @@
+<%- include("../../partials/head") %>
+
+  <%- include("../../partials/bodyStartWithNavBar/") %>
+    <%- include("../../partials/sideNav") %>
+      <div id="layoutSidenav_content">
+        <main>
+
+          <div class="page-header pb-10 page-header-dark bg-info">
+            <div class="container-fluid">
+              <div class="row align-items-center">
+                <div class="col">
+                  <div class="page-header-content">
+                    <h1 class="page-header-title fs-md-35 fs-20">
+
+                      <div class="page-header-icon"><i class="fad fa-at text-white"></i></div>
+                      <span class=" text-capitalize">
+                        Testimonials
+                      </span>
+                    </h1>
+                    <div class="page-header-subtitle fs-md-19 fs-14 text-capitalize">
+                      Add Testimonials
+                    </div>
+                  </div>
+                </div>
+                <div class="col-auto mb-md-0 mb-3">
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="container-fluid mt-n10">
+
+
+            <div class="card">
+              <div class="card-header">Add Testimonials</div>
+              <form data-parsley-validate="" class="form-horizontal form-label-left" novalidate=""
+                action="/editTestimonials-data?Id=<%=data._id%>" method="post" enctype="multipart/form-data">
+                <input type="hidden" name="typename" value="solution">
+                <div class="sbp-preview">
+                  <div class="sbp-preview-content">
+                    <!-- <div class="form-group my-3">
+                      <label for="Team*" class="control-label text-bold">Category*</label>
+                      <select name="solutionCategory" id="solutionCategory" class="form-control form-control-solid js-example-basic-multiple">
+                          <option selected value="" disabled>Select Category</option>
+                          <option value="On Demand">On Demand App</option>
+                          <option value="Business Solutions">Business Solutions</option>
+                      </select>
+                    </div> -->
+                    <div class="row mx-0">
+
+                        <div class="col-6">
+                            <div class="form-group my-3">
+                              <label for="author*" class="control-label text-bold">Author</label></br>
+                              <input value="<%= data.author %>" placeholder="Enter Author" class="form-control form-control-solid"
+                                name="author" id="author" type="text" required>
+                            </div>
+                        </div>
+
+                        <div class="col-6">
+                            <div class="form-group my-3">
+                              <label for="authorPost*" class="control-label text-bold">Author Post</label></br>
+                              <input value="<%= data.authorPost %>" placeholder="Enter Author Post" class="form-control form-control-solid"
+                                name="authorPost" id="authorPost" type="text" required>
+                            </div>
+                          </div>
+<!-- 
+                          <div class="col-6">
+                            <div class="form-group my-3">
+                              <label for="review*" class="control-label text-bold">Review</label></br>
+                              <input value="<%= data.review %>" placeholder="Enter Review" class="form-control form-control-solid"
+                                name="review" id="review" type="text" required>
+                            </div>
+                          </div> -->
+    
+                          <div class="col-6">
+                            <div class="form-group my-3">
+                              <label for="title*" class="control-label text-bold">Project Title</label></br>
+                              <input value="<%= data.title %>" placeholder="Enter Title" class="form-control form-control-solid"
+                                name="title" id="title" type="text" required>
+                            </div>
+                          </div>
+
+                          <div class="col-6">
+                            <div class="form-group my-3">
+                              <label for="description">Description*</label>
+                              <input value="<%= data.description %>" class="form-control form-control-solid" id="description" type="text"
+                                placeholder="Enter Description" name="description" required />
+                            </div>
+                          </div>
+                      
+
+                      <div class="col-md col-sm-4 col-6">
+                        <div class="form-group">
+                          <div class="row justify-content-center py-0">
+                            <h1 class="fs-14 font-weight-bold text-center mt-5 col-12">
+                              Image</h1>
+                            <input type='file' name="image" id="image" accept=".png" class="imageUpload d-none" />
+                            <div class="avatar-upload col-auto position-relative">
+                              <div class="avatar-edit position-absolute right-0px z-index-1 top-2px">
+                                <label
+                                  class="d-grid w-40px h-40px mb-0 rounded-pill bg-white text-success fs-20 shadow pointer font-weight-normal align-items-center justify-content-center"
+                                  for="image"><i class="fad fa-pencil"></i></label>
+                              </div>
+                              <div class="avatar-preview w-100px h-100px position-relative rounded-pill shadow">
+                                <div class="w-100 h-100 rounded-pill" id="image-imagePreview"
+                                  style="background-image: url('/avtar1.png');">
+                                </div>
+                              </div>
+                            </div>
+
+                          </div>
+
+                        </div>
+
+                      </div>
+                      
+                      <div class="col-12 text-right mt-4 mb-2">
+                        <button class="btn btn-sm btn-success text-uppercase" type="submit"><i
+                            class="far fa-check-circle"></i>&nbsp;Submit</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </form>
+            </div>
+
+          </div>
+        </main>
+        <%- include("../../partials/footer") %>
+
+          <script>
+
+            $(window).on('load', function () {
+
+              $('#preloader_admin').hide();
+
+            })
+          </script>
+
+
+
+
+          <script>
+            $(document).ready(function () {
+
+              if ($('#accordionSidenavPages a').hasClass('active')) {
+                $('#accordionSidenavPages a.active').parent().parent().prev('a').removeClass('collapsed');
+                $('#accordionSidenavPages a.active').parent().parent().addClass('show');
+                // console.log(id);
+              } else {
+                $('#takeonebar').addClass('slamdown');
+              }
+            });
+
+          </script>
+
+
+          </script>
+
+
+
+          <script>
+            function readURL(input) {
+              if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                  $('#' + input.id + '-imagePreview').css('background-image', 'url(' + e.target.result + ')');
+                  $('#' + input.id + '-imagePreview').hide();
+                  $('#' + input.id + '-imagePreview').fadeIn(650);
+                }
+                reader.readAsDataURL(input.files[0]);
+              }
+            }
+            $(".imageUpload").change(function () {
+              readURL(this);
+            });
+          </script>
+
+

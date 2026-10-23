@@ -1,0 +1,866 @@
+<%- include("../../partials/head") %>
+<%- include("../../partials/bodyStartWithNavBar") %>
+<%- include("../../partials/sideNav") %>
+
+<div id="layoutSidenav_content">
+  <main>
+
+    <!-- HEADER -->
+    <div class="page-header pt-4 pb-4 bg-primary text-white">
+      <div class="container-fluid d-flex justify-content-between align-items-center">
+        <div>
+          <h1 class="mb-1">
+            <i class="fas fa-edit mr-2"></i> Edit Salary Ledger
+          </h1>
+          <div>Update employee salary details</div>
+        </div>
+        <div>
+          <a href="/salary-ledger-list" class="btn btn-light font-weight-bold">
+            <i class="fas fa-list mr-1"></i> Back to List
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="container-fluid mt-4">
+
+      <!-- Alerts -->
+      <% if (error) { %>
+        <div class="alert alert-danger alert-dismissible fade show">
+          <i class="fas fa-exclamation-circle mr-2"></i> <%= error %>
+          <button type="button" class="close" data-dismiss="alert">&times;</button>
+        </div>
+      <% } %>
+      <% if (success) { %>
+        <div class="alert alert-success alert-dismissible fade show">
+          <i class="fas fa-check-circle mr-2"></i> <%= success %>
+          <button type="button" class="close" data-dismiss="alert">&times;</button>
+        </div>
+      <% } %>
+
+      <form method="POST" action="/edit-salary-ledger/<%= ledger._id %>">
+
+        <!-- ══════════════════════════════════════════ -->
+        <!-- Employee & Period (LOCKED)                 -->
+        <!-- ══════════════════════════════════════════ -->
+        <div class="card mb-4 shadow-sm">
+          <div class="card-header bg-white font-weight-bold">
+            <i class="fas fa-user mr-2 text-primary"></i> Employee & Period
+            <span class="badge badge-secondary ml-2">Locked</span>
+          </div>
+          <div class="card-body row">
+
+            <div class="col-md-4">
+              <label class="font-weight-semibold">Employee</label>
+              <select class="form-control" disabled>
+                <% employees.forEach(emp => { %>
+                  <option value="<%= emp._id %>"
+                    <%= ledger.employeeId.toString() == emp._id.toString() ? 'selected' : '' %>>
+                    <%= emp.name %> — <%= emp.employeeId %>
+                  </option>
+                <% }) %>
+              </select>
+            </div>
+
+            <div class="col-md-4">
+              <label class="font-weight-semibold">Month</label>
+              <select class="form-control" disabled>
+                <%
+                  const months = [
+                    'January','February','March','April','May','June',
+                    'July','August','September','October','November','December'
+                  ];
+                  months.forEach((m, i) => {
+                    const val = String(i+1).padStart(2,'0');
+                %>
+                  <option value="<%= val %>"
+                    <%= ledger.month == val ? 'selected' : '' %>>
+                    <%= m %>
+                  </option>
+                <% }); %>
+              </select>
+            </div>
+
+            <div class="col-md-4">
+              <label class="font-weight-semibold">Year</label>
+              <input type="text" class="form-control"
+                value="<%= ledger.year %>" disabled>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════ -->
+        <!-- Attendance Summary (Live)                  -->
+        <!-- ══════════════════════════════════════════ -->
+        <div class="card mb-4 shadow-sm">
+          <div class="card-header bg-white font-weight-bold">
+            <i class="fas fa-calendar-check mr-2 text-primary"></i> Attendance Summary
+          </div>
+          <div class="card-body">
+
+            <!-- Top row: Calendar / Working / Weekend -->
+            <div class="row text-center mb-3">
+              <div class="col-md-3">
+                <div class="p-3 rounded bg-light">
+                  <div class="small font-weight-bold text-secondary mb-1">Calendar Days</div>
+                  <div class="h4 font-weight-bold text-dark mb-0">
+                    <%= new Date(parseInt(ledger.year), parseInt(ledger.month), 0).getDate() %>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="p-3 rounded" style="background:#e8f4fd;">
+                  <div class="small font-weight-bold text-secondary mb-1">Working Days</div>
+                  <div class="h4 font-weight-bold text-info mb-0"
+                    id="summary-working">
+                    <%= ledger.attendance ? ledger.attendance.totalWorkingDays : '—' %>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="p-3 rounded" style="background:#fff8e1;">
+                  <div class="small font-weight-bold text-secondary mb-1">Weekends</div>
+                  <div class="h4 font-weight-bold text-warning mb-0"
+                    id="summary-weekends">
+                    <%= ledger.attendance ? ledger.attendance.weekends : '—' %>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="p-3 rounded bg-light">
+                  <div class="small font-weight-bold text-secondary mb-1">Leave Days</div>
+                  <div class="h4 font-weight-bold text-primary mb-0">
+                    <%= ledger.attendance ? (ledger.attendance.leaveDays || 0) : 0 %>
+                  </div>
+                  <small class="text-muted">Approved</small>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottom row: Present / Half / Absent -->
+            <div class="row text-center">
+              <div class="col-md-4 mb-2">
+                <div class="p-3 rounded text-white" style="background:#28a745;">
+                  <div class="small mb-1" style="opacity:0.8;">Present Days</div>
+                  <div class="h4 font-weight-bold mb-0" id="summary-present">
+                    <%= ledger.attendance ? ledger.attendance.presentDays : '—' %>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4 mb-2">
+                <div class="p-3 rounded text-white" style="background:#ffc107;">
+                  <div class="small mb-1" style="opacity:0.8;">Half Days</div>
+                  <div class="h4 font-weight-bold mb-0" id="summary-half">
+                    <%= ledger.attendance ? ledger.attendance.halfDays : '—' %>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4 mb-2">
+                <div class="p-3 rounded text-white" style="background:#dc3545;">
+                  <div class="small mb-1" style="opacity:0.8;">Absent Days</div>
+                  <div class="h4 font-weight-bold mb-0" id="summary-absent">
+                    <%= ledger.attendance ? ledger.attendance.absentDays : '—' %>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Relaxation info -->
+            <% if (ledger.relaxation && ledger.relaxation.totalRelaxation > 0) { %>
+              <div class="mt-3 alert alert-success mb-0">
+                <i class="fas fa-gift mr-2"></i>
+                <strong>1 Day Free Benefit Previously Applied:</strong>
+                Leave relaxation: <%= ledger.relaxation.leaveRelaxation %> day(s),
+                Absent relaxation: <%= ledger.relaxation.absentRelaxation %> day(s)
+              </div>
+            <% } %>
+
+          </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════ -->
+        <!-- Salary Details                             -->
+        <!-- ══════════════════════════════════════════ -->
+        <div class="card mb-4 shadow-sm">
+          <div class="card-header bg-white font-weight-bold">
+            <i class="fas fa-rupee-sign mr-2 text-primary"></i> Salary Details
+          </div>
+          <div class="card-body row">
+
+            <div class="col-md-6">
+              <label class="font-weight-semibold">Basic Salary</label>
+              <div class="input-group">
+                <div class="input-group-prepend">
+                  <span class="input-group-text">₹</span>
+                </div>
+                <input type="number" name="basicSalary" id="basicSalary"
+                  class="form-control"
+                  value="<%= ledger.basicSalary %>"
+                  required oninput="calculateSalary()">
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="font-weight-semibold">Bonus</label>
+              <div class="input-group">
+                <div class="input-group-prepend">
+                  <span class="input-group-text">₹</span>
+                </div>
+                <input type="number" name="bonus" id="bonus"
+                  class="form-control"
+                  value="<%= ledger.bonus || 0 %>"
+                  oninput="calculateSalary()">
+              </div>
+            </div>
+
+            <div class="col-md-4 mt-3">
+              <label class="font-weight-semibold">
+                HRA <small class="text-muted font-weight-normal">(breakdown)</small>
+              </label>
+              <div class="input-group">
+                <div class="input-group-prepend">
+                  <span class="input-group-text">₹</span>
+                </div>
+                <input type="number" name="allowances[hra]" id="hra"
+                  class="form-control"
+                  value="<%= ledger.allowances ? ledger.allowances.hra || 0 : 0 %>"
+                  oninput="calculateSalary()">
+              </div>
+            </div>
+
+            <div class="col-md-4 mt-3">
+              <label class="font-weight-semibold">
+                Travel <small class="text-muted font-weight-normal">(breakdown)</small>
+              </label>
+              <div class="input-group">
+                <div class="input-group-prepend">
+                  <span class="input-group-text">₹</span>
+                </div>
+                <input type="number" name="allowances[travel]" id="travel"
+                  class="form-control"
+                  value="<%= ledger.allowances ? ledger.allowances.travel || 0 : 0 %>"
+                  oninput="calculateSalary()">
+              </div>
+            </div>
+
+            <div class="col-md-4 mt-3">
+              <label class="font-weight-semibold">
+                Other Allowance <small class="text-muted font-weight-normal">(breakdown)</small>
+              </label>
+              <div class="input-group">
+                <div class="input-group-prepend">
+                  <span class="input-group-text">₹</span>
+                </div>
+                <input type="number" name="allowances[other]" id="otherAllowance"
+                  class="form-control"
+                  value="<%= ledger.allowances ? ledger.allowances.other || 0 : 0 %>"
+                  oninput="calculateSalary()">
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════ -->
+        <!-- Claimed Allowances (Read Only in Edit)     -->
+        <!-- ══════════════════════════════════════════ -->
+        <% if (ledger.claimedAllowances && ledger.claimedAllowances.length > 0) { %>
+          <div class="card mb-4 shadow-sm">
+            <div class="card-header bg-white font-weight-bold">
+              <i class="fas fa-hand-holding-usd mr-2 text-success"></i>
+              Employee Claimed Allowances
+              <span class="badge badge-success ml-2">
+                <%= ledger.claimedAllowances.length %>
+              </span>
+            </div>
+            <div class="card-body p-0">
+              <table class="table table-bordered mb-0">
+                <thead class="thead-light">
+                  <tr>
+                    <th>#</th>
+                    <th>Date</th>
+                    <th>Description</th>
+                    <th class="text-right">Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% ledger.claimedAllowances.forEach((item, i) => { %>
+                    <tr>
+                      <td><%= i + 1 %></td>
+                      <td>
+                        <small class="text-muted">
+                          <%= item.date ? new Date(item.date).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }) : '—' %>
+                        </small>
+                      </td>
+                      <td><%= item.description || '—' %></td>
+                      <td class="text-right font-weight-bold text-success">
+                        ₹ <%= Number(item.amount || 0).toLocaleString('en-IN') %>
+                      </td>
+                    </tr>
+                  <% }) %>
+                </tbody>
+                <tfoot class="bg-light">
+                  <tr>
+                    <td colspan="3" class="text-right font-weight-bold">
+                      Total Claimed Allowances
+                    </td>
+                    <td class="text-right font-weight-bold text-success">
+                      ₹ <%= Number(ledger.totalClaimedAllowance || 0).toLocaleString('en-IN') %>
+                    </td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        <% } %>
+
+        <!-- ══════════════════════════════════════════ -->
+        <!-- Deductions                                 -->
+        <!-- ══════════════════════════════════════════ -->
+        <div class="card mb-4 shadow-sm">
+          <div class="card-header bg-white font-weight-bold">
+            <i class="fas fa-minus-circle mr-2 text-danger"></i> Deductions
+          </div>
+          <div class="card-body row">
+
+            <div class="col-md-6">
+              <label class="font-weight-semibold">Other Deductions</label>
+              <div class="input-group">
+                <div class="input-group-prepend">
+                  <span class="input-group-text">₹</span>
+                </div>
+                <input type="number" name="otherDeductions" id="otherDeductions"
+                  class="form-control"
+                  value="<%= ledger.deductions ? ledger.deductions.other || 0 : 0 %>"
+                  oninput="calculateSalary()">
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="font-weight-semibold">
+                Manual Absent Days
+                <small class="text-muted font-weight-normal">(leave blank for auto)</small>
+              </label>
+              <input type="number" name="manualAbsentDays" id="manualAbsentDays"
+                class="form-control"
+                value="<%= ledger.attendance && ledger.attendance.isManualAbsent ? ledger.attendance.rawAbsentDays : '' %>"
+                placeholder="Leave blank for auto calculation"
+                oninput="calculateSalary()">
+              <small class="text-muted">
+                <i class="fas fa-info-circle mr-1"></i>
+                1 day relaxation (LEAVE first, then ABSENT) still applies
+              </small>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════ -->
+        <!-- Edit Daily Attendance                      -->
+        <!-- ══════════════════════════════════════════ -->
+        <div class="card mb-4 shadow-sm">
+          <div class="card-header bg-white font-weight-bold">
+            <i class="fas fa-calendar mr-2 text-primary"></i> Edit Daily Attendance
+            <small class="text-muted font-weight-normal ml-2">
+              Changes will be saved to attendance records
+            </small>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <% fullMonthDates.forEach(day => { %>
+                <div class="col-md-2 mb-3">
+                  <div class="p-2 border rounded text-center shadow-sm">
+                    <div class="small font-weight-bold mb-1">
+                      <%= new Date(day.date + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) %>
+                    </div>
+                    <div class="small text-muted mb-1">
+                      <%= ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(day.date + 'T00:00:00').getDay()] %>
+                    </div>
+                    <select
+                      name="attendance[<%= day.date %>]"
+                      class="form-control form-control-sm mt-1 attendance-select"
+                      <%= day.status === 'weekend' ? 'disabled' : '' %>>
+                      <option value="present"
+                        <%= day.status === 'present'  ? 'selected' : '' %>>Present</option>
+                      <option value="half-day"
+                        <%= day.status === 'half-day' ? 'selected' : '' %>>Half Day</option>
+                      <option value="absent"
+                        <%= day.status === 'absent'   ? 'selected' : '' %>>Absent</option>
+                      <option value="weekend"
+                        <%= day.status === 'weekend'  ? 'selected' : '' %>>Weekend</option>
+                    </select>
+                  </div>
+                </div>
+              <% }) %>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════ -->
+        <!-- Salary Calculation Summary                 -->
+        <!-- ══════════════════════════════════════════ -->
+        <div class="card mb-4 shadow-sm">
+          <div class="card-header bg-white font-weight-bold">
+            <i class="fas fa-calculator mr-2 text-primary"></i> Salary Calculation Summary
+          </div>
+          <div class="card-body p-0">
+            <table class="table table-bordered mb-0">
+              <tbody>
+
+                <!-- EARNINGS -->
+                <tr style="background:#f0fff4;">
+                  <td colspan="2" class="font-weight-bold text-success py-2">
+                    <i class="fas fa-arrow-up mr-2"></i> Earnings
+                  </td>
+                </tr>
+                <tr>
+                  <td>Basic Salary</td>
+                  <td class="text-right font-weight-bold" id="calc-basic">₹ 0</td>
+                </tr>
+                <tr class="bg-light">
+                  <td colspan="2" class="pl-4 text-muted small font-weight-bold py-1">
+                    Allowances (Breakdown of Basic)
+                  </td>
+                </tr>
+                <tr>
+                  <td class="pl-5 text-muted">&nbsp;↳ HRA</td>
+                  <td class="text-right text-muted" id="calc-hra">₹ 0</td>
+                </tr>
+                <tr>
+                  <td class="pl-5 text-muted">&nbsp;↳ Travel Allowance</td>
+                  <td class="text-right text-muted" id="calc-travel">₹ 0</td>
+                </tr>
+                <tr>
+                  <td class="pl-5 text-muted">&nbsp;↳ Other Allowance</td>
+                  <td class="text-right text-muted" id="calc-other">₹ 0</td>
+                </tr>
+                <tr>
+                  <td>Bonus</td>
+                  <td class="text-right" id="calc-bonus">₹ 0</td>
+                </tr>
+
+                <!-- Claimed Allowances in summary -->
+                <% if (ledger.claimedAllowances && ledger.claimedAllowances.length > 0) { %>
+                  <tr style="background:#f0fff4;">
+                    <td>
+                      <i class="fas fa-hand-holding-usd mr-1 text-success"></i>
+                      Employee Claimed Allowances
+                      <small class="text-muted">
+                        (<%= ledger.claimedAllowances.length %> claim(s))
+                      </small>
+                    </td>
+                    <td class="text-right text-success font-weight-bold">
+                      ₹ <%= Number(ledger.totalClaimedAllowance || 0).toLocaleString('en-IN') %>
+                    </td>
+                  </tr>
+                  <% ledger.claimedAllowances.forEach(item => { %>
+                    <tr style="background:#f8fff8;">
+                      <td class="pl-5 text-muted small">
+                        &nbsp;↳ <%= item.description || '—' %>
+                        <span class="text-muted ml-2">
+                          (<%= item.date ? new Date(item.date).toLocaleDateString('en-IN', { day:'2-digit', month:'short' }) : '' %>)
+                        </span>
+                      </td>
+                      <td class="text-right text-muted small">
+                        ₹ <%= Number(item.amount || 0).toLocaleString('en-IN') %>
+                      </td>
+                    </tr>
+                  <% }) %>
+                <% } %>
+
+                <tr class="table-success">
+                  <td class="font-weight-bold">Total Earnings</td>
+                  <td class="text-right font-weight-bold" id="calc-total-earnings">₹ 0</td>
+                </tr>
+
+                <!-- DEDUCTIONS -->
+                <tr style="background:#fff5f5;">
+                  <td colspan="2" class="font-weight-bold text-danger py-2">
+                    <i class="fas fa-arrow-down mr-2"></i> Deductions
+                  </td>
+                </tr>
+
+                <tr class="bg-light">
+                  <td colspan="2" class="pl-4 text-muted small font-weight-bold py-1">
+                    Attendance Info
+                  </td>
+                </tr>
+                <tr>
+                  <td class="pl-5 text-muted">
+                    &nbsp;↳ Present:
+                    <span id="calc-present-count" class="text-success font-weight-bold">0</span>
+                    &nbsp;|&nbsp; Half Days:
+                    <span id="calc-half-count" class="text-warning font-weight-bold">0</span>
+                    &nbsp;|&nbsp; Leaves:
+                    <span class="text-info font-weight-bold">
+                      <%= ledger.attendance ? (ledger.attendance.leaveDays || 0) : 0 %>
+                    </span>
+                  </td>
+                  <td class="text-right text-muted">—</td>
+                </tr>
+
+                <!-- Leave Deduction (PRIORITY 1) -->
+                <tr>
+                  <td>
+                    Approved Leave Deduction
+                    <small class="text-muted">
+                      (<span id="calc-effective-leave">0</span> charged days
+                      × ₹<span id="calc-perday-leave">0</span>/day)
+                    </small>
+                    <span id="leave-relax-badge"
+                      class="badge badge-success ml-2"
+                      style="display:none;">
+                      1 Day Free Applied
+                    </span>
+                  </td>
+                  <td class="text-right text-danger" id="calc-leave-deduction">- ₹ 0</td>
+                </tr>
+
+                <!-- Leave Relaxation Benefit Row -->
+                <tr id="leave-relax-row" style="display:none; background:#f0fff4;">
+                  <td class="pl-5 text-success">
+                    <i class="fas fa-gift mr-1"></i>
+                    &nbsp;↳ Leave Relaxation Benefit
+                    <span class="badge badge-success ml-1">1 Day Free</span>
+                  </td>
+                  <td class="text-right text-success font-weight-bold"
+                    id="calc-leave-relax-amount">+ ₹ 0</td>
+                </tr>
+
+                <!-- Absent Deduction (PRIORITY 2) -->
+                <tr>
+                  <td>
+                    Absent Deduction
+                    <small class="text-muted">
+                      (<span id="calc-absent-days">0</span> charged days
+                      × ₹<span id="calc-perday">0</span>/day)
+                    </small>
+                    <span id="absent-relax-badge"
+                      class="badge badge-success ml-2"
+                      style="display:none;">
+                      1 Day Free Applied
+                    </span>
+                  </td>
+                  <td class="text-right text-danger" id="calc-absent-deduction">- ₹ 0</td>
+                </tr>
+
+                <!-- Absent Relaxation Benefit Row -->
+                <tr id="absent-relax-row" style="display:none; background:#f0fff4;">
+                  <td class="pl-5 text-success">
+                    <i class="fas fa-gift mr-1"></i>
+                    &nbsp;↳ Absent Relaxation Benefit
+                    <span class="badge badge-success ml-1">1 Day Free</span>
+                  </td>
+                  <td class="text-right text-success font-weight-bold"
+                    id="calc-absent-relax-amount">+ ₹ 0</td>
+                </tr>
+
+                <!-- Half Day -->
+                <tr>
+                  <td>
+                    Half Day Deduction
+                    <small class="text-muted">
+                      (<span id="calc-half-days">0</span> days
+                      × ₹<span id="calc-halfperday">0</span>/half-day)
+                    </small>
+                  </td>
+                  <td class="text-right text-danger" id="calc-halfday-deduction">- ₹ 0</td>
+                </tr>
+
+                <!-- Other -->
+                <tr>
+                  <td>Other Deductions</td>
+                  <td class="text-right text-danger" id="calc-other-deduction">- ₹ 0</td>
+                </tr>
+
+                <tr class="table-danger">
+                  <td class="font-weight-bold">Total Deductions</td>
+                  <td class="text-right font-weight-bold text-danger"
+                    id="calc-total-deductions">- ₹ 0</td>
+                </tr>
+
+                <!-- NET SALARY -->
+                <tr style="background:#e8f0fe;">
+                  <td class="font-weight-bold h6 py-3">
+                    <i class="fas fa-money-bill-wave mr-2 text-primary"></i>
+                    Net Payable Salary
+                  </td>
+                  <td class="text-right font-weight-bold h5 text-primary py-3"
+                    id="calc-net-salary">₹ 0</td>
+                </tr>
+
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════ -->
+        <!-- Payment Status                             -->
+        <!-- ══════════════════════════════════════════ -->
+        <div class="card mb-4 shadow-sm">
+          <div class="card-header bg-white font-weight-bold">
+            <i class="fas fa-credit-card mr-2 text-primary"></i> Payment Status
+          </div>
+          <div class="card-body row align-items-center">
+
+            <div class="col-md-6">
+              <label class="font-weight-semibold">Status</label>
+              <div class="d-flex mt-2">
+                <div class="custom-control custom-radio custom-control-inline">
+                  <input type="radio" id="statusUnpaid" name="paymentStatus"
+                    value="unpaid" class="custom-control-input"
+                    <%= ledger.paymentStatus === 'paid' ? '' : 'checked' %>>
+                  <label class="custom-control-label text-danger font-weight-bold"
+                    for="statusUnpaid">
+                    <i class="fas fa-times-circle mr-1"></i> Unpaid
+                  </label>
+                </div>
+                <div class="custom-control custom-radio custom-control-inline">
+                  <input type="radio" id="statusPaid" name="paymentStatus"
+                    value="paid" class="custom-control-input"
+                    <%= ledger.paymentStatus === 'paid' ? 'checked' : '' %>>
+                  <label class="custom-control-label text-success font-weight-bold"
+                    for="statusPaid">
+                    <i class="fas fa-check-circle mr-1"></i> Paid
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6" id="paidDateWrapper"
+              style="display:<%= ledger.paymentStatus === 'paid' ? 'block' : 'none' %>;">
+              <label class="font-weight-semibold">Payment Date</label>
+              <input type="date" name="paidDate" class="form-control"
+                value="<%= ledger.paidDate ? new Date(ledger.paidDate).toISOString().split('T')[0] : '' %>">
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════ -->
+        <!-- Remarks                                    -->
+        <!-- ══════════════════════════════════════════ -->
+        <div class="card mb-4 shadow-sm">
+          <div class="card-header bg-white font-weight-bold">
+            <i class="fas fa-comment-alt mr-2 text-primary"></i> Remarks
+          </div>
+          <div class="card-body">
+            <textarea name="remarks" class="form-control" rows="3"
+              placeholder="Add any remarks or notes..."><%= ledger.remarks || '' %></textarea>
+          </div>
+        </div>
+
+        <!-- Hidden field -->
+        <input type="hidden" name="netSalary" id="netSalaryHidden"
+          value="<%= ledger.netSalary || 0 %>">
+
+        <!-- Submit -->
+        <div class="text-right mb-5">
+          <a href="/salary-ledger-list" class="btn btn-secondary btn-lg mr-2">
+            <i class="fas fa-times mr-1"></i> Cancel
+          </a>
+          <button type="submit" class="btn btn-primary btn-lg">
+            <i class="fas fa-save mr-1"></i> Update Ledger
+          </button>
+        </div>
+
+      </form>
+    </div>
+
+  </main>
+  <%- include("../../partials/footer") %>
+</div>
+
+<script>
+
+  // ── Server-side constants ──
+  const totalCalendarDays  = <%= new Date(parseInt(ledger.year), parseInt(ledger.month), 0).getDate() %>;
+  const leaveDays          = <%= ledger.attendance ? (ledger.attendance.leaveDays || 0) : 0 %>;
+  const claimedAllowTotal  = <%= ledger.totalClaimedAllowance || 0 %>;
+  const RELAXATION         = 1;
+
+  // ── Format numbers Indian style ──
+  function fmt(num) {
+    return Number(num).toLocaleString('en-IN');
+  }
+
+  // ── Main calculation ──
+  function calculateSalary() {
+
+    const basic    = parseFloat(document.getElementById('basicSalary').value)     || 0;
+    const bonus    = parseFloat(document.getElementById('bonus').value)           || 0;
+    const hra      = parseFloat(document.getElementById('hra').value)             || 0;
+    const travel   = parseFloat(document.getElementById('travel').value)          || 0;
+    const other    = parseFloat(document.getElementById('otherAllowance').value)  || 0;
+    const otherDed = parseFloat(document.getElementById('otherDeductions').value) || 0;
+
+    // ── Count attendance from selects ──
+    let presentCount = 0;
+    let halfCount    = 0;
+    let absentCount  = 0;
+    let weekendCount = 0;
+
+    document.querySelectorAll('.attendance-select').forEach(s => {
+      if      (s.value === 'present')  presentCount++;
+      else if (s.value === 'half-day') halfCount++;
+      else if (s.value === 'absent')   absentCount++;
+      else if (s.value === 'weekend')  weekendCount++;
+    });
+
+    const totalWorkingDays = presentCount + halfCount + absentCount + leaveDays;
+
+    // ── Update summary display ──
+    document.getElementById('summary-working').textContent  = totalWorkingDays;
+    document.getElementById('summary-weekends').textContent = weekendCount;
+    document.getElementById('summary-present').textContent  = presentCount;
+    document.getElementById('summary-half').textContent     = halfCount;
+    document.getElementById('summary-absent').textContent   = absentCount;
+
+    // ── Manual absent override ──
+    const manualVal = document.getElementById('manualAbsentDays').value.trim();
+    let rawAbsentDays = manualVal !== ""
+      ? (parseFloat(manualVal) || 0)
+      : absentCount;
+
+    // ══════════════════════════════════════════════════════
+    // 1-day relaxation - LEAVE FIRST, then ABSENT
+    // ══════════════════════════════════════════════════════
+    
+    // Step 1: Apply to LEAVE first
+    const leaveRelaxation     = Math.min(leaveDays, RELAXATION);
+    const effectiveLeaveDays  = Math.max(0, leaveDays - leaveRelaxation);
+    
+    // Step 2: Remaining goes to ABSENT
+    const remainingRelaxation = RELAXATION - leaveRelaxation;
+    const absentRelaxation    = Math.min(rawAbsentDays, remainingRelaxation);
+    const effectiveAbsentDays = Math.max(0, rawAbsentDays - absentRelaxation);
+
+    // ── Per day rate ──
+    const perDay = totalCalendarDays > 0 ? basic / totalCalendarDays : 0;
+
+    // ── No-show rule ──
+    const effectivePresent = presentCount + (halfCount * 0.5) + leaveDays;
+    const noShowAllMonth   = effectivePresent === 0 && manualVal === "";
+
+    // ── Gross earnings ──
+    const grossEarnings = basic + bonus + hra + travel + other + claimedAllowTotal;
+
+    // ── Deductions ──
+    let absentDeduction, leaveDeduction, halfDayDeduction, totalDeductions, netSalary;
+
+    if (noShowAllMonth) {
+      absentDeduction  = grossEarnings;
+      leaveDeduction   = 0;
+      halfDayDeduction = 0;
+      totalDeductions  = absentDeduction + otherDed;
+      netSalary        = 0;
+    } else {
+      absentDeduction  = Math.round(perDay * effectiveAbsentDays);
+      leaveDeduction   = Math.round(perDay * effectiveLeaveDays);
+      halfDayDeduction = Math.round((perDay / 2) * halfCount);
+      totalDeductions  = absentDeduction + leaveDeduction + halfDayDeduction + otherDed;
+      netSalary        = Math.max(0, grossEarnings - totalDeductions);
+    }
+
+    const absentRelaxAmount = Math.round(perDay * absentRelaxation);
+    const leaveRelaxAmount  = Math.round(perDay * leaveRelaxation);
+
+    // ── Update Earnings ──
+    document.getElementById('calc-basic').textContent          = '₹ ' + fmt(basic);
+    document.getElementById('calc-hra').textContent            = '₹ ' + fmt(hra);
+    document.getElementById('calc-travel').textContent         = '₹ ' + fmt(travel);
+    document.getElementById('calc-other').textContent          = '₹ ' + fmt(other);
+    document.getElementById('calc-bonus').textContent          = '₹ ' + fmt(bonus);
+    document.getElementById('calc-total-earnings').textContent = '₹ ' + fmt(grossEarnings);
+
+    // ── Update Attendance counts in table ──
+    document.getElementById('calc-present-count').textContent  = presentCount;
+    document.getElementById('calc-half-count').textContent     = halfCount;
+
+    // ── Leave Deduction (PRIORITY 1) ──
+    document.getElementById('calc-effective-leave').textContent  = effectiveLeaveDays;
+    document.getElementById('calc-perday-leave').textContent     = fmt(Math.round(perDay));
+    document.getElementById('calc-leave-deduction').textContent  = '- ₹ ' + fmt(leaveDeduction);
+
+    // Leave relaxation badge & row
+    const leaveBadge  = document.getElementById('leave-relax-badge');
+    const leaveRow    = document.getElementById('leave-relax-row');
+    const leaveRelAmt = document.getElementById('calc-leave-relax-amount');
+
+    if (leaveRelaxation > 0 && !noShowAllMonth) {
+      leaveBadge.style.display  = 'inline-block';
+      leaveRow.style.display    = 'table-row';
+      leaveRelAmt.textContent   = '+ ₹ ' + fmt(leaveRelaxAmount);
+    } else {
+      leaveBadge.style.display  = 'none';
+      leaveRow.style.display    = 'none';
+    }
+
+    // ── Absent Deduction (PRIORITY 2) ──
+    document.getElementById('calc-absent-days').textContent      = effectiveAbsentDays;
+    document.getElementById('calc-perday').textContent           = fmt(Math.round(perDay));
+    document.getElementById('calc-absent-deduction').textContent = '- ₹ ' + fmt(absentDeduction);
+
+    // Absent relaxation badge & row
+    const absentBadge  = document.getElementById('absent-relax-badge');
+    const absentRow    = document.getElementById('absent-relax-row');
+    const absentRelAmt = document.getElementById('calc-absent-relax-amount');
+
+    if (absentRelaxation > 0 && !noShowAllMonth) {
+      absentBadge.style.display  = 'inline-block';
+      absentRow.style.display    = 'table-row';
+      absentRelAmt.textContent   = '+ ₹ ' + fmt(absentRelaxAmount);
+    } else {
+      absentBadge.style.display  = 'none';
+      absentRow.style.display    = 'none';
+    }
+
+    // ── Half Day & Other ──
+    document.getElementById('calc-half-days').textContent         = halfCount;
+    document.getElementById('calc-halfperday').textContent        = fmt(Math.round(perDay / 2));
+    document.getElementById('calc-halfday-deduction').textContent = '- ₹ ' + fmt(halfDayDeduction);
+    document.getElementById('calc-other-deduction').textContent   = '- ₹ ' + fmt(otherDed);
+    document.getElementById('calc-total-deductions').textContent  = '- ₹ ' + fmt(totalDeductions);
+    document.getElementById('calc-net-salary').textContent        = '₹ ' + fmt(netSalary);
+
+    // ── Update hidden field ──
+    document.getElementById('netSalaryHidden').value = netSalary;
+  }
+
+  // ── Color coding for attendance selects ──
+  function applyColor(select) {
+    const colors = {
+      'present':  { bg: '#28a745', color: '#fff' },
+      'half-day': { bg: '#ffc107', color: '#000' },
+      'weekend':  { bg: '#6c757d', color: '#fff' },
+      'absent':   { bg: '#dc3545', color: '#fff' }
+    };
+    const c = colors[select.value] || colors['absent'];
+    select.style.background = c.bg;
+    select.style.color      = c.color;
+  }
+
+  // ── Bind attendance selects ──
+  document.querySelectorAll('.attendance-select').forEach(select => {
+    applyColor(select);
+    select.addEventListener('change', function () {
+      applyColor(this);
+      calculateSalary();
+    });
+  });
+
+  // ── Payment status toggle ──
+  document.querySelectorAll('[name="paymentStatus"]').forEach(radio => {
+    radio.addEventListener('change', function () {
+      document.getElementById('paidDateWrapper').style.display =
+        this.value === 'paid' ? 'block' : 'none';
+    });
+  });
+
+  // ── Run on page load ──
+  window.addEventListener('DOMContentLoaded', function () {
+    calculateSalary();
+  });
+
+</script>

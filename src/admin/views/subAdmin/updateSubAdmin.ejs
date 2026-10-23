@@ -1,0 +1,1211 @@
+<%- include("../../partials/head") %>
+
+<%- include("../../partials/bodyStartWithNavBar/") %>
+<%- include("../../partials/sideNav") %>
+<div id="layoutSidenav_content">
+    <main>
+
+        <div class="page-header pb-10 page-header-dark bg-info">
+            <div class="container-fluid">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <div class="page-header-content">
+                            <h1 class="page-header-title fs-md-35 fs-20">
+
+                                <div class="page-header-icon"><i class="fad fa-at text-white"></i></div>
+                                <span class=" text-capitalize">
+                                    Sub Admin Manager
+                                </span>
+                            </h1>
+                            <div class="page-header-subtitle fs-md-19 fs-14 text-capitalize">
+                                Update Sub Admin
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-auto mb-md-0 mb-3">
+                        <a href="/view-sub-admin"
+                            class="btn btn-sm btn-light font-weight-bold text-uppercase text-primary float-right"
+                            data-toggle="tooltip" title="View All Sub admin"><i class="fa fa-eye"></i>&nbsp; View</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="container-fluid mt-n10">
+
+            <script>
+                $(window).on("load", function () {
+
+                    var success = '';
+                    var danger = '';
+                    var error = '';
+                    var warning = '';
+
+                    if (success) {
+                        $("#toastBasic4").toast('show');
+                    }
+
+                    if (danger || error) {
+                        $("#toastBasic3").toast('show');
+                    }
+
+                    if (warning) {
+                        $("#toastBasic2").toast('show');
+                    }
+                });
+            </script>
+
+            <div class="card">
+                <div class="card-header">Update Sub Admin</div>
+                <div class="card-body">
+                    <div class="sbp-preview">
+                        <div class="sbp-preview-content p-4">
+                            <form method="POST" action="/update-sub-admin-data/<%= id %>" accept-charset="UTF-8" id="j-forms"
+                                class="j-forms row mx-0">
+
+                                <div class="form-group col-md-4 col-12">
+                                    <label class='control-label text-bold' for="first-name">Name<span>*</span></label>
+                                    <input name="name" class="form-control form-control-solid" type="text"
+                                        placeholder="Please enter name" required="" value="<%= name %>">
+                                </div>
+
+                                <div class="form-group col-md-4 col-12">
+                                    <label class="control-label text-bold" for="first-name">Email<span
+                                            class="">*</span></label>
+                                    <input name="email" class="form-control form-control-solid" type="email"
+                                        placeholder="Please enter email" required="" value="<%= email %>" disabled>
+                                </div>
+
+                                <div class="form-group col-md-4 col-12">
+                                    <label class="control-label text-bold" for="first-name">Mobile<span
+                                            class="">*</span></label>
+                                    <input name="mobile" class="form-control form-control-solid" type="text"
+                                        placeholder="Please enter mobile"
+                                        oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');"
+                                        maxlength="10" pattern="[1-9]{1}[0-9]{9}" value="<%= mobile %>" disabled>
+                                </div>
+
+
+                                <div class="form-group col-12 mt-2">
+                                    <label class="control-label text-2x" for="first-name">Permissions<span
+                                            class="required">*</span></label>
+                    
+                                    <div class="row">
+
+                                        <!-- Career Manager -->
+                                        <div class="col-lg-4 col-md-6 col-12 my-2">
+                                            <div class="row shadow bg-white rounded-10 py-3 px-2 mx-0 h-100">
+                                                <div class="form-group col-md-12 mb-0">
+                                                    <label class="control-label text-primary"><i
+                                                            class="fad fa-shield-alt"></i> Career Manager</label>
+
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(career_manager?.length === 1 ) { %>
+                                                            checked
+                                                        <% } %>
+                                                            class="custom-control-input selectallcareer"
+                                                            name="selectall" id="selectallcareer">
+                                                        <label
+                                                            class="custom-control-label fs-14 text-uppercase font-weight-900"
+                                                            for="selectallcareer">Select all permissions</label>
+                                                        <script>
+                                                            $(document).ready(function () {
+                                                                $("#selectallcareer").click(function () {
+                                                                    if (this.checked) {
+                                                                        $('.selectallcareer').each(
+                                                                            function () {
+                                                                                $(".selectallcareer")
+                                                                                    .prop('checked',
+                                                                                        true);
+                                                                            })
+                                                                    } else {
+                                                                        $('.selectallcareer').each(
+                                                                            function () {
+                                                                                $(".selectallcareer")
+                                                                                    .prop('checked',
+                                                                                        false);
+                                                                            })
+                                                                    }
+                                                                });
+                                                            });
+                                                        </script>
+                                                    </div>
+
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(career_manager?.includes('View All Career Requests') === true) { %>
+                                                            checked
+                                                        <% } %> 
+                                                            class="custom-control-input selectallcareer"
+                                                            id="career-view" value="View All Career Requests"
+                                                            name="career_permissions[]">
+                                                        <label class="custom-control-label fs-14 font-weight-normal"
+                                                            for="career-view">View All Career Requests</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Form Manager -->
+                                        <div class="col-lg-4 col-md-6 col-12 my-2">
+                                            <div class="row shadow bg-white rounded-10 py-3 px-2 mx-0 h-100">
+                                                <div class="form-group col-md-12 mb-0">
+                                                    <label class="control-label text-primary"><i
+                                                            class="fad fa-shield-alt"></i> Form Manager</label>
+
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(form_manager?.length === 2 ) { %>
+                                                            checked
+                                                        <% } %>
+                                                            class="custom-control-input selectallform" name="selectall"
+                                                            id="selectallform">
+                                                        <label
+                                                            class="custom-control-label fs-14 text-uppercase font-weight-900"
+                                                            for="selectallform">Select all Permissions</label>
+                                                        <script>
+                                                            $(document).ready(function () {
+                                                                $("#selectallform").click(function () {
+                                                                    if (this.checked) {
+                                                                        $('.selectallform').each(
+                                                                            function () {
+                                                                                $(".selectallform")
+                                                                                    .prop('checked',
+                                                                                        true);
+                                                                            })
+                                                                    } else {
+                                                                        $('.selectallform').each(
+                                                                            function () {
+                                                                                $(".selectallform")
+                                                                                    .prop('checked',
+                                                                                        false);
+                                                                            })
+                                                                    }
+                                                                });
+                                                            });
+                                                        </script>
+                                                    </div>
+
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(form_manager?.includes('View All Request') === true) { %>
+                                                            checked
+                                                        <% } %> 
+                                                            class="custom-control-input selectallform"
+                                                            id="form-view" value="View All Request"
+                                                            name="form_permissions[]">
+                                                        <label class="custom-control-label fs-14 font-weight-normal"
+                                                            for="form-view">View All Request</label>
+                                                    </div>
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(form_manager?.includes('Assigned Lead') === true) { %>
+                                                            checked
+                                                        <% } %> 
+                                                            class="custom-control-input selectallform"
+                                                            id="assigned-lead" value="Assigned Lead"
+                                                            name="form_permissions[]">
+                                                        <label class="custom-control-label fs-14 font-weight-normal"
+                                                            for="assigned-lead">Assigned Lead</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Category Manager -->
+                                        <div class="col-lg-4 col-md-6 col-12 my-2">
+                                            <div class="row shadow bg-white rounded-10 py-3 px-2 mx-0 h-100">
+                                                <div class="form-group col-md-12 mb-0">
+                                                    <label class="control-label text-primary"><i
+                                                            class="fad fa-shield-alt"></i> Category Manager</label>
+
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(category_manager?.length === 2 ) { %>
+                                                            checked
+                                                        <% } %>
+                                                            class="custom-control-input selectallcategory"
+                                                            name="selectall" id="selectallcategory">
+                                                        <label
+                                                            class="custom-control-label fs-14 text-uppercase font-weight-900"
+                                                            for="selectallcategory">Select all Permissions</label>
+                                                        <script>
+                                                            $(document).ready(function () {
+                                                                $("#selectallcategory").click(function () {
+                                                                    if (this.checked) {
+                                                                        $('.selectallcategory').each(
+                                                                            function () {
+                                                                                $(".selectallcategory")
+                                                                                    .prop('checked',
+                                                                                        true);
+                                                                            })
+                                                                    } else {
+                                                                        $('.selectallcategory').each(
+                                                                            function () {
+                                                                                $(".selectallcategory")
+                                                                                    .prop('checked',
+                                                                                        false);
+                                                                            })
+                                                                    }
+                                                                });
+                                                            });
+                                                        </script>
+                                                    </div>
+
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(category_manager?.includes('View All Categories') === true) { %>
+                                                            checked
+                                                        <% } %> 
+                                                            class="custom-control-input selectallcategory"
+                                                            id="category-view" value="View All Categories"
+                                                            name="category_permissions[]">
+                                                        <label class="custom-control-label fs-14 font-weight-normal"
+                                                            for="category-view">View All Categories</label>
+                                                    </div>
+
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(category_manager?.includes('Add New Category') === true) { %>
+                                                            checked
+                                                        <% } %> 
+                                                            class="custom-control-input selectallcategory"
+                                                            id="category-add" value="Add New Category"
+                                                            name="category_permissions[]">
+                                                        <label class="custom-control-label fs-14 font-weight-normal"
+                                                            for="category-add">Add New Category</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Solution Manager -->
+                                        <div class="col-lg-4 col-md-6 col-12 my-2">
+                                            <div class="row shadow bg-white rounded-10 py-3 px-2 mx-0 h-100">
+                                                <div class="form-group col-md-12 mb-0">
+                                                    <label class="control-label text-primary"><i
+                                                            class="fad fa-shield-alt"></i> Solution Manager</label>
+
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(solution_manager?.length === 2 ) { %>
+                                                            checked
+                                                        <% } %>
+                                                            class="custom-control-input selectallsolution"
+                                                            name="selectall" id="selectallsolution">
+                                                        <label
+                                                            class="custom-control-label fs-14 text-uppercase font-weight-900"
+                                                            for="selectallsolution">Select all Permissions</label>
+                                                        <script>
+                                                            $(document).ready(function () {
+                                                                $("#selectallsolution").click(function () {
+                                                                    if (this.checked) {
+                                                                        $('.selectallsolution').each(
+                                                                            function () {
+                                                                                $(".selectallsolution")
+                                                                                    .prop('checked',
+                                                                                        true);
+                                                                            })
+                                                                    } else {
+                                                                        $('.selectallsolution').each(
+                                                                            function () {
+                                                                                $(".selectallsolution")
+                                                                                    .prop('checked',
+                                                                                        false);
+                                                                            })
+                                                                    }
+                                                                });
+                                                            });
+                                                        </script>
+                                                    </div>
+
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(solution_manager?.includes('Add Solution') === true) { %>
+                                                            checked
+                                                        <% } %> 
+                                                            class="custom-control-input selectallsolution"
+                                                            id="solution-add" value="Add Solution"
+                                                            name="solution_permissions[]">
+                                                        <label class="custom-control-label fs-14 font-weight-normal"
+                                                            for="solution-add">Add Solution</label>
+                                                    </div>
+
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(solution_manager?.includes('View Solution') === true) { %>
+                                                            checked
+                                                        <% } %> 
+                                                            class="custom-control-input selectallsolution"
+                                                            id="solution-view" value="View Solution"
+                                                            name="solution_permissions[]">
+                                                        <label class="custom-control-label fs-14 font-weight-normal"
+                                                            for="solution-view">View Solution</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Blogs Manager -->
+                                        <div class="col-lg-4 col-md-6 col-12 my-2">
+                                            <div class="row shadow bg-white rounded-10 py-3 px-2 mx-0 h-100">
+                                                <div class="form-group col-md-12 mb-0">
+                                                    <label class="control-label text-primary"><i
+                                                            class="fad fa-shield-alt"></i> Blogs Manager</label>
+
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(blogs_manager?.length === 2 ) { %>
+                                                            checked
+                                                        <% } %>
+                                                            class="custom-control-input selectallblogs"
+                                                            name="selectall" id="selectallblogs">
+                                                        <label
+                                                            class="custom-control-label fs-14 text-uppercase font-weight-900"
+                                                            for="selectallblogs">Select all Permissions</label>
+                                                        <script>
+                                                            $(document).ready(function () {
+                                                                $("#selectallblogs").click(function () {
+                                                                    if (this.checked) {
+                                                                        $('.selectallblogs').each(
+                                                                            function () {
+                                                                                $(".selectallblogs")
+                                                                                    .prop('checked',
+                                                                                        true);
+                                                                            })
+                                                                    } else {
+                                                                        $('.selectallblogs').each(
+                                                                            function () {
+                                                                                $(".selectallblogs")
+                                                                                    .prop('checked',
+                                                                                        false);
+                                                                            })
+                                                                    }
+                                                                });
+                                                            });
+                                                        </script>
+                                                    </div>
+
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(blogs_manager?.includes('Add Blogs') === true) { %>
+                                                            checked
+                                                        <% } %> 
+                                                            class="custom-control-input selectallblogs"
+                                                            id="blogs-add" value="Add Blogs"
+                                                            name="blogs_permissions[]">
+                                                        <label class="custom-control-label fs-14 font-weight-normal"
+                                                            for="blogs-add">Add Blogs</label>
+                                                    </div>
+
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(blogs_manager?.includes('View Blogs') === true) { %>
+                                                            checked
+                                                        <% } %> 
+                                                            class="custom-control-input selectallblogs"
+                                                            id="blogs-view" value="View Blogs"
+                                                            name="blogs_permissions[]">
+                                                        <label class="custom-control-label fs-14 font-weight-normal"
+                                                            for="blogs-view">View Blogs</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Portfolio Manager -->
+                                        <div class="col-lg-4 col-md-6 col-12 my-2">
+                                            <div class="row shadow bg-white rounded-10 py-3 px-2 mx-0 h-100">
+                                                <div class="form-group col-md-12 mb-0">
+                                                    <label class="control-label text-primary"><i
+                                                            class="fad fa-shield-alt"></i> Portfolio Manager</label>
+
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(portfolio_manager?.length === 4 ) { %>
+                                                            checked
+                                                        <% } %>
+                                                            class="custom-control-input selectallportfolio"
+                                                            name="selectall" id="selectallportfolio">
+                                                        <label
+                                                            class="custom-control-label fs-14 text-uppercase font-weight-900"
+                                                            for="selectallportfolio">Select all Permissions</label>
+                                                        <script>
+                                                            $(document).ready(function () {
+                                                                $("#selectallportfolio").click(function () {
+                                                                    if (this.checked) {
+                                                                        $('.selectallportfolio').each(
+                                                                            function () {
+                                                                                $(".selectallportfolio")
+                                                                                    .prop('checked',
+                                                                                        true);
+                                                                            })
+                                                                    } else {
+                                                                        $('.selectallportfolio').each(
+                                                                            function () {
+                                                                                $(".selectallportfolio")
+                                                                                    .prop('checked',
+                                                                                        false);
+                                                                            })
+                                                                    }
+                                                                });
+                                                            });
+                                                        </script>
+                                                    </div>
+
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(portfolio_manager?.includes('Add New Item') === true) { %>
+                                                            checked
+                                                        <% } %> 
+                                                            class="custom-control-input selectallportfolio"
+                                                            id="portfolio-add" value="Add New Item"
+                                                            name="portfolio_permissions[]">
+                                                        <label class="custom-control-label fs-14 font-weight-normal"
+                                                            for="portfolio-add">Add New Item</label>
+                                                    </div>
+
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(portfolio_manager?.includes('View All Items') === true) { %>
+                                                            checked
+                                                        <% } %> 
+                                                            class="custom-control-input selectallportfolio"
+                                                            id="portfolio-view" value="View All Items"
+                                                            name="portfolio_permissions[]">
+                                                        <label class="custom-control-label fs-14 font-weight-normal"
+                                                            for="portfolio-view">View All Items</label>
+                                                    </div>
+
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(portfolio_manager?.includes('Add Category') === true) { %>
+                                                            checked
+                                                        <% } %> 
+                                                            class="custom-control-input selectallportfolio"
+                                                            id="portfolio-category-add" value="Add Category"
+                                                            name="portfolio_permissions[]">
+                                                        <label class="custom-control-label fs-14 font-weight-normal"
+                                                            for="portfolio-category-add">Add Category</label>
+                                                    </div>
+
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(portfolio_manager?.includes('View Category') === true) { %>
+                                                            checked
+                                                        <% } %> 
+                                                            class="custom-control-input selectallportfolio"
+                                                            id="portfolio-category-view" value="View Category"
+                                                            name="portfolio_permissions[]">
+                                                        <label class="custom-control-label fs-14 font-weight-normal"
+                                                            for="portfolio-category-view">View Category</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Service Manager -->
+                                        <div class="col-lg-4 col-md-6 col-12 my-2">
+                                            <div class="row shadow bg-white rounded-10 py-3 px-2 mx-0 h-100">
+                                                <div class="form-group col-md-12 mb-0">
+                                                    <label class="control-label text-primary"><i
+                                                            class="fad fa-shield-alt"></i> Service Manager</label>
+
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(service_manager?.length === 2 ) { %>
+                                                            checked
+                                                        <% } %>
+                                                            class="custom-control-input selectallservice"
+                                                            name="selectall" id="selectallservice">
+                                                        <label
+                                                            class="custom-control-label fs-14 text-uppercase font-weight-900"
+                                                            for="selectallservice">Select all Permissions</label>
+                                                        <script>
+                                                            $(document).ready(function () {
+                                                                $("#selectallservice").click(function () {
+                                                                    if (this.checked) {
+                                                                        $('.selectallservice').each(
+                                                                            function () {
+                                                                                $(".selectallservice")
+                                                                                    .prop('checked',
+                                                                                        true);
+                                                                            })
+                                                                    } else {
+                                                                        $('.selectallservice').each(
+                                                                            function () {
+                                                                                $(".selectallservice")
+                                                                                    .prop('checked',
+                                                                                        false);
+                                                                            })
+                                                                    }
+                                                                });
+                                                            });
+                                                        </script>
+                                                    </div>
+
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(service_manager?.includes('Add Service') === true) { %>
+                                                            checked
+                                                        <% } %> 
+                                                            class="custom-control-input selectallservice"
+                                                            id="service-add" value="Add Service"
+                                                            name="service_permissions[]">
+                                                        <label class="custom-control-label fs-14 font-weight-normal"
+                                                            for="service-add">Add Service</label>
+                                                    </div>
+
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(service_manager?.includes('View Service') === true) { %>
+                                                            checked
+                                                        <% } %> 
+                                                            class="custom-control-input selectallservice"
+                                                            id="service-view" value="View Service"
+                                                            name="service_permissions[]">
+                                                        <label class="custom-control-label fs-14 font-weight-normal"
+                                                            for="service-view">View Service</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Technology Manager -->
+                                        <div class="col-lg-4 col-md-6 col-12 my-2">
+                                            <div class="row shadow bg-white rounded-10 py-3 px-2 mx-0 h-100">
+                                                <div class="form-group col-md-12 mb-0">
+                                                    <label class="control-label text-primary"><i
+                                                            class="fad fa-shield-alt"></i> Technology Manager</label>
+
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(technology_manager?.length === 2 ) { %>
+                                                            checked
+                                                        <% } %>
+                                                            class="custom-control-input selectalltechnology"
+                                                            name="selectall" id="selectalltechnology">
+                                                        <label
+                                                            class="custom-control-label fs-14 text-uppercase font-weight-900"
+                                                            for="selectalltechnology">Select all Permissions</label>
+                                                        <script>
+                                                            $(document).ready(function () {
+                                                                $("#selectalltechnology").click(function () {
+                                                                    if (this.checked) {
+                                                                        $('.selectalltechnology').each(
+                                                                            function () {
+                                                                                $(".selectalltechnology")
+                                                                                    .prop('checked',
+                                                                                        true);
+                                                                            })
+                                                                    } else {
+                                                                        $('.selectalltechnology').each(
+                                                                            function () {
+                                                                                $(".selectalltechnology")
+                                                                                    .prop('checked',
+                                                                                        false);
+                                                                            })
+                                                                    }
+                                                                });
+                                                            });
+                                                        </script>
+                                                    </div>
+
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(technology_manager?.includes('Add Technology') === true) { %>
+                                                            checked
+                                                        <% } %> 
+                                                            class="custom-control-input selectalltechnology"
+                                                            id="technology-add" value="Add Technology"
+                                                            name="technology_permissions[]">
+                                                        <label class="custom-control-label fs-14 font-weight-normal"
+                                                            for="technology-add">Add Technology</label>
+                                                    </div>
+
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(technology_manager?.includes('View Technology') === true) { %>
+                                                            checked
+                                                        <% } %> 
+                                                            class="custom-control-input selectalltechnology"
+                                                            id="technology-view" value="View Technology"
+                                                            name="technology_permissions[]">
+                                                        <label class="custom-control-label fs-14 font-weight-normal"
+                                                            for="technology-view">View Technology</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Industries Manager -->
+                                        <div class="col-lg-4 col-md-6 col-12 my-2">
+                                            <div class="row shadow bg-white rounded-10 py-3 px-2 mx-0 h-100">
+                                                <div class="form-group col-md-12 mb-0">
+                                                    <label class="control-label text-primary"><i
+                                                            class="fad fa-shield-alt"></i> Industries Manager</label>
+
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(industries_manager?.length === 2 ) { %>
+                                                            checked
+                                                        <% } %>
+                                                            class="custom-control-input selectallindustries"
+                                                            name="selectall" id="selectallindustries">
+                                                        <label
+                                                            class="custom-control-label fs-14 text-uppercase font-weight-900"
+                                                            for="selectallindustries">Select all Permissions</label>
+                                                        <script>
+                                                            $(document).ready(function () {
+                                                                $("#selectallindustries").click(function () {
+                                                                    if (this.checked) {
+                                                                        $('.selectallindustries').each(
+                                                                            function () {
+                                                                                $(".selectallindustries")
+                                                                                    .prop('checked',
+                                                                                        true);
+                                                                            })
+                                                                    } else {
+                                                                        $('.selectallindustries').each(
+                                                                            function () {
+                                                                                $(".selectallindustries")
+                                                                                    .prop('checked',
+                                                                                        false);
+                                                                            })
+                                                                    }
+                                                                });
+                                                            });
+                                                        </script>
+                                                    </div>
+
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(industries_manager?.includes('Add Industries') === true) { %>
+                                                            checked
+                                                        <% } %> 
+                                                            class="custom-control-input selectallindustries"
+                                                            id="industries-add" value="Add Industries"
+                                                            name="industries_permissions[]">
+                                                        <label class="custom-control-label fs-14 font-weight-normal"
+                                                            for="industries-add">Add Industries</label>
+                                                    </div>
+
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(industries_manager?.includes('View Industries') === true) { %>
+                                                            checked
+                                                        <% } %> 
+                                                            class="custom-control-input selectallindustries"
+                                                            id="industries-view" value="View Industries"
+                                                            name="industries_permissions[]">
+                                                        <label class="custom-control-label fs-14 font-weight-normal"
+                                                            for="industries-view">View Industries</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Testimonial Manager -->
+                                        <div class="col-lg-4 col-md-6 col-12 my-2">
+                                            <div class="row shadow bg-white rounded-10 py-3 px-2 mx-0 h-100">
+                                                <div class="form-group col-md-12 mb-0">
+                                                    <label class="control-label text-primary"><i
+                                                            class="fad fa-shield-alt"></i> Testimonial Manager</label>
+
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(testimonial_manager?.length === 2 ) { %>
+                                                            checked
+                                                        <% } %>
+                                                            class="custom-control-input selectalltestimonial"
+                                                            name="selectall" id="selectalltestimonial">
+                                                        <label
+                                                            class="custom-control-label fs-14 text-uppercase font-weight-900"
+                                                            for="selectalltestimonial">Select all Permissions</label>
+                                                        <script>
+                                                            $(document).ready(function () {
+                                                                $("#selectalltestimonial").click(function () {
+                                                                    if (this.checked) {
+                                                                        $('.selectalltestimonial').each(
+                                                                            function () {
+                                                                                $(".selectalltestimonial")
+                                                                                    .prop('checked',
+                                                                                        true);
+                                                                            })
+                                                                    } else {
+                                                                        $('.selectalltestimonial').each(
+                                                                            function () {
+                                                                                $(".selectalltestimonial")
+                                                                                    .prop('checked',
+                                                                                        false);
+                                                                            })
+                                                                    }
+                                                                });
+                                                            });
+                                                        </script>
+                                                    </div>
+
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(testimonial_manager?.includes('Add Testimonial') === true) { %>
+                                                            checked
+                                                        <% } %> 
+                                                            class="custom-control-input selectalltestimonial"
+                                                            id="testimonial-add" value="Add Testimonial"
+                                                            name="testimonial_permissions[]">
+                                                        <label class="custom-control-label fs-14 font-weight-normal"
+                                                            for="testimonial-add">Add Testimonial</label>
+                                                    </div>
+
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(testimonial_manager?.includes('View Testimonial') === true) { %>
+                                                            checked
+                                                        <% } %> 
+                                                            class="custom-control-input selectalltestimonial"
+                                                            id="testimonial-view" value="View Testimonial"
+                                                            name="testimonial_permissions[]">
+                                                        <label class="custom-control-label fs-14 font-weight-normal"
+                                                            for="testimonial-view">View Testimonial</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Page Manager -->
+                                        <div class="col-lg-4 col-md-6 col-12 my-2">
+                                            <div class="row shadow bg-white rounded-10 py-3 px-2 mx-0 h-100">
+                                                <div class="form-group col-md-12 mb-0">
+                                                    <label class="control-label text-primary"><i
+                                                            class="fad fa-shield-alt"></i> Page Manager</label>
+
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(page_manager?.length === 2 ) { %>
+                                                            checked
+                                                        <% } %>
+                                                            class="custom-control-input selectallpage"
+                                                            name="selectall" id="selectallpage">
+                                                        <label
+                                                            class="custom-control-label fs-14 text-uppercase font-weight-900"
+                                                            for="selectallpage">Select all Permissions</label>
+                                                        <script>
+                                                            $(document).ready(function () {
+                                                                $("#selectallpage").click(function () {
+                                                                    if (this.checked) {
+                                                                        $('.selectallpage').each(
+                                                                            function () {
+                                                                                $(".selectallpage")
+                                                                                    .prop('checked',
+                                                                                        true);
+                                                                            })
+                                                                    } else {
+                                                                        $('.selectallpage').each(
+                                                                            function () {
+                                                                                $(".selectallpage")
+                                                                                    .prop('checked',
+                                                                                        false);
+                                                                            })
+                                                                    }
+                                                                });
+                                                            });
+                                                        </script>
+                                                    </div>
+
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(page_manager?.includes('Add Page') === true) { %>
+                                                            checked
+                                                        <% } %> 
+                                                            class="custom-control-input selectallpage"
+                                                            id="page-add" value="Add Page"
+                                                            name="page_permissions[]">
+                                                        <label class="custom-control-label fs-14 font-weight-normal"
+                                                            for="page-add">Add Page</label>
+                                                    </div>
+
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(page_manager?.includes('View Page') === true) { %>
+                                                            checked
+                                                        <% } %> 
+                                                            class="custom-control-input selectallpage"
+                                                            id="page-view" value="View Page"
+                                                            name="page_permissions[]">
+                                                        <label class="custom-control-label fs-14 font-weight-normal"
+                                                            for="page-view">View Page</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                         <!-- Project Manager -->
+                                        <div class="col-lg-4 col-md-6 col-12 my-2">
+                                            <div class="row shadow bg-white rounded-10 py-3 px-2 mx-0 h-100">
+                                                <div class="form-group col-md-12 mb-0">
+                                                    <label class="control-label text-primary"><i
+                                                            class="fad fa-shield-alt"></i> Project Manager</label>
+
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(project_manager?.length === 4 ) { %>
+                                                            checked
+                                                        <% } %>
+                                                            class="custom-control-input selectallproject"
+                                                            name="selectall" id="selectallproject">
+                                                        <label
+                                                            class="custom-control-label fs-14 text-uppercase font-weight-900"
+                                                            for="selectallproject">Select all Permissions</label>
+                                                        <script>
+                                                            $(document).ready(function () {
+                                                                $("#selectallproject").click(function () {
+                                                                    if (this.checked) {
+                                                                        $('.selectallproject').each(
+                                                                            function () {
+                                                                                $(".selectallproject")
+                                                                                    .prop('checked',
+                                                                                        true);
+                                                                            })
+                                                                    } else {
+                                                                        $('.selectallproject').each(
+                                                                            function () {
+                                                                                $(".selectallproject")
+                                                                                    .prop('checked',
+                                                                                        false);
+                                                                            })
+                                                                    }
+                                                                });
+                                                            });
+                                                        </script>
+                                                    </div>
+
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(project_manager?.includes('Add Project') === true) { %>
+                                                            checked
+                                                        <% } %> 
+                                                            class="custom-control-input selectallproject"
+                                                            id="Project-add" value="Add Project"
+                                                            name="project_manager[]">
+                                                        <label class="custom-control-label fs-14 font-weight-normal"
+                                                            for="Project-add">Add Project</label>
+                                                    </div>
+
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(project_manager?.includes('View Project') === true) { %>
+                                                            checked
+                                                        <% } %> 
+                                                            class="custom-control-input selectallproject"
+                                                            id="Project-view" value="View Project"
+                                                            name="project_manager[]">
+                                                        <label class="custom-control-label fs-14 font-weight-normal"
+                                                            for="Project-view">View Project</label>
+                                                    </div>
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(project_manager?.includes('Create Invoice') === true) { %>
+                                                            checked
+                                                        <% } %> 
+                                                            class="custom-control-input selectallproject"
+                                                            id="Create-Invoice" value="Create Invoice"
+                                                            name="project_manager[]">
+                                                        <label class="custom-control-label fs-14 font-weight-normal"
+                                                            for="Create-Invoice">Create Invoice</label>
+                                                    </div>
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(project_manager?.includes('View All Invoice') === true) { %>
+                                                            checked
+                                                        <% } %> 
+                                                            class="custom-control-input selectallproject"
+                                                            id="View-All-Invoice" value="View All Invoice"
+                                                            name="project_manager[]">
+                                                        <label class="custom-control-label fs-14 font-weight-normal"
+                                                            for="View-All-Invoice">View All Invoice</label>
+                                                    </div>
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(project_manager?.includes('Amount Management') === true) { %>
+                                                            checked
+                                                        <% } %> 
+                                                            class="custom-control-input selectallproject"
+                                                            id="Amount-Management" value="Amount Management"
+                                                            name="project_manager[]">
+                                                        <label class="custom-control-label fs-14 font-weight-normal"
+                                                            for="Amount-Management">Amount Management</label>
+                                                    </div>
+
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(project_manager?.includes('Add Bank Details') === true) { %>
+                                                            checked
+                                                        <% } %> 
+                                                            class="custom-control-input selectallproject"
+                                                            id="Add_Bank_Details" value="Add Bank Details"
+                                                            name="project_manager[]">
+                                                        <label class="custom-control-label fs-14 font-weight-normal"
+                                                            for="Add_Bank_Details">Add Bank Details</label>
+                                                    </div>
+
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(project_manager?.includes('View Bank Details') === true) { %>
+                                                            checked
+                                                        <% } %> 
+                                                            class="custom-control-input selectallproject"
+                                                            id="View_Bank_Details" value="View Bank Details"
+                                                            name="project_manager[]">
+                                                        <label class="custom-control-label fs-14 font-weight-normal"
+                                                            for="View_Bank_Details">View Bank Details</label>
+                                                    </div>
+
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Employee Manager---->
+                                            <div class="col-lg-4 col-md-6 col-12 my-2">
+                                            <div class="row shadow bg-white rounded-10 py-3 px-2 mx-0 h-100">
+                                                <div class="form-group col-md-12 mb-0">
+                                                    <label class="control-label text-primary"><i
+                                                            class="fad fa-shield-alt"></i>Employee Manager</label>
+
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(employee_manager?.length === 1 ) { %>
+                                                            checked
+                                                        <% } %>
+                                                            class="custom-control-input selectallemployee"
+                                                            name="selectall" id="selectallemployee">
+                                                        <label
+                                                            class="custom-control-label fs-14 text-uppercase font-weight-900"
+                                                            for="selectallemployee">Select all Permissions</label>
+                                                        <script>
+                                                            $(document).ready(function () {
+                                                                $("#selectallemployee").click(function () {
+                                                                    if (this.checked) {
+                                                                        $('.selectallemployee').each(
+                                                                            function () {
+                                                                                $(".selectallemployee")
+                                                                                    .prop('checked',
+                                                                                        true);
+                                                                            })
+                                                                    } else {
+                                                                        $('.selectallemployee').each(
+                                                                            function () {
+                                                                                $(".selectallemployee")
+                                                                                    .prop('checked',
+                                                                                        false);
+                                                                            })
+                                                                    }
+                                                                });
+                                                            });
+                                                        </script>
+                                                    </div>
+
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(employee_manager?.includes('Add Department') === true) { %>
+                                                            checked
+                                                        <% } %> 
+                                                            class="custom-control-input selectallemployee"
+                                                            id="Add-Department" value="Add Department"
+                                                            name="employee_manager[]">
+                                                        <label class="custom-control-label fs-14 font-weight-normal"
+                                                            for="Add-Department">Add Department</label>
+                                                    </div>
+
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(employee_manager?.includes('View Employee Allowance') === true) { %>
+                                                            checked
+                                                        <% } %> 
+                                                            class="custom-control-input selectallemployee"
+                                                            id="View-Employee-Allowance" value="View Employee Allowance"
+                                                            name="employee_manager[]">
+                                                        <label class="custom-control-label fs-14 font-weight-normal"
+                                                            for="View-Employee-Allowance">View Employee Allowance</label>
+                                                    </div>
+
+                                                   
+                                                   
+                                                    
+                                                </div>
+                                            </div>
+                                        </div>
+
+
+                                        <!-- SubAdmin Manager -->
+                                        <div class="col-lg-4 col-md-6 col-12 my-2">
+                                            <div class="row shadow bg-white rounded-10 py-3 px-2 mx-0 h-100">
+                                                <div class="form-group col-md-12 mb-0">
+                                                    <label class="control-label text-primary"><i
+                                                            class="fad fa-shield-alt"></i> SubAdmin Manager</label>
+
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(subadmin_manager?.length === 2 ) { %>
+                                                            checked
+                                                        <% } %>
+                                                            class="custom-control-input selectallsubadmin"
+                                                            name="selectall" id="selectallsubadmin">
+                                                        <label
+                                                            class="custom-control-label fs-14 text-uppercase font-weight-900"
+                                                            for="selectallsubadmin">Select all Permissions</label>
+                                                        <script>
+                                                            $(document).ready(function () {
+                                                                $("#selectallsubadmin").click(function () {
+                                                                    if (this.checked) {
+                                                                        $('.selectallsubadmin').each(
+                                                                            function () {
+                                                                                $(".selectallsubadmin")
+                                                                                    .prop('checked',
+                                                                                        true);
+                                                                            })
+                                                                    } else {
+                                                                        $('.selectallsubadmin').each(
+                                                                            function () {
+                                                                                $(".selectallsubadmin")
+                                                                                    .prop('checked',
+                                                                                        false);
+                                                                            })
+                                                                    }
+                                                                });
+                                                            });
+                                                        </script>
+                                                    </div>
+
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(subadmin_manager?.includes('View SubAdmin') === true) { %>
+                                                            checked
+                                                        <% } %> 
+                                                            class="custom-control-input selectallsubadmin"
+                                                            id="subadmin-view" value="View SubAdmin"
+                                                            name="subadmin_permissions[]">
+                                                        <label class="custom-control-label fs-14 font-weight-normal"
+                                                            for="subadmin-view">View SubAdmin</label>
+                                                    </div>
+
+                                                    <div class="custom-control custom-switch">
+                                                        <input type="checkbox"
+                                                        <% if(subadmin_manager?.includes('Add SubAdmin') === true) { %>
+                                                            checked
+                                                        <% } %> 
+                                                            class="custom-control-input selectallsubadmin"
+                                                            id="subadmin-add" value="Add SubAdmin"
+                                                            name="subadmin_permissions[]">
+                                                        <label class="custom-control-label fs-14 font-weight-normal"
+                                                            for="subadmin-add">Add SubAdmin</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12 text-right mt-4 mb-2">
+                                            <button class="btn btn-sm btn-success text-uppercase"><i
+                                                    class="far fa-check-circle"></i>&nbsp;Update Sub Admin</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    <%- include("../../partials/footer") %>
+
+    <script>
+        $(window).on('load', function () {
+            $('#preloader_admin').hide();
+        })
+    </script>
+
+    <!-- Rest of your existing scripts remain the same -->
+    <script>
+        $('#b1').click(function () {
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: 'btn btn-sm btn-success',
+                    cancelButton: 'btn btn-sm btn-danger'
+                },
+                buttonsStyling: false
+            })
+
+            swalWithBootstrapButtons.fire({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                icon: 'success',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, delete it!',
+                cancelButtonText: 'No, cancel!',
+                reverseButtons: true
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    swalWithBootstrapButtons.fire(
+                        'Deleted!',
+                        'Your file has been deleted.',
+                        'success'
+                    )
+                } else if (
+                    result.dismiss === Swal.DismissReason.cancel
+                ) {
+                    swalWithBootstrapButtons.fire(
+                        'Cancelled',
+                        'Your imaginary file is safe :)',
+                        'error'
+                    )
+                }
+            })
+        });
+    </script>
+
+    <script>
+        $(".alert").delay(3000).fadeOut();
+    </script>
+
+    <script>
+        function delete_sweet_alert(url, msg) {
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: 'btn btn-sm btn-success ml-2',
+                    cancelButton: 'btn btn-sm btn-danger'
+                },
+                buttonsStyling: false
+            })
+
+            swalWithBootstrapButtons.fire({
+                title: msg,
+                text: "You won't be able to revert this!",
+                icon: 'success',
+                showCancelButton: true,
+                confirmButtonText: 'Yes',
+                cancelButtonText: 'No',
+                reverseButtons: true
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    swalWithBootstrapButtons.fire(
+                        '',
+                        'Successfully Done',
+                        'success'
+                    );
+                    window.location.href = url;
+                } else if (
+                    result.dismiss === Swal.DismissReason.cancel
+                ) {
+                    swalWithBootstrapButtons.fire(
+                        'Cancelled',
+                        'Cancelled successfully :)',
+                        'error'
+                    );
+                    return false;
+                }
+            })
+        }
+    </script>
+</div>
+</body>
+</html>

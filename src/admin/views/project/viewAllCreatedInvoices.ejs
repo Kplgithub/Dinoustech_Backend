@@ -1,0 +1,334 @@
+<%- include("../../partials/head") %>
+<%- include("../../partials/bodyStartWithNavBar") %>
+<%- include("../../partials/sideNav") %>
+
+<div id="layoutSidenav_content">
+<main>
+
+<%- include("../../partials/alertMsg") %>
+
+<!-- ================= HEADER ================= -->
+<div class="page-header pb-10 page-header-dark bg-info">
+  <div class="container-fluid d-flex justify-content-between align-items-center">
+    <div>
+      <h1 class="text-white">
+        <i class="fad fa-file-invoice me-2"></i> Invoice Manager
+      </h1>
+      <p class="text-white-75 mb-0">View All Invoices</p>
+    </div>
+    <a href="/createInvoicePage" class="btn btn-light btn-sm fw-bold text-primary">
+      <i class="fa fa-plus"></i> Add Invoice
+    </a>
+  </div>
+</div>
+
+<!-- ================= FILTERS ================= -->
+<div class="container-fluid mt-n10">
+<div class="card mb-4">
+<div class="card-body">
+<form class="row g-3" id="filterForm" method="get">
+
+  <!-- Billing Name -->
+  <div class="col-md-4">
+    <label class="fw-semibold">Billing Name</label>
+    <input
+      type="text"
+      id="filterBillingName"
+      name="billing_name"
+      class="form-control"
+      placeholder="Enter Billing Name"
+      value="<%= filters.billing_name %>"
+    >
+  </div>
+
+  <!-- Invoice Status -->
+  <div class="col-md-4">
+    <label class="fw-semibold">Invoice Status</label>
+    <select
+      id="filterStatus"
+      name="status"
+      class="form-control"
+    >
+      <option value="">All</option>
+      <option value="PENDING" <%= filters.status === 'PENDING' ? 'selected' : '' %>>PENDING</option>
+      <option value="SUCCESS" <%= filters.status === 'SUCCESS' ? 'selected' : '' %>>SUCCESS</option>
+    </select>
+  </div>
+
+  <!-- Type  -->
+  <div class="col-md-4">
+    <label class="fw-semibold">Invoice Type</label>
+    <select
+      id="filterType"
+      name="type"
+      class="form-control"
+    >
+      <option value="">All</option>
+      <option value="PERFORMA" <%= filters.status === 'PERFORMA' ? 'selected' : '' %>>PERFORMA</option>
+      <option value="TAX" <%= filters.status === 'TAX' ? 'selected' : '' %>>TAX</option>
+    </select>
+  </div>
+
+  <!-- GST Number -->
+  <div class="col-md-4">
+    <label class="fw-semibold">GST No.</label>
+    <input
+      type="text"
+      id="filterGstNo"
+      name="gst_number"
+      class="form-control"
+      placeholder="Enter GST Number"
+      value="<%= filters.gst_number %>"
+    >
+  </div>
+
+  <!-- Amount -->
+  <div class="col-md-4">
+    <label class="fw-semibold">Amount</label>
+    <input
+      type="number"
+      id="filterAmount"
+      name="amount"
+      class="form-control"
+      placeholder="Enter Amount"
+      min="0"
+      value="<%= filters.amount %>"
+    >
+  </div>
+
+  <!-- GST Status -->
+  <div class="col-md-4">
+    <label class="fw-semibold">GST Status</label>
+    <select
+      id="filterGstStatus"
+      name="gst_status"
+      class="form-control"
+    >
+      <option value="">All</option>
+      <option value="WITH_GST" <%= filters.gst_status === 'WITH_GST' ? 'selected' : '' %>>With GST</option>
+      <option value="WITHOUT_GST" <%= filters.gst_status === 'WITHOUT_GST' ? 'selected' : '' %>>Without GST</option>
+    </select>
+  </div>
+
+  <!-- Start Date -->
+  <div class="col-md-4">
+    <label class="fw-semibold">Start Date</label>
+    <input
+      type="date"
+      id="filterStartDate"
+      name="start_date"
+      class="form-control"
+      value="<%= filters.start_date %>"
+    >
+  </div>
+
+  <!-- End Date -->
+  <div class="col-md-4">
+    <label class="fw-semibold">End Date</label>
+    <input
+      type="date"
+      id="filterEndDate"
+      name="end_date"
+      class="form-control"
+      value="<%= filters.end_date %>"
+    >
+  </div>
+
+  <!-- Buttons -->
+  <div class="col-md-4 d-flex align-items-end gap-2">
+    <button type="submit" class="btn btn-primary btn-sm">
+      <i class="fa fa-search"></i> Apply
+    </button>
+
+    <a href="/viewAllCreatedInvoices" class="btn btn-secondary btn-sm text-white">
+      <i class="fa fa-times"></i> Reset
+    </a>
+  </div>
+
+</form>
+
+</div>
+</div>
+
+<!-- ================= TABLE ================= -->
+<div class="card">
+<div class="card-body table-responsive">
+
+<table id="viewAllInvoices" class="table table-bordered table-hover align-middle w-100">
+<thead>
+<tr>
+  <th>Sno.</th>
+  <th>Invoice No</th>
+  <th>Type</th>
+  <th>Billing Name</th>
+  <th>Company Address</th>
+  <th>GST No</th>
+  <th>State</th>
+  <th>State Code</th>
+  <th>Country</th>
+  <th>Description</th>
+  <th>Action</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+
+</div>
+</div>
+</div>
+
+</main>
+<%- include("../../partials/footer") %>
+
+<!-- ================= DATATABLE ================= -->
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+
+<!-- ================= STYLES ================= -->
+<style>
+.expand-cell {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.expand-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #28a745; /* GREEN */
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+tr.shown .expand-icon {
+  background: #dc3545; /* RED */
+}
+
+.child-box {
+  background: #ffffff;
+  padding: 15px;
+  border-radius: 10px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+}
+.child-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px dashed #dee2e6;
+}
+.child-row:last-child {
+  border-bottom: none;
+}
+.child-label {
+  font-weight: 600;
+  color: #6c757d;
+}
+</style>
+
+<!-- ================= SCRIPT ================= -->
+<script>
+let invoiceTable;
+
+// CHILD VIEW
+function formatChild(d) {
+  return `
+    <div class="child-box">
+      <div class="child-row"><span class="child-label">HSN / SAC</span><span>${d.hsn_sac}</span></div>
+      <div class="child-row"><span class="child-label">Quantity</span><span>${d.quantity}</span></div>
+      <div class="child-row"><span class="child-label">Invoice Amount</span><span>₹ ${d.invoice_amount}</span></div>
+      <div class="child-row"><span class="child-label">Gst Status</span><span>${d.with_gst}</span></div>
+      <div class="child-row">
+        <span class="child-label">Invoice Status</span>
+        <span class="badge ${d.status === 'SUCCESS' ? 'bg-success' : 'bg-warning'}">${d.status}</span>
+      </div>
+      <div class="child-row"><span class="child-label">Created Date</span><span>${d.createdAt}</span></div>
+      <div class="child-row"><span class="child-label">Updated Date</span><span>${d.updatedAt}</span></div>
+    </div>
+  `;
+}
+
+$(document).ready(function () {
+  const billing_name = $('#filterBillingName').val();
+  const invoicestatus =  $('#filterStatus').val();
+  const gstno =  $('#filterGstNo').val();
+  const amount =  $('#filterAmount').val();
+  const gst_status =  $('#filterGstStatus').val();
+  const start_date =  $('#filterStartDate').val();
+  const end_date =  $('#filterEndDate').val();
+  const filterType = $('#filterType').val()
+
+invoiceTable = $('#viewAllInvoices').DataTable({
+  searching: false,
+  order: [[1, 'desc']],
+  ajax: {
+    url: `/viewAllInvoicesDT?billing_name=${billing_name}&invoicestatus=${invoicestatus}&gst_number=${gstno}&amount=${amount}&gst_status=${gst_status}&start_date=${start_date}&end_date=${end_date}`,
+    type: 'POST'
+  },
+  columns: [
+
+    // ✅ GREEN ICON + SERIAL NUMBER
+    {
+      data: null,
+      orderable: false,
+      className: 'expand-cell',
+      render: function (data, type, row, meta) {
+        let sno = meta.row + meta.settings._iDisplayStart + 1;
+        return `
+          <div class="expand-cell">
+            <div class="expand-icon">+</div>
+            <span>${sno}</span>
+          </div>`;
+      }
+    },
+
+    { data: 'invoice_no' },
+    { data: 'type' },
+    { data: 'billing_name' },
+    { data: 'company_address' },
+    { data: 'gst_number' },
+    { data: 'state' },
+    { data: 'state_code' },
+    { data: 'country' },
+    { data: 'description_of_service' },
+    { data: 'action', orderable: false }
+  ]
+});
+
+// CLICK HANDLER
+$('#viewAllInvoices tbody').on('click', 'td.expand-cell', function () {
+  const tr = $(this).closest('tr');
+  const row = invoiceTable.row(tr);
+  const icon = $(this).find('.expand-icon');
+
+  if (row.child.isShown()) {
+    row.child.hide();
+    tr.removeClass('shown');
+    icon.text('+');
+  } else {
+    row.child(formatChild(row.data())).show();
+    tr.addClass('shown');
+    icon.text('−');
+  }
+});
+
+});
+
+// FILTERS
+function applyFilters() {
+  invoiceTable.ajax.reload();
+}
+function resetFilters() {
+  $('#filterBillingName').val('');
+  $('#filterStatus').val('');
+  invoiceTable.ajax.reload();
+}
+</script>
+
+</div>

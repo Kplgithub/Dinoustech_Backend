@@ -1,0 +1,121 @@
+<%- include("../../partials/head") %>
+<%- include("../../partials/bodyStartWithNavBar/") %>
+<%- include("../../partials/sideNav") %>
+
+<div id="layoutSidenav_content">
+  <main>
+    <%- include("../../partials/alertMsg") %>
+
+    <!-- PAGE HEADER -->
+    <div class="page-header pt-4 pb-4 page-header-dark bg-info">
+      <div class="container-fluid">
+        <div class="row align-items-center">
+
+          <!-- Title -->
+          <div class="col">
+            <h1 class="page-header-title text-white mb-1">
+              <i class="fad fa-building mr-2"></i> Department Manager
+            </h1>
+            <div class="page-header-subtitle text-white">
+              Add New Department
+            </div>
+          </div>
+
+          <!-- Button -->
+          <div class="col-auto">
+            <a href="/department-view"
+               class="btn btn-light btn-sm font-weight-bold text-uppercase text-primary shadow-sm">
+              <i class="fa fa-list mr-1"></i> View Departments
+            </a>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="container-fluid mt-5">
+
+      <div class="card mb-4">
+        <div class="card-header">
+          Add Department
+        </div>
+
+        <div class="card-body">
+          <form action="/deparment-insert-data" method="post" data-parsley-validate>
+
+            <div class="row">
+
+              <!-- Department Name -->
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label class="font-weight-semibold">
+                    Department Name <span class="text-danger">*</span>
+                  </label>
+                  <input type="text"
+                         name="name"
+                         class="form-control"
+                         placeholder="e.g. Human Resources"
+                         required
+                         maxlength="100">
+                </div>
+              </div>
+
+              <!-- Status -->
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label class="font-weight-semibold">Status</label>
+                  <select name="status" class="form-control">
+                    <option value="active" selected>Active</option>
+                    <option value="inactive">Inactive</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Description -->
+              <div class="col-md-12">
+                <div class="form-group">
+                  <label class="font-weight-semibold">Description</label>
+                  <textarea name="description"
+                            class="form-control"
+                            rows="4"
+                            placeholder="Optional description for the department"></textarea>
+                </div>
+              </div>
+
+              <!-- Submit -->
+              <div class="col-12 text-right mt-3">
+                <button type="submit"
+                        class="btn btn-success btn-sm text-uppercase shadow-sm">
+                  <i class="far fa-check-circle mr-1"></i> Submit
+                </button>
+              </div>
+
+            </div>
+
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <%- include("../../partials/footer") %>
+</div>
+
+<script>
+  $(window).on('load', function () {
+    $('#preloader_admin').hide();
+  });
+</script>
+
+<style>
+  .page-header-title {
+    font-size: 26px;
+    font-weight: 600;
+  }
+
+  .page-header-subtitle {
+    opacity: 0.85;
+  }
+</style>

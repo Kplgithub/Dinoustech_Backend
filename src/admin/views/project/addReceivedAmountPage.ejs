@@ -1,0 +1,260 @@
+<%- include("../../partials/head") %>
+<%- include("../../partials/bodyStartWithNavBar/") %>
+<%- include("../../partials/sideNav") %>
+
+<div id="layoutSidenav_content">
+  <main>
+
+    <!-- HEADER -->
+    <div class="page-header pb-10 page-header-dark bg-primary">
+      <div class="container-fluid">
+        <div class="row align-items-center">
+          <div class="col">
+            <h1 class="page-header-title text-white">
+              <i class="fad fa-money-check-alt mr-2"></i>
+              <%= isEdit ? "Edit Payment" : "Add Payment" %>
+            </h1>
+            <div class="page-header-subtitle text-white">
+              <%= isEdit ? "Edit Existing Payment" : "Record New Payment Received" %>
+            </div>
+          </div>
+          <div class="col-auto">
+            <a href="/manageReceivedAmountPage" class="btn btn-light btn-sm text-success">
+              <i class="fad fa-eye"></i> View Payments
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BODY -->
+    <div class="container-fluid mt-n10">
+      <div class="card">
+        <div class="card-header">Payment Details</div>
+
+        <form action="<%= isEdit ? `/addPaymentData?id=${payment._id}` : '/addPaymentData' %>"
+              method="post" class="card-body" autocomplete="off">
+
+          <% if (msg.error) { %>
+            <div class="alert alert-danger"><%= msg.error %></div>
+          <% } %>
+
+          <% if (msg.success) { %>
+            <div class="alert alert-success"><%= msg.success %></div>
+          <% } %>
+
+          <div class="row">
+
+            <!-- COMPANY -->
+            <div class="col-md-6">
+              <label>Company Name *</label>
+              <select id="company_name" name="company_name" class="form-control" required <%= isEdit ? "disabled" : "" %>>
+                <option value="">Select Company</option>
+                <% companyData.forEach(c => { %>
+                  <option value="<%= c._id %>"
+                    <%= isEdit && payment?.company_id?.toString() === c._id.toString() ? "selected" : "" %>>
+                    <%= c.company_name %>
+                  </option>
+                <% }) %>
+              </select>
+
+              <% if (isEdit) { %>
+                <input type="hidden" name="company_name" value="<%= payment.company_id %>">
+              <% } %>
+            </div>
+
+            <!-- DATE -->
+            <div class="col-md-6">
+              <label>Date *</label>
+              <input type="date" name="date" class="form-control" required
+                value="<%= isEdit && payment.date ? new Date(payment.date).toISOString().split('T')[0] : new Date().toISOString().split('T')[0] %>">
+            </div>
+
+            <!-- CLIENT -->
+            <div class="col-md-6 mt-3">
+              <label>Client / Owner Name *</label>
+              <input id="client_name" class="form-control" name="client_name" required
+                value="<%= isEdit ? payment.client_name || '' : '' %>">
+            </div>
+
+            <!-- MOBILE -->
+            <div class="col-md-6 mt-3">
+              <label>Mobile Number</label>
+              <input id="mobile_number" class="form-control" name="mobile_number"
+                value="<%= isEdit ? payment.mobile_number || '' : '' %>">
+            </div>
+
+            <!-- EMAIL -->
+            <div class="col-md-6 mt-3">
+              <label>Company Email</label>
+              <input id="company_email" class="form-control" name="company_email"
+                value="<%= isEdit ? payment.company_email || payment.company_email : '' %>">
+            </div>
+
+            <!-- GST -->
+            <div class="col-md-6 mt-3">
+              <label>GST Number</label>
+              <input id="gst_number" class="form-control" name="gst_number"
+                value="<%= isEdit ? payment.gst_number || '' : '' %>">
+            </div>
+
+            <!-- ADDRESS -->
+            <div class="col-md-12 mt-3">
+              <label>Company Address</label>
+              <textarea id="company_address" name="company_address" rows="2" class="form-control"><%= isEdit ? payment.company_address || '' : '' %></textarea>
+            </div>
+
+            <!-- PRODUCT -->
+            <div class="col-md-6 mt-3">
+              <label>Product / Service *</label>
+              <input  id="product" class="form-control" name="product" required
+                value="<%= isEdit ? payment.productOrService || payment.productOrService : '' %>">
+            </div>
+
+            <!-- PROJECT AMOUNT -->
+            <div class="col-md-6 mt-3">
+              <label>Project Amount</label>
+              <input id="project_amount" class="form-control" readonly
+                value="<%= isEdit ? payment.project_amount || 0 : 0 %>">
+            </div>
+
+            <!-- REMAINING -->
+            <div class="col-md-6 mt-3">
+              <label>Remaining Amount</label>
+              <input id="remaining_amount" class="form-control" readonly
+                value="<%= isEdit ? payment.remaining_amount || 0 : 0 %>">
+            </div>
+
+            <!-- AMOUNT -->
+            <div class="col-md-6 mt-3">
+              <label>Amount *</label>
+              <input id="amount" class="form-control" name="amount" required
+                value="<%= isEdit ? payment.amount || '' : '' %>">
+            </div>
+
+            <!-- ACCOUNT TYPE -->
+            <div class="col-md-6 mt-3">
+              <label>Account Type *</label>
+              <select id="account_type" name="account_type" class="form-control" required>
+                <option value="">Select</option>
+                <% ["Business","Personal","Corporate","Savings","Current"].forEach(t => { %>
+                  <option value="<%= t %>" <%= isEdit && payment.account_type === t ? "selected" : "" %>><%= t %></option>
+                <% }) %>
+              </select>
+            </div>
+
+            <!-- BANK -->
+            <div class="col-md-6 mt-3">
+              <label>Bank Account *</label>
+              <select id="bank_id" name="bank_id" class="form-control" required>
+                <option value="">Select Bank</option>
+              </select>
+            </div>
+
+            <!-- GST % -->
+            <div class="col-md-6 mt-3">
+              <label>GST Percentage *</label>
+              <input id="gst_percentage" name="gst_percentage" class="form-control" required
+                value="<%= isEdit ? payment.gst_percentage || 18 : 18 %>">
+            </div>
+
+            <!-- PAYMENT MODE -->
+            <div class="col-md-6 mt-3">
+              <label>Payment Mode</label>
+              <select name="payment_mode" class="form-control">
+                <% ["Cash","Cheque","Bank Transfer","UPI","Credit Card","Debit Card","Online"].forEach(p => { %>
+                  <option value="<%= p %>" <%= isEdit && payment.payment_mode === p ? "selected" : "" %>><%= p %></option>
+                <% }) %>
+              </select>
+            </div>
+
+            <!-- TRANSACTION -->
+            <div class="col-md-6 mt-3">
+              <label>Transaction ID</label>
+              <input class="form-control" name="transaction_id"
+                value="<%= isEdit ? payment.transaction_id || '' : '' %>">
+            </div>
+
+            <!-- NOTES -->
+            <div class="col-md-12 mt-3">
+              <label>Notes</label>
+              <textarea class="form-control" name="notes" rows="3"><%= isEdit ? payment.notes || '' : '' %></textarea>
+            </div>
+
+            <!-- SUBMIT -->
+            <div class="col-md-12 text-right mt-4">
+              <button class="btn btn-success">
+                <%= isEdit ? "Update Payment" : "Submit Payment" %>
+              </button>
+            </div>
+
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <%- include("../../partials/footer") %>
+
+<script>
+  const isEdit = <%- JSON.stringify(isEdit) %>;
+  const payment = <%- JSON.stringify(payment || null) %>;
+  const companyList = <%- JSON.stringify(companyData || []) %>;
+   const bankList = <%- JSON.stringify(bankDetails) %>;
+
+  const companySelect = document.getElementById("company_name");
+  const accountTypeSelect = document.getElementById("account_type");
+   const bankSelect = document.getElementById("bank_id");
+
+  companySelect?.addEventListener("change", () => {
+    const companyId = companySelect.value;
+
+    const c = companyList.find(x => x._id.toString() === companyId);
+    if (!c) return;
+
+    document.getElementById("mobile_number").value = c.mobile_number || "";
+    document.getElementById("company_email").value = c.company_email || "";
+    document.getElementById("company_address").value = c.company_address || "";
+    document.getElementById("gst_number").value = c.gst_number || "";
+    document.getElementById("project_amount").value = c.project_amount || 0;
+    document.getElementById("remaining_amount").value = c.remaining_amount || 0;
+    document.getElementById("client_name").value = c.owner_name || "";
+document.getElementById("product").value = c.productOrService || "";
+
+  });
+
+  // Auto-fill on edit load
+  if (isEdit && payment?.company_id) {
+    const c = companyList.find(
+      x => x._id.toString() === payment.company_id.toString()
+    );
+
+    if (c) {
+      document.getElementById("mobile_number").value = c.mobile_number || "";
+      document.getElementById("company_email").value = c.company_email || "";
+      document.getElementById("company_address").value = c.company_address || "";
+      document.getElementById("gst_number").value = c.gst_number || "";
+      document.getElementById("project_amount").value = c.project_amount || 0;
+      document.getElementById("remaining_amount").value = c.remaining_amount || 0;
+      document.getElementById("client_name").value = c.owner_name || "";
+document.getElementById("product").value = c.productOrService || "";
+
+    }
+  }
+  accountTypeSelect?.addEventListener("change", () => {
+    bankSelect.innerHTML = '<option value="">Select Bank</option>';
+    bankList.filter(b => b.account_type === accountTypeSelect.value && b.status === "active")
+      .forEach(b => {
+        bankSelect.innerHTML += `<option value="${b._id}">${b.bank_name} - ${b.account_number}</option>`;
+      });
+  });
+
+  if (isEdit && payment.account_type) {
+    accountTypeSelect.value = payment.account_type;
+    accountTypeSelect.dispatchEvent(new Event("change"));
+    setTimeout(() => bankSelect.value = payment.bank_id, 50);
+  }
+</script>
+
+
+</div>

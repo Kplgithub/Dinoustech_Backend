@@ -1,0 +1,95 @@
+<%- include("../../partials/head") %>
+<%- include("../../partials/bodyStartWithNavBar") %>
+<%- include("../../partials/sideNav") %>
+
+<div id="layoutSidenav_content">
+<main>
+
+<div class="page-header pb-10 page-header-dark bg-info">
+    <div class="container-fluid">
+        <h1 class="text-white">
+            <%= task ? "Edit Project/Task" : "Add Project/Task" %>
+        </h1>
+    </div>
+</div>
+
+<div class="container-fluid mt-n10">
+<div class="card">
+<div class="card-header">
+    <%= task ? "Edit Task" : "Add New Task" %>
+</div>
+
+<form method="POST" action="/save-task">
+
+    <!-- Hidden ID -->
+    <input type="hidden" name="id" value="<%= task?._id || '' %>">
+
+    <div class="card-body">
+
+        <!-- Flash Messages -->
+        <% if (error && error.length > 0) { %>
+            <div class="alert alert-danger"><%= error %></div>
+        <% } %>
+
+        <% if (success && success.length > 0) { %>
+            <div class="alert alert-success"><%= success %></div>
+        <% } %>
+
+        <!-- Name -->
+        <div class="form-group mb-3">
+            <label>Project/Task Name *</label>
+            <input
+                type="text"
+                name="name"
+                class="form-control"
+                value="<%= task?.name || '' %>"
+                required>
+        </div>
+
+        <!-- Description -->
+        <div class="form-group mb-3">
+            <label>Description</label>
+            <textarea
+                name="description"
+                class="form-control"
+                rows="4"><%= task?.description || '' %></textarea>
+        </div>
+
+        <!-- Status -->
+        <div class="form-group mb-3">
+            <label>Status</label>
+            <select name="isActive" class="form-control">
+                <option value="true" <%= task?.isActive ? "selected" : "" %>>Active</option>
+                <option value="false" <%= task && !task.isActive ? "selected" : "" %>>Inactive</option>
+            </select>
+        </div>
+
+        <div class="form-group mb-3">
+            <label>Assign Team Lead</label>
+            <select name="teamLead" class="form-control" required>
+                <option value="">Select Team Lead</option>
+                <% teamLeads.forEach(teamLead=> { %>
+                    <option value="<%= teamLead._id %>" <%=task?.teamLead?.toString()===teamLead._id.toString() ? "selected"
+                        : "" %>>
+                        <%= teamLead.name %> (<%= teamLead.email %>)
+                    </option>
+                    <% }) %>
+            </select>
+        </div>
+
+        <!-- Submit -->
+        <div class="text-end">
+            <button class="btn btn-success">
+                <%= task ? "Update Task" : "Create Task" %>
+            </button>
+        </div>
+
+    </div>
+</form>
+</div>
+</div>
+
+</main>
+
+<%- include("../../partials/footer") %>
+</div>

@@ -1,0 +1,655 @@
+<%- include("../../partials/head") %>
+
+<%- include("../../partials/bodyStartWithNavBar/") %>
+    <%- include("../../partials/sideNav") %>
+        <div id="layoutSidenav_content">
+            <main>
+
+                <div class="page-header pb-10 page-header-dark bg-info">
+                    <div class="container-fluid">
+                        <div class="row align-items-center">
+                            <div class="col">
+                                <div class="page-header-content">
+                                    <h1 class="page-header-title fs-md-35 fs-20">
+                                        <div class="page-header-icon"><i class="fad fa-at text-white"></i></div>
+                                        <span class="text-capitalize">Sub Admin Manager</span>
+                                    </h1>
+                                    <div class="page-header-subtitle fs-md-19 fs-14 text-capitalize">
+                                        Add Sub Admin
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-auto mb-md-0 mb-3">
+                                <a href="/view-sub-admin"
+                                    class="btn btn-sm btn-light font-weight-bold text-uppercase text-primary float-right"
+                                    data-toggle="tooltip" title="View All Sub admin">
+                                    <i class="fa fa-eye"></i>&nbsp; View
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="container-fluid mt-n10">
+
+                    <%
+                        // Helper: check if a permission exists in array
+                        const ud = userdata || {};
+                        function hasPerm(arr, val) {
+                            return Array.isArray(arr) && arr.includes(val);
+                        }
+                    %>
+
+                    <div class="card">
+                        <div class="card-header">Add Sub Admin</div>
+                        <div class="card-body">
+                            <div class="sbp-preview">
+                                <div class="sbp-preview-content p-4">
+                                    <form method="POST" action="/add-sub-admin-data" accept-charset="UTF-8"
+                                        id="j-forms" class="j-forms row mx-0">
+
+                                        <input type="hidden" name="_token"
+                                            value="umsXuFaCJAe6SWEcSH5DkECISxPdESmUUNeCgsr5">
+
+                                        <!-- Name -->
+                                        <div class="form-group col-md-6 col-12">
+                                            <label class="control-label text-bold" for="name">Name<span>*</span></label>
+                                            <input name="name" class="form-control form-control-solid" type="text"
+                                                placeholder="Please enter name" required="">
+                                        </div>
+
+                                        <!-- Email -->
+                                        <div class="form-group col-md-6 col-12">
+                                            <label class="control-label text-bold" for="email">Email<span>*</span></label>
+                                            <input name="email" class="form-control form-control-solid" type="email"
+                                                placeholder="Please enter email" required="">
+                                        </div>
+
+                                        <!-- Mobile -->
+                                        <div class="form-group col-md-6 col-12">
+                                            <label class="control-label text-bold" for="mobile">Mobile<span>*</span></label>
+                                            <input name="mobile" class="form-control form-control-solid" type="text"
+                                                placeholder="Please enter Mobile" id="mobile"
+                                                oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');"
+                                                maxlength="10" pattern="[1-9]{1}[0-9]{9}">
+                                        </div>
+
+                                        <!-- Password -->
+                                        <div class="form-group col-md-6 col-12">
+                                            <label class="control-label text-bold" for="password">Password<span>*</span></label>
+                                            <input name="password" class="form-control form-control-solid" type="text"
+                                                placeholder="Please enter password" required="">
+                                        </div>
+
+                                        <!-- Permissions -->
+                                        <div class="form-group col-12 mt-2">
+                                            <label class="control-label text-2x">Permissions<span class="required">*</span></label>
+                                            <div class="row">
+
+                                                <!--===================== CAREER MANAGER =====================-->
+                                                <% if (ud.career_manager && ud.career_manager.length > 0) { %>
+                                                <div class="col-lg-4 col-md-6 col-12 my-2">
+                                                    <div class="row shadow bg-white rounded-10 py-3 px-2 mx-0 h-100">
+                                                        <div class="form-group col-md-12 mb-0">
+                                                            <label class="control-label text-primary">
+                                                                <i class="fad fa-shield-alt"></i> Career Manager
+                                                            </label>
+                                                            <!-- Select All -->
+                                                            <div class="custom-control custom-switch">
+                                                                <input type="checkbox" class="custom-control-input"
+                                                                    id="career_manager_all">
+                                                                <label class="custom-control-label fs-14 text-uppercase font-weight-900"
+                                                                    for="career_manager_all">Select All Permissions</label>
+                                                            </div>
+                                                            <!-- Dynamic Permissions -->
+                                                            <% ud.career_manager.forEach(function(perm) { %>
+                                                            <div class="custom-control custom-switch">
+                                                                <input type="checkbox"
+                                                                    class="custom-control-input career_manager_perm"
+                                                                    id="career_<%= perm.replace(/\s+/g, '_') %>"
+                                                                    value="<%= perm %>"
+                                                                    name="career_manager[]">
+                                                                <label class="custom-control-label fs-14 font-weight-normal"
+                                                                    for="career_<%= perm.replace(/\s+/g, '_') %>">
+                                                                    <%= perm %>
+                                                                </label>
+                                                            </div>
+                                                            <% }); %>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <% } %>
+                                                <!--===================== END CAREER MANAGER =====================-->
+
+                                                <!--===================== FORM MANAGER =====================-->
+                                                <% if (ud.form_manager && ud.form_manager.length > 0) { %>
+                                                <div class="col-lg-4 col-md-6 col-12 my-2">
+                                                    <div class="row shadow bg-white rounded-10 py-3 px-2 mx-0 h-100">
+                                                        <div class="form-group col-md-12 mb-0">
+                                                            <label class="control-label text-primary">
+                                                                <i class="fad fa-shield-alt"></i> Form Manager
+                                                            </label>
+                                                            <div class="custom-control custom-switch">
+                                                                <input type="checkbox" class="custom-control-input"
+                                                                    id="form_manager_all">
+                                                                <label class="custom-control-label fs-14 text-uppercase font-weight-900"
+                                                                    for="form_manager_all">Select All Permissions</label>
+                                                            </div>
+                                                            <% ud.form_manager.forEach(function(perm) { %>
+                                                            <div class="custom-control custom-switch">
+                                                                <input type="checkbox"
+                                                                    class="custom-control-input form_manager_perm"
+                                                                    id="form_<%= perm.replace(/\s+/g, '_') %>"
+                                                                    value="<%= perm %>"
+                                                                    name="form_manager[]">
+                                                                <label class="custom-control-label fs-14 font-weight-normal"
+                                                                    for="form_<%= perm.replace(/\s+/g, '_') %>">
+                                                                    <%= perm %>
+                                                                </label>
+                                                            </div>
+                                                            <% }); %>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <% } %>
+                                                <!--===================== END FORM MANAGER =====================-->
+
+                                                <!--===================== CATEGORY MANAGER =====================-->
+                                                <% if (ud.category_manager && ud.category_manager.length > 0) { %>
+                                                <div class="col-lg-4 col-md-6 col-12 my-2">
+                                                    <div class="row shadow bg-white rounded-10 py-3 px-2 mx-0 h-100">
+                                                        <div class="form-group col-md-12 mb-0">
+                                                            <label class="control-label text-primary">
+                                                                <i class="fad fa-shield-alt"></i> Category Manager
+                                                            </label>
+                                                            <div class="custom-control custom-switch">
+                                                                <input type="checkbox" class="custom-control-input"
+                                                                    id="category_manager_all">
+                                                                <label class="custom-control-label fs-14 text-uppercase font-weight-900"
+                                                                    for="category_manager_all">Select All Permissions</label>
+                                                            </div>
+                                                            <% ud.category_manager.forEach(function(perm) { %>
+                                                            <div class="custom-control custom-switch">
+                                                                <input type="checkbox"
+                                                                    class="custom-control-input category_manager_perm"
+                                                                    id="category_<%= perm.replace(/\s+/g, '_') %>"
+                                                                    value="<%= perm %>"
+                                                                    name="category_manager[]">
+                                                                <label class="custom-control-label fs-14 font-weight-normal"
+                                                                    for="category_<%= perm.replace(/\s+/g, '_') %>">
+                                                                    <%= perm %>
+                                                                </label>
+                                                            </div>
+                                                            <% }); %>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <% } %>
+                                                <!--===================== END CATEGORY MANAGER =====================-->
+
+                                                <!--===================== BLOGS MANAGER =====================-->
+                                                <% if (ud.blogs_manager && ud.blogs_manager.length > 0) { %>
+                                                <div class="col-lg-4 col-md-6 col-12 my-2">
+                                                    <div class="row shadow bg-white rounded-10 py-3 px-2 mx-0 h-100">
+                                                        <div class="form-group col-md-12 mb-0">
+                                                            <label class="control-label text-primary">
+                                                                <i class="fad fa-shield-alt"></i> Blogs Manager
+                                                            </label>
+                                                            <div class="custom-control custom-switch">
+                                                                <input type="checkbox" class="custom-control-input"
+                                                                    id="blogs_manager_all">
+                                                                <label class="custom-control-label fs-14 text-uppercase font-weight-900"
+                                                                    for="blogs_manager_all">Select All Permissions</label>
+                                                            </div>
+                                                            <% ud.blogs_manager.forEach(function(perm) { %>
+                                                            <div class="custom-control custom-switch">
+                                                                <input type="checkbox"
+                                                                    class="custom-control-input blogs_manager_perm"
+                                                                    id="blogs_<%= perm.replace(/\s+/g, '_') %>"
+                                                                    value="<%= perm %>"
+                                                                    name="blogs_manager[]">
+                                                                <label class="custom-control-label fs-14 font-weight-normal"
+                                                                    for="blogs_<%= perm.replace(/\s+/g, '_') %>">
+                                                                    <%= perm %>
+                                                                </label>
+                                                            </div>
+                                                            <% }); %>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <% } %>
+                                                <!--===================== END BLOGS MANAGER =====================-->
+
+                                                <!--===================== SOLUTION MANAGER =====================-->
+                                                <% if (ud.solution_manager && ud.solution_manager.length > 0) { %>
+                                                <div class="col-lg-4 col-md-6 col-12 my-2">
+                                                    <div class="row shadow bg-white rounded-10 py-3 px-2 mx-0 h-100">
+                                                        <div class="form-group col-md-12 mb-0">
+                                                            <label class="control-label text-primary">
+                                                                <i class="fad fa-shield-alt"></i> Solution Manager
+                                                            </label>
+                                                            <div class="custom-control custom-switch">
+                                                                <input type="checkbox" class="custom-control-input"
+                                                                    id="solution_manager_all">
+                                                                <label class="custom-control-label fs-14 text-uppercase font-weight-900"
+                                                                    for="solution_manager_all">Select All Permissions</label>
+                                                            </div>
+                                                            <% ud.solution_manager.forEach(function(perm) { %>
+                                                            <div class="custom-control custom-switch">
+                                                                <input type="checkbox"
+                                                                    class="custom-control-input solution_manager_perm"
+                                                                    id="solution_<%= perm.replace(/\s+/g, '_') %>"
+                                                                    value="<%= perm %>"
+                                                                    name="solution_manager[]">
+                                                                <label class="custom-control-label fs-14 font-weight-normal"
+                                                                    for="solution_<%= perm.replace(/\s+/g, '_') %>">
+                                                                    <%= perm %>
+                                                                </label>
+                                                            </div>
+                                                            <% }); %>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <% } %>
+                                                <!--===================== END SOLUTION MANAGER =====================-->
+
+                                                <!--===================== PORTFOLIO MANAGER =====================-->
+                                                <% if (ud.portfolio_manager && ud.portfolio_manager.length > 0) { %>
+                                                <div class="col-lg-4 col-md-6 col-12 my-2">
+                                                    <div class="row shadow bg-white rounded-10 py-3 px-2 mx-0 h-100">
+                                                        <div class="form-group col-md-12 mb-0">
+                                                            <label class="control-label text-primary">
+                                                                <i class="fad fa-shield-alt"></i> Portfolio Manager
+                                                            </label>
+                                                            <div class="custom-control custom-switch">
+                                                                <input type="checkbox" class="custom-control-input"
+                                                                    id="portfolio_manager_all">
+                                                                <label class="custom-control-label fs-14 text-uppercase font-weight-900"
+                                                                    for="portfolio_manager_all">Select All Permissions</label>
+                                                            </div>
+                                                            <% ud.portfolio_manager.forEach(function(perm) { %>
+                                                            <div class="custom-control custom-switch">
+                                                                <input type="checkbox"
+                                                                    class="custom-control-input portfolio_manager_perm"
+                                                                    id="portfolio_<%= perm.replace(/\s+/g, '_') %>"
+                                                                    value="<%= perm %>"
+                                                                    name="portfolio_manager[]">
+                                                                <label class="custom-control-label fs-14 font-weight-normal"
+                                                                    for="portfolio_<%= perm.replace(/\s+/g, '_') %>">
+                                                                    <%= perm %>
+                                                                </label>
+                                                            </div>
+                                                            <% }); %>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <% } %>
+                                                <!--===================== END PORTFOLIO MANAGER =====================-->
+
+                                                <!--===================== SERVICE MANAGER =====================-->
+                                                <% if (ud.service_manager && ud.service_manager.length > 0) { %>
+                                                <div class="col-lg-4 col-md-6 col-12 my-2">
+                                                    <div class="row shadow bg-white rounded-10 py-3 px-2 mx-0 h-100">
+                                                        <div class="form-group col-md-12 mb-0">
+                                                            <label class="control-label text-primary">
+                                                                <i class="fad fa-shield-alt"></i> Service Manager
+                                                            </label>
+                                                            <div class="custom-control custom-switch">
+                                                                <input type="checkbox" class="custom-control-input"
+                                                                    id="service_manager_all">
+                                                                <label class="custom-control-label fs-14 text-uppercase font-weight-900"
+                                                                    for="service_manager_all">Select All Permissions</label>
+                                                            </div>
+                                                            <% ud.service_manager.forEach(function(perm) { %>
+                                                            <div class="custom-control custom-switch">
+                                                                <input type="checkbox"
+                                                                    class="custom-control-input service_manager_perm"
+                                                                    id="service_<%= perm.replace(/\s+/g, '_') %>"
+                                                                    value="<%= perm %>"
+                                                                    name="service_manager[]">
+                                                                <label class="custom-control-label fs-14 font-weight-normal"
+                                                                    for="service_<%= perm.replace(/\s+/g, '_') %>">
+                                                                    <%= perm %>
+                                                                </label>
+                                                            </div>
+                                                            <% }); %>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <% } %>
+                                                <!--===================== END SERVICE MANAGER =====================-->
+
+                                                <!--===================== TECHNOLOGY MANAGER =====================-->
+                                                <% if (ud.technology_manager && ud.technology_manager.length > 0) { %>
+                                                <div class="col-lg-4 col-md-6 col-12 my-2">
+                                                    <div class="row shadow bg-white rounded-10 py-3 px-2 mx-0 h-100">
+                                                        <div class="form-group col-md-12 mb-0">
+                                                            <label class="control-label text-primary">
+                                                                <i class="fad fa-shield-alt"></i> Technology Manager
+                                                            </label>
+                                                            <div class="custom-control custom-switch">
+                                                                <input type="checkbox" class="custom-control-input"
+                                                                    id="technology_manager_all">
+                                                                <label class="custom-control-label fs-14 text-uppercase font-weight-900"
+                                                                    for="technology_manager_all">Select All Permissions</label>
+                                                            </div>
+                                                            <% ud.technology_manager.forEach(function(perm) { %>
+                                                            <div class="custom-control custom-switch">
+                                                                <input type="checkbox"
+                                                                    class="custom-control-input technology_manager_perm"
+                                                                    id="technology_<%= perm.replace(/\s+/g, '_') %>"
+                                                                    value="<%= perm %>"
+                                                                    name="technology_manager[]">
+                                                                <label class="custom-control-label fs-14 font-weight-normal"
+                                                                    for="technology_<%= perm.replace(/\s+/g, '_') %>">
+                                                                    <%= perm %>
+                                                                </label>
+                                                            </div>
+                                                            <% }); %>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <% } %>
+                                                <!--===================== END TECHNOLOGY MANAGER =====================-->
+
+                                                <!--===================== INDUSTRIES MANAGER =====================-->
+                                                <% if (ud.industries_manager && ud.industries_manager.length > 0) { %>
+                                                <div class="col-lg-4 col-md-6 col-12 my-2">
+                                                    <div class="row shadow bg-white rounded-10 py-3 px-2 mx-0 h-100">
+                                                        <div class="form-group col-md-12 mb-0">
+                                                            <label class="control-label text-primary">
+                                                                <i class="fad fa-shield-alt"></i> Industries Manager
+                                                            </label>
+                                                            <div class="custom-control custom-switch">
+                                                                <input type="checkbox" class="custom-control-input"
+                                                                    id="industries_manager_all">
+                                                                <label class="custom-control-label fs-14 text-uppercase font-weight-900"
+                                                                    for="industries_manager_all">Select All Permissions</label>
+                                                            </div>
+                                                            <% ud.industries_manager.forEach(function(perm) { %>
+                                                            <div class="custom-control custom-switch">
+                                                                <input type="checkbox"
+                                                                    class="custom-control-input industries_manager_perm"
+                                                                    id="industries_<%= perm.replace(/\s+/g, '_') %>"
+                                                                    value="<%= perm %>"
+                                                                    name="industries_manager[]">
+                                                                <label class="custom-control-label fs-14 font-weight-normal"
+                                                                    for="industries_<%= perm.replace(/\s+/g, '_') %>">
+                                                                    <%= perm %>
+                                                                </label>
+                                                            </div>
+                                                            <% }); %>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <% } %>
+                                                <!--===================== END INDUSTRIES MANAGER =====================-->
+
+                                                <!--===================== TESTIMONIAL MANAGER =====================-->
+                                                <% if (ud.testimonial_manager && ud.testimonial_manager.length > 0) { %>
+                                                <div class="col-lg-4 col-md-6 col-12 my-2">
+                                                    <div class="row shadow bg-white rounded-10 py-3 px-2 mx-0 h-100">
+                                                        <div class="form-group col-md-12 mb-0">
+                                                            <label class="control-label text-primary">
+                                                                <i class="fad fa-shield-alt"></i> Testimonial Manager
+                                                            </label>
+                                                            <div class="custom-control custom-switch">
+                                                                <input type="checkbox" class="custom-control-input"
+                                                                    id="testimonial_manager_all">
+                                                                <label class="custom-control-label fs-14 text-uppercase font-weight-900"
+                                                                    for="testimonial_manager_all">Select All Permissions</label>
+                                                            </div>
+                                                            <% ud.testimonial_manager.forEach(function(perm) { %>
+                                                            <div class="custom-control custom-switch">
+                                                                <input type="checkbox"
+                                                                    class="custom-control-input testimonial_manager_perm"
+                                                                    id="testimonial_<%= perm.replace(/\s+/g, '_') %>"
+                                                                    value="<%= perm %>"
+                                                                    name="testimonial_manager[]">
+                                                                <label class="custom-control-label fs-14 font-weight-normal"
+                                                                    for="testimonial_<%= perm.replace(/\s+/g, '_') %>">
+                                                                    <%= perm %>
+                                                                </label>
+                                                            </div>
+                                                            <% }); %>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <% } %>
+                                                <!--===================== END TESTIMONIAL MANAGER =====================-->
+
+                                                <!--===================== PAGE MANAGER =====================-->
+                                                <% if (ud.page_manager && ud.page_manager.length > 0) { %>
+                                                <div class="col-lg-4 col-md-6 col-12 my-2">
+                                                    <div class="row shadow bg-white rounded-10 py-3 px-2 mx-0 h-100">
+                                                        <div class="form-group col-md-12 mb-0">
+                                                            <label class="control-label text-primary">
+                                                                <i class="fad fa-shield-alt"></i> Page Manager
+                                                            </label>
+                                                            <div class="custom-control custom-switch">
+                                                                <input type="checkbox" class="custom-control-input"
+                                                                    id="page_manager_all">
+                                                                <label class="custom-control-label fs-14 text-uppercase font-weight-900"
+                                                                    for="page_manager_all">Select All Permissions</label>
+                                                            </div>
+                                                            <% ud.page_manager.forEach(function(perm) { %>
+                                                            <div class="custom-control custom-switch">
+                                                                <input type="checkbox"
+                                                                    class="custom-control-input page_manager_perm"
+                                                                    id="page_<%= perm.replace(/\s+/g, '_') %>"
+                                                                    value="<%= perm %>"
+                                                                    name="page_manager[]">
+                                                                <label class="custom-control-label fs-14 font-weight-normal"
+                                                                    for="page_<%= perm.replace(/\s+/g, '_') %>">
+                                                                    <%= perm %>
+                                                                </label>
+                                                            </div>
+                                                            <% }); %>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <% } %>
+                                                <!--===================== END PAGE MANAGER =====================-->
+
+                                                <!--===================== PROJECT MANAGER =====================-->
+                                                <% if (ud.project_manager && ud.project_manager.length > 0) { %>
+                                                <div class="col-lg-4 col-md-6 col-12 my-2">
+                                                    <div class="row shadow bg-white rounded-10 py-3 px-2 mx-0 h-100">
+                                                        <div class="form-group col-md-12 mb-0">
+                                                            <label class="control-label text-primary">
+                                                                <i class="fad fa-shield-alt"></i> Project Manager
+                                                            </label>
+                                                            <div class="custom-control custom-switch">
+                                                                <input type="checkbox" class="custom-control-input"
+                                                                    id="project_manager_all">
+                                                                <label class="custom-control-label fs-14 text-uppercase font-weight-900"
+                                                                    for="project_manager_all">Select All Permissions</label>
+                                                            </div>
+                                                            <% ud.project_manager.forEach(function(perm) { %>
+                                                            <div class="custom-control custom-switch">
+                                                                <input type="checkbox"
+                                                                    class="custom-control-input project_manager_perm"
+                                                                    id="project_<%= perm.replace(/\s+/g, '_') %>"
+                                                                    value="<%= perm %>"
+                                                                    name="project_manager[]">
+                                                                <label class="custom-control-label fs-14 font-weight-normal"
+                                                                    for="project_<%= perm.replace(/\s+/g, '_') %>">
+                                                                    <%= perm %>
+                                                                </label>
+                                                            </div>
+                                                            <% }); %>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <% } %>
+                                                <!--===================== END PROJECT MANAGER =====================-->
+
+                                                <!--===================== EMPLOYEE MANAGER =====================-->
+                                                <% if (ud.employee_manager && ud.employee_manager.length > 0) { %>
+                                                <div class="col-lg-4 col-md-6 col-12 my-2">
+                                                    <div class="row shadow bg-white rounded-10 py-3 px-2 mx-0 h-100">
+                                                        <div class="form-group col-md-12 mb-0">
+                                                            <label class="control-label text-primary">
+                                                                <i class="fad fa-shield-alt"></i> Employee Manager
+                                                            </label>
+                                                            <div class="custom-control custom-switch">
+                                                                <input type="checkbox" class="custom-control-input"
+                                                                    id="employee_manager_all">
+                                                                <label class="custom-control-label fs-14 text-uppercase font-weight-900"
+                                                                    for="employee_manager_all">Select All Permissions</label>
+                                                            </div>
+                                                            <% ud.employee_manager.forEach(function(perm) { %>
+                                                            <div class="custom-control custom-switch">
+                                                                <input type="checkbox"
+                                                                    class="custom-control-input employee_manager_perm"
+                                                                    id="employee_<%= perm.replace(/\s+/g, '_') %>"
+                                                                    value="<%= perm %>"
+                                                                    name="employee_manager[]">
+                                                                <label class="custom-control-label fs-14 font-weight-normal"
+                                                                    for="employee_<%= perm.replace(/\s+/g, '_') %>">
+                                                                    <%= perm %>
+                                                                </label>
+                                                            </div>
+                                                            <% }); %>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <% } %>
+                                                <!--===================== END EMPLOYEE MANAGER =====================-->
+
+                                                <!--===================== SUBADMIN MANAGER =====================-->
+                                                <% if (ud.subadmin_manager && ud.subadmin_manager.length > 0) { %>
+                                                <div class="col-lg-4 col-md-6 col-12 my-2">
+                                                    <div class="row shadow bg-white rounded-10 py-3 px-2 mx-0 h-100">
+                                                        <div class="form-group col-md-12 mb-0">
+                                                            <label class="control-label text-primary">
+                                                                <i class="fad fa-shield-alt"></i> Sub Admin Manager
+                                                            </label>
+                                                            <div class="custom-control custom-switch">
+                                                                <input type="checkbox" class="custom-control-input"
+                                                                    id="subadmin_manager_all">
+                                                                <label class="custom-control-label fs-14 text-uppercase font-weight-900"
+                                                                    for="subadmin_manager_all">Select All Permissions</label>
+                                                            </div>
+                                                            <% ud.subadmin_manager.forEach(function(perm) { %>
+                                                            <div class="custom-control custom-switch">
+                                                                <input type="checkbox"
+                                                                    class="custom-control-input subadmin_manager_perm"
+                                                                    id="subadmin_<%= perm.replace(/\s+/g, '_') %>"
+                                                                    value="<%= perm %>"
+                                                                    name="subadminmanager_permissions[]">
+                                                                <label class="custom-control-label fs-14 font-weight-normal"
+                                                                    for="subadmin_<%= perm.replace(/\s+/g, '_') %>">
+                                                                    <%= perm %>
+                                                                </label>
+                                                            </div>
+                                                            <% }); %>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <% } %>
+                                                <!--===================== END SUBADMIN MANAGER =====================-->
+
+                                            </div>
+                                        </div>
+
+                                        <!-- Submit Button -->
+                                        <div class="col-12 text-right mt-4 mb-2">
+                                            <button type="submit" class="btn btn-sm btn-success text-uppercase">
+                                                <i class="far fa-check-circle"></i>&nbsp;Submit
+                                            </button>
+                                        </div>
+
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </main>
+
+            <%- include("../../partials/alertMsg") %>
+            <%- include("../../partials/footer") %>
+
+        </div>
+    </div>
+
+<!-- Select All JS for each manager section -->
+<script>
+    $(document).ready(function () {
+
+        // Generic select-all handler
+        // For each manager, clicking its "all" checkbox toggles all its permission checkboxes
+        var managers = [
+            'career', 'form', 'category', 'blogs', 'solution',
+            'portfolio', 'service', 'technology', 'industries',
+            'testimonial', 'page', 'project', 'employee', 'subadmin'
+        ];
+
+        managers.forEach(function (manager) {
+            $('#' + manager + '_manager_all').on('click', function () {
+                var isChecked = this.checked;
+                $('.' + manager + '_manager_perm').prop('checked', isChecked);
+            });
+
+            // If all individual checkboxes are checked, auto-check the "select all"
+            $(document).on('change', '.' + manager + '_manager_perm', function () {
+                var total = $('.' + manager + '_manager_perm').length;
+                var checked = $('.' + manager + '_manager_perm:checked').length;
+                $('#' + manager + '_manager_all').prop('checked', total === checked);
+            });
+        });
+
+    });
+</script>
+
+<script>
+    $(window).on('load', function () {
+        $('#preloader_admin').hide();
+    });
+</script>
+
+<script>
+    $(document).ready(function () {
+        if ($('#accordionSidenavPages a').hasClass('active')) {
+            $('#accordionSidenavPages a.active').parent().parent().prev('a').removeClass('collapsed');
+            $('#accordionSidenavPages a.active').parent().parent().addClass('show');
+        } else {
+            $('#takeonebar').addClass('slamdown');
+        }
+    });
+</script>
+
+<script>
+    $(".alert").delay(3000).fadeOut();
+</script>
+
+<script>
+    function delete_sweet_alert(url, msg) {
+        const swalWithBootstrapButtons = Swal.mixin({
+            customClass: {
+                confirmButton: 'btn btn-sm btn-success ml-2',
+                cancelButton: 'btn btn-sm btn-danger'
+            },
+            buttonsStyling: false
+        });
+        swalWithBootstrapButtons.fire({
+            title: msg,
+            text: "You won't be able to revert this!",
+            icon: 'success',
+            showCancelButton: true,
+            confirmButtonText: 'Yes',
+            cancelButtonText: 'No',
+            reverseButtons: true
+        }).then((result) => {
+            if (result.isConfirmed) {
+                swalWithBootstrapButtons.fire('', 'Successfully Done', 'success');
+                window.location.href = url;
+            } else if (result.dismiss === Swal.DismissReason.cancel) {
+                swalWithBootstrapButtons.fire('Cancelled', 'Cancelled successfully :)', 'error');
+                return false;
+            }
+        });
+    }
+</script>

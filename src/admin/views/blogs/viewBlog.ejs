@@ -1,0 +1,359 @@
+<%- include("../../partials/head") %>
+<style>
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 60px;
+  height: 34px;
+}
+
+.switch input { 
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ccc;
+  -webkit-transition: .4s;
+  transition: .4s;
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 26px;
+  width: 26px;
+  left: 4px;
+  bottom: 4px;
+  background-color: white;
+  -webkit-transition: .4s;
+  transition: .4s;
+}
+
+input:checked + .slider {
+  background-color: #2196F3;
+}
+
+input:focus + .slider {
+  box-shadow: 0 0 1px #2196F3;
+}
+
+input:checked + .slider:before {
+  -webkit-transform: translateX(26px);
+  -ms-transform: translateX(26px);
+  transform: translateX(26px);
+}
+
+/* Rounded sliders */
+.slider.round {
+  border-radius: 34px;
+}
+
+.slider.round:before {
+  border-radius: 50%;
+}
+</style>
+  <%- include("../../partials/bodyStartWithNavBar/") %>
+    <%- include("../../partials/sideNav") %>
+      <div id="layoutSidenav_content">
+        <main>
+
+          <div class="page-header pb-10 page-header-dark bg-info">
+            <div class="container-fluid">
+              <div class="row align-items-center">
+                <div class="col">
+                  <div class="page-header-content">
+                    <h1 class="page-header-title fs-md-35 fs-20">
+
+                      <div class="page-header-icon"><i class="fad fa-at text-white"></i></div>
+                      <span class=" text-capitalize">
+                        Blog Manager
+                      </span>
+                    </h1>
+                    <div class="page-header-subtitle fs-md-19 fs-14 text-capitalize">
+                      View All blogs
+                    </div>
+                  </div>
+                </div>
+                <div class="col-auto mb-md-0 mb-3">
+                  <a href="/blog" class="btn btn-sm btn-light font-weight-bold text-uppercase text-primary float-right"
+                    data-toggle="tooltip" title="Add New Blogs"><i class="fa fa-plus"></i>&nbsp; Add</a>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="container-fluid mt-n10">
+
+            <div class="card mb-4">
+            <div class="card-header">
+              <div class="row align-items-center w-100">
+                <div class="col">
+                  View All Blogs
+                </div>
+                <div class="col-auto">
+                  <div class="input-group input-group-sm">
+                    <div class="input-group-prepend">
+                      <span class="input-group-text bg-white"><i class="fa fa-search"></i></span>
+                    </div>
+                    <input type="text" class="form-control" id="searchInput" placeholder="Search blogs..." aria-label="Search blogs">
+                  </div>
+                </div>
+              </div>
+            </div>
+              <div class="card-body">
+                <div class="datatable table-responsive">
+                  <table class="table table-bordered table-striped table-hover text-center text-nowrap"
+                    id="viewSideBanner" width="100%" cellspacing="0">
+                    <thead>
+                      <tr>
+                        <th>Sno.</th>
+                        <th>Status</th>
+                        <th>title</th>
+                        <th>Description</th>
+                        <th>Image</th>
+                        <th>Category</th>
+                        <th>Author</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tfoot>
+                      <tr>
+                        <th>Sno.</th>
+                        <th>Status</th>
+                        <th>title</th>
+                        <th>Description</th>
+                        <th>Image</th>
+                        <th>Category</th>
+                        <th>Author</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                      </tr>
+                    </tfoot>
+                    <tbody>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+
+            <script type="text/javascript">
+              $(document).ready(function () {
+              $.fn.dataTable.ext.errMode = 'none';
+
+              var table = $('#viewSideBanner').DataTable({
+                searching: true,
+                dom: 'lrtip',
+                language: {
+                zeroRecords: "No records to display",
+                },
+                ajax: {
+                url: `/view-blog-page-data`,
+                type: 'post',
+                dataSrc: 'data',
+                error: function (error) {
+                  console.log(error);
+                }
+                },
+                "lengthMenu": [
+                [10, 25, 50, 100, 1000, 10000],
+                [10, 25, 50, 100, 1000, 10000]
+                ],
+                columns: [
+                { data: "newcount" },
+                {
+                  data: "status",
+                  render: function (data, type, row) { 
+                    const checked = (data === true || data === "checked") ? "checked" : "";
+                    return `
+                      <label class="switch">
+                        <input type="checkbox" class="status-toggle" data-title="${row.title}" ${checked}>
+                        <span class="slider round"></span>
+                      </label>
+                    `;
+                  },
+                  orderable: false
+                }, 
+                { data: "title" },
+                { data: "description" },
+                { data: "image" },
+                { data: "category" },
+                { data: "author" },
+                { data: "date" },
+                { data: "Action", orderable: false }
+                ]
+              });
+
+              // Hook up custom search input to DataTable global search
+              $('#searchInput').on('keyup change', function () {
+                table.search($(this).val()).draw();
+              });
+
+              // Delegate event for dynamically generated checkboxes
+              $('#viewSideBanner tbody').on('change', '.status-toggle', function () {
+                var title = $(this).data('title');
+                var newStatus = $(this).is(':checked'); 
+                // Call your API here
+                $.ajax({
+                url: '/blog-status-change', // Change to your API endpoint
+                method: 'POST', // or 'POST' based on your API
+                contentType: 'application/json',
+                data: JSON.stringify({ title: title, status: newStatus }),
+                success: function (response) { 
+                  alert('Status updated successfully');
+                  table.ajax.reload(null, false); // Reload the table data without resetting pagination
+                },
+                error: function (xhr) {
+                  alert('Failed to update status');
+                }
+                });
+              });
+              });
+            </script>
+
+          </div>
+        </main>
+        <%- include("../../partials/footer") %>
+
+
+          <script>
+
+            $(window).on('load', function () {
+
+              $('#preloader_admin').hide();
+
+            })
+          </script>
+
+
+          <script>
+            $('#b1').click(function () {
+              const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                  confirmButton: 'btn btn-sm btn-success',
+                  cancelButton: 'btn btn-sm btn-danger'
+                },
+                buttonsStyling: false
+              })
+
+              swalWithBootstrapButtons.fire({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                icon: 'success',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, delete it!',
+                cancelButtonText: 'No, cancel!',
+                reverseButtons: true
+              }).then((result) => {
+                if (result.isConfirmed) {
+                  swalWithBootstrapButtons.fire(
+                    'Deleted!',
+                    'Your file has been deleted.',
+                    'success'
+                  )
+                } else if (
+                  /* Read more about handling dismissals below */
+                  result.dismiss === Swal.DismissReason.cancel
+                ) {
+                  swalWithBootstrapButtons.fire(
+                    'Cancelled',
+                    'Your imaginary file is safe :)',
+                    'error'
+                  )
+                }
+              })
+            });
+          </script>
+
+
+
+
+          <script>
+
+            $('#special').on('click', function () {
+              mySelect.find('option:selected').prop('disabled', true);
+              mySelect.selectpicker('refresh');
+            });
+
+            $('#special2').on('click', function () {
+              mySelect.find('option:disabled').prop('disabled', false);
+              mySelect.selectpicker('refresh');
+            });
+
+            $('#basic2').selectpicker({
+              liveSearch: true,
+              maxOptions: 1
+            });
+          </script>
+
+
+
+          <script>
+            $(document).ready(function () {
+
+              if ($('#accordionSidenavPages a').hasClass('active')) {
+                $('#accordionSidenavPages a.active').parent().parent().prev('a').removeClass('collapsed');
+                $('#accordionSidenavPages a.active').parent().parent().addClass('show');
+                // console.log(id);
+              } else {
+                $('#takeonebar').addClass('slamdown');
+              }
+            });
+
+          </script>
+
+
+
+          <script>
+            function delete_sweet_alert(url, msg) {
+              // sweet alert
+              const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                  confirmButton: 'btn btn-sm btn-success ml-2',
+                  cancelButton: 'btn btn-sm btn-danger'
+                },
+                buttonsStyling: false
+              })
+
+              swalWithBootstrapButtons.fire({
+                title: msg,
+                text: "You won't be able to revert this!",
+                icon: 'success',
+                showCancelButton: true,
+                confirmButtonText: 'Yes',
+                cancelButtonText: 'No',
+                reverseButtons: true
+              }).then((result) => {
+                if (result.isConfirmed) {
+
+                  swalWithBootstrapButtons.fire(
+                    '',
+                    'Successfully Done',
+                    'success'
+                  );
+
+                  window.location.href = url;
+
+
+                } else if (
+                  /* Read more about handling dismissals below */
+                  result.dismiss === Swal.DismissReason.cancel
+                ) {
+                  swalWithBootstrapButtons.fire(
+                    'Cancelled',
+                    'Cancelled successfully :)',
+                    'error'
+                  );
+                  return false;
+                }
+              })
+            }
+          </script>

@@ -1,0 +1,554 @@
+<%- include("../../partials/head") %>
+<%- include("../../partials/bodyStartWithNavBar/") %>
+<%- include("../../partials/sideNav") %>
+
+<div id="layoutSidenav_content">
+    <main>
+        <div class="page-header pb-10 page-header-dark bg-info">
+            <div class="container-fluid">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <div class="page-header-content">
+                            <h1 class="page-header-title fs-md-35 fs-20">
+                                <div class="page-header-icon">
+                                    <i class="fad fa-at text-white"></i>
+                                </div>
+                                <span class="text-capitalize"> Sub Admin Manager </span>
+                            </h1>
+                            <div class="page-header-subtitle fs-md-19 fs-14 text-capitalize">
+                                View Permissions
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-auto mb-md-0 mb-3"></div>
+                </div>
+            </div>
+        </div>
+        <div class="container-fluid mt-n10">
+            <div class="card">
+                <div class="card-header">
+                    <div class="row w-100 align-items-center mx-0">
+                        <div class="col-md col-12 mb-md-0 mb-2 text-md-left text-center">
+                            View Permissions - <%= name %>
+                        </div>
+                        <div class="col-md-auto col-12 px-md-3 px-0 text-center">
+                            <a href="/view-sub-admin"
+                                class="btn btn-secondary text-uppercase btn-sm rounded-pill" data-toggle="tooltip"
+                                font-weight-600 title="Return Back"><i class="far fa-undo-alt"></i>&nbsp; Return
+                                Back</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="sbp-preview">
+                        <div class="sbp-preview-content p-3">
+                            <div class="row mx-0">
+
+                                <!-- Career Manager -->
+                                <div
+                                    class="form-group col-md-4 align-self-stretch align-items-center h-revert my-0 pb-5">
+                                    <label class="control-label text-bold text-dark fs-md-15 fs-14"><i
+                                            class="fad fa-shield-alt text-success"></i> Career Manager</label>
+                                    <div class="row mx-0 shadow rounded h-100 py-2 align-content-start mb-n4">
+                                        <% if(career_manager.includes('View All Career Requests')) { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-check-circle text-success"></i> View All Career Requests
+                                        </div>
+                                        <% } else { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-times-circle text-danger"></i> View All Career Requests
+                                        </div>
+                                        <% } %>
+                                    </div>
+                                </div>
+
+                                <!-- Form Manager -->
+                                <div
+                                    class="form-group col-md-4 align-self-stretch align-items-center h-revert my-0 pb-5">
+                                    <label class="control-label text-bold text-dark fs-md-15 fs-14"><i
+                                            class="fad fa-shield-alt text-success"></i> Form Manager</label>
+                                    <div class="row mx-0 shadow rounded h-100 py-2 align-content-start mb-n4">
+                                        <% if(form_manager.includes('View All Request') === true) { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-check-circle text-success"></i>
+                                            View All Request
+                                        </div>
+                                        <% } else { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-times-circle text-danger"></i>
+                                            View All Request
+                                        </div>
+                                        <% } %>
+                                        <% if(form_manager.includes('Assigned Lead') === true) { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-check-circle text-success"></i>
+                                           Assigned Lead
+                                        </div>
+                                        <% } else { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-times-circle text-danger"></i>
+                                            Assigned Lead
+                                        </div>
+                                        <% } %>
+                                    </div>
+                                </div>
+
+                                <!-- Category Manager -->
+                                <div
+                                    class="form-group col-md-4 align-self-stretch align-items-center h-revert my-0 pb-5">
+                                    <label class="control-label text-bold text-dark fs-md-15 fs-14"><i
+                                            class="fad fa-shield-alt text-success"></i> Category Manager</label>
+                                    <div class="row mx-0 shadow rounded h-100 py-2 align-content-start mb-n4">
+                                        <% if(category_manager.includes('View All Categories') === true) { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-check-circle text-success"></i>
+                                            View All Categories
+                                        </div>
+                                        <% } else { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-times-circle text-danger"></i>
+                                            View All Categories
+                                        </div>
+                                        <% } %>
+
+                                        <% if(category_manager.includes('Add New Category') === true) { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-check-circle text-success"></i>
+                                            Add New Category
+                                        </div>
+                                        <% } else { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-times-circle text-danger"></i>
+                                            Add New Category
+                                        </div>
+                                        <% } %>
+                                    </div>
+                                </div>
+
+                                <!-- Solution Manager -->
+                                <div
+                                    class="form-group col-md-4 align-self-stretch align-items-center h-revert my-0 pb-5">
+                                    <label class="control-label text-bold text-dark fs-md-15 fs-14"><i
+                                            class="fad fa-shield-alt text-success"></i> Solution Manager</label>
+                                    <div class="row mx-0 shadow rounded h-100 py-2 align-content-start mb-n4">
+                                        <% if(solution_manager.includes('Add Solution') === true) { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-check-circle text-success"></i>
+                                            Add Solution
+                                        </div>
+                                        <% } else { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-times-circle text-danger"></i>
+                                            Add Solution
+                                        </div>
+                                        <% } %>
+
+                                        <% if(solution_manager.includes('View Solution') === true) { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-check-circle text-success"></i>
+                                            View Solution
+                                        </div>
+                                        <% } else { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-times-circle text-danger"></i>
+                                            View Solution
+                                        </div>
+                                        <% } %>
+                                    </div>
+                                </div>
+
+                                <!-- Blogs Manager -->
+                                <div
+                                    class="form-group col-md-4 align-self-stretch align-items-center h-revert my-0 pb-5">
+                                    <label class="control-label text-bold text-dark fs-md-15 fs-14"><i
+                                            class="fad fa-shield-alt text-success"></i> Blogs Manager</label>
+                                    <div class="row mx-0 shadow rounded h-100 py-2 align-content-start mb-n4">
+                                        <% if(blogs_manager.includes('Add Blogs') === true) { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-check-circle text-success"></i>
+                                            Add Blogs
+                                        </div>
+                                        <% } else { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-times-circle text-danger"></i>
+                                            Add Blogs
+                                        </div>
+                                        <% } %>
+
+                                        <% if(blogs_manager.includes('View Blogs') === true) { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-check-circle text-success"></i>
+                                            View Blogs
+                                        </div>
+                                        <% } else { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-times-circle text-danger"></i>
+                                            View Blogs
+                                        </div>
+                                        <% } %>
+                                    </div>
+                                </div>
+
+                                <!-- Portfolio Manager -->
+                                <div
+                                    class="form-group col-md-4 align-self-stretch align-items-center h-revert my-0 pb-5">
+                                    <label class="control-label text-bold text-dark fs-md-15 fs-14"><i
+                                            class="fad fa-shield-alt text-success"></i> Portfolio Manager</label>
+                                    <div class="row mx-0 shadow rounded h-100 py-2 align-content-start mb-n4">
+                                        <% if(portfolio_manager.includes('Add New Item') === true) { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-check-circle text-success"></i>
+                                            Add New Item
+                                        </div>
+                                        <% } else { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-times-circle text-danger"></i>
+                                            Add New Item
+                                        </div>
+                                        <% } %>
+
+                                        <% if(portfolio_manager.includes('View All Items') === true) { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-check-circle text-success"></i>
+                                            View All Items
+                                        </div>
+                                        <% } else { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-times-circle text-danger"></i>
+                                            View All Items
+                                        </div>
+                                        <% } %>
+
+                                        <% if(portfolio_manager.includes('Add Category') === true) { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-check-circle text-success"></i>
+                                            Add Category
+                                        </div>
+                                        <% } else { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-times-circle text-danger"></i>
+                                            Add Category
+                                        </div>
+                                        <% } %>
+
+                                        <% if(portfolio_manager.includes('View Category') === true) { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-check-circle text-success"></i>
+                                            View Category
+                                        </div>
+                                        <% } else { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-times-circle text-danger"></i>
+                                            View Category
+                                        </div>
+                                        <% } %>
+                                    </div>
+                                </div>
+
+                                <!-- Service Manager -->
+                                <div
+                                    class="form-group col-md-4 align-self-stretch align-items-center h-revert my-0 pb-5">
+                                    <label class="control-label text-bold text-dark fs-md-15 fs-14"><i
+                                            class="fad fa-shield-alt text-success"></i> Service Manager</label>
+                                    <div class="row mx-0 shadow rounded h-100 py-2 align-content-start mb-n4">
+                                        <% if(service_manager.includes('Add Service') === true) { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-check-circle text-success"></i>
+                                            Add Service
+                                        </div>
+                                        <% } else { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-times-circle text-danger"></i>
+                                            Add Service
+                                        </div>
+                                        <% } %>
+
+                                        <% if(service_manager.includes('View Service') === true) { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-check-circle text-success"></i>
+                                            View Service
+                                        </div>
+                                        <% } else { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-times-circle text-danger"></i>
+                                            View Service
+                                        </div>
+                                        <% } %>
+                                    </div>
+                                </div>
+
+                                <!-- Technology Manager -->
+                                <div
+                                    class="form-group col-md-4 align-self-stretch align-items-center h-revert my-0 pb-5">
+                                    <label class="control-label text-bold text-dark fs-md-15 fs-14"><i
+                                            class="fad fa-shield-alt text-success"></i> Technology Manager</label>
+                                    <div class="row mx-0 shadow rounded h-100 py-2 align-content-start mb-n4">
+                                        <% if(technology_manager.includes('Add Technology') === true) { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-check-circle text-success"></i>
+                                            Add Technology
+                                        </div>
+                                        <% } else { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-times-circle text-danger"></i>
+                                            Add Technology
+                                        </div>
+                                        <% } %>
+
+                                        <% if(technology_manager.includes('View Technology') === true) { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-check-circle text-success"></i>
+                                            View Technology
+                                        </div>
+                                        <% } else { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-times-circle text-danger"></i>
+                                            View Technology
+                                        </div>
+                                        <% } %>
+                                    </div>
+                                </div>
+
+                                <!-- Industries Manager -->
+                                <div
+                                    class="form-group col-md-4 align-self-stretch align-items-center h-revert my-0 pb-5">
+                                    <label class="control-label text-bold text-dark fs-md-15 fs-14"><i
+                                            class="fad fa-shield-alt text-success"></i> Industries Manager</label>
+                                    <div class="row mx-0 shadow rounded h-100 py-2 align-content-start mb-n4">
+                                        <% if(industries_manager.includes('Add Industries') === true) { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-check-circle text-success"></i>
+                                            Add Industries
+                                        </div>
+                                        <% } else { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-times-circle text-danger"></i>
+                                            Add Industries
+                                        </div>
+                                        <% } %>
+
+                                        <% if(industries_manager.includes('View Industries') === true) { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-check-circle text-success"></i>
+                                            View Industries
+                                        </div>
+                                        <% } else { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-times-circle text-danger"></i>
+                                            View Industries
+                                        </div>
+                                        <% } %>
+                                    </div>
+                                </div>
+
+                                <!-- Testimonial Manager -->
+                                <div
+                                    class="form-group col-md-4 align-self-stretch align-items-center h-revert my-0 pb-5">
+                                    <label class="control-label text-bold text-dark fs-md-15 fs-14"><i
+                                            class="fad fa-shield-alt text-success"></i> Testimonial Manager</label>
+                                    <div class="row mx-0 shadow rounded h-100 py-2 align-content-start mb-n4">
+                                        <% if(testimonial_manager.includes('Add Testimonial') === true) { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-check-circle text-success"></i>
+                                            Add Testimonial
+                                        </div>
+                                        <% } else { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-times-circle text-danger"></i>
+                                            Add Testimonial
+                                        </div>
+                                        <% } %>
+
+                                        <% if(testimonial_manager.includes('View Testimonial') === true) { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-check-circle text-success"></i>
+                                            View Testimonial
+                                        </div>
+                                        <% } else { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-times-circle text-danger"></i>
+                                            View Testimonial
+                                        </div>
+                                        <% } %>
+                                    </div>
+                                </div>
+
+                                <!-- Page Manager -->
+                                <div
+                                    class="form-group col-md-4 align-self-stretch align-items-center h-revert my-0 pb-5">
+                                    <label class="control-label text-bold text-dark fs-md-15 fs-14"><i
+                                            class="fad fa-shield-alt text-success"></i> Page Manager</label>
+                                    <div class="row mx-0 shadow rounded h-100 py-2 align-content-start mb-n4">
+                                        <% if(page_manager.includes('Add Page') === true) { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-check-circle text-success"></i>
+                                            Add Page
+                                        </div>
+                                        <% } else { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-times-circle text-danger"></i>
+                                            Add Page
+                                        </div>
+                                        <% } %>
+
+                                        <% if(page_manager.includes('View Page') === true) { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-check-circle text-success"></i>
+                                            View Page
+                                        </div>
+                                        <% } else { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-times-circle text-danger"></i>
+                                            View Page
+                                        </div>
+                                        <% } %>
+                                    </div>
+                                </div>
+
+                                 <!-- Project Manager -->
+                                <div
+                                    class="form-group col-md-4 align-self-stretch align-items-center h-revert my-0 pb-5">
+                                    <label class="control-label text-bold text-dark fs-md-15 fs-14"><i
+                                            class="fad fa-shield-alt text-success"></i> Project Manager</label>
+                                    <div class="row mx-0 shadow rounded h-100 py-2 align-content-start mb-n4">
+                                        <% if(project_manager.includes('Add Project') === true) { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-check-circle text-success"></i>
+                                            Add Project
+                                        </div>
+                                        <% } else { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-times-circle text-danger"></i>
+                                            Add Project
+                                        </div>
+                                        <% } %>
+
+                                        <% if(project_manager.includes('View Project') === true) { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-check-circle text-success"></i>
+                                            View Project
+                                        </div>
+                                        <% } else { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-times-circle text-danger"></i>
+                                            View Page
+                                        </div>
+                                        <% } %>
+
+                                        
+                                        <% if(project_manager.includes('Create Invoice') === true) { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-check-circle text-success"></i>
+                                            Create Invoice
+                                        </div>
+                                        <% } else { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-times-circle text-danger"></i>
+                                           Create Invoice
+                                        </div>
+                                        <% } %>
+
+                                        
+                                        <% if(project_manager.includes('View All Invoice') === true) { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-check-circle text-success"></i>
+                                            View All Invoice
+                                        </div>
+                                        <% } else { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-times-circle text-danger"></i>
+                                            View All Invoice
+                                        </div>
+                                        <% } %>
+
+                                        <% if(project_manager.includes('Amount Management') === true) { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-check-circle text-success"></i>
+                                           Amount Management
+                                        </div>
+                                        <% } else { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-times-circle text-danger"></i>
+                                            Amount Management
+                                        </div>
+                                        <% } %>
+
+                                        <% if(project_manager.includes('Add Bank Details') === true) { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-check-circle text-success"></i>
+                                          Add Bank Details
+                                        </div>
+                                        <% } else { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-times-circle text-danger"></i>
+                                           Add Bank Details
+                                        </div>
+                                        <% } %>
+
+                                        <% if(project_manager.includes('View Bank Details') === true) { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-check-circle text-success"></i>
+                                           View Bank Details
+                                        </div>
+                                        <% } else { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-times-circle text-danger"></i>
+                                            View Bank Details
+                                        </div>
+                                        <% } %>
+                                    </div>
+                                </div>
+
+                                <!-- SubAdmin Manager -->
+                                <div
+                                    class="form-group col-md-4 align-self-stretch align-items-center h-revert my-0 pb-5">
+                                    <label class="control-label text-bold text-dark fs-md-15 fs-14"><i
+                                            class="fad fa-shield-alt text-success"></i> SubAdmin Manager</label>
+                                    <div class="row mx-0 shadow rounded h-100 py-2 align-content-start mb-n4">
+                                        <% if(subadmin_manager.includes('View SubAdmin') === true) { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-check-circle text-success"></i>
+                                            View SubAdmin
+                                        </div>
+                                        <% } else { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-times-circle text-danger"></i>
+                                            View SubAdmin
+                                        </div>
+                                        <% } %>
+
+                                        <% if(subadmin_manager.includes('Add SubAdmin') === true) { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-check-circle text-success"></i>
+                                            Add SubAdmin
+                                        </div>
+                                        <% } else { %>
+                                        <div class="col-12 mb-1 text-dark fs-13">
+                                            <i class="fas fa-times-circle text-danger"></i>
+                                            Add SubAdmin
+                                        </div>
+                                        <% } %>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <%- include("../../partials/footer") %>
+
+    <script>
+        $(window).on("load", function () {
+            $("#preloader_admin").hide();
+        });
+    </script>
+
+    <script>
+        $(".alert").delay(3000).fadeOut();
+    </script>
+
+</div>

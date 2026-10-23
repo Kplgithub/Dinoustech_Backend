@@ -1,0 +1,475 @@
+<%- include("../../partials/head") %>
+
+<%- include("../../partials/bodyStartWithNavBar/") %>
+  <%- include("../../partials/sideNav") %>
+    <%- include("../../partials/alertMsg") %>
+      <div id="layoutSidenav_content">
+        <main>
+
+          <div class="page-header pb-10 page-header-dark bg-info">
+            <div class="container-fluid">
+              <div class="row align-items-center">
+                <div class="col">
+                  <div class="page-header-content">
+                    <h1 class="page-header-title fs-md-35 fs-20">
+                      <div class="page-header-icon"><i class="fad fa-at text-white"></i></div>
+                      <span class="text-capitalize">
+                        Form Data Manager
+                      </span>
+                    </h1>
+                    <div class="page-header-subtitle fs-md-19 fs-14 text-capitalize">
+                      Form Data List & Lead Assignment
+                    </div>
+                  </div>
+                </div>
+                <div class="col-auto mb-md-0 mb-3">
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="container-fluid mt-n10">
+
+            <div class="row">
+              <div class="col-md-12">
+                <div class="card mb-3">
+                  <div class="card-heading p-3">
+                    <form method="get" id="formdata" action="/view_all_form_request">
+                      <div class="sbp-preview position-relative">
+                        <div class="form-group">
+                          <div class="row mx-0 align-items-end">
+
+                            <div class="col-md">
+                              <div class="form-group my-3">
+                                <label for="Email" class="control-label text-bold">Email</label>
+                                <% if(emailValue) { %>
+                                  <input value="<%=emailValue %>" placeholder="Search By Email" id="email"
+                                    class="form-control form-control-solid" name="email" type="text">
+                                  <% } else { %>
+                                    <input value="" placeholder="Search By Email" id="email"
+                                      class="form-control form-control-solid" name="email" type="text">
+                                    <% } %>
+                              </div>
+                            </div>
+                            <div class="col-md">
+                              <div class="form-group my-3">
+                                <label for="Mobile" class="control-label text-bold">Mobile</label>
+
+                                <% if(mobileNo) { %>
+                                  <input value="<%=mobileNo %>" placeholder="Search By Mobile" id="mobile"
+                                    class="form-control form-control-solid" maxlength="10" name="mobile"
+                                    type="number">
+                                  <% } else { %>
+                                    <input value="" placeholder="Search By Mobile" id="mobile"
+                                      class="form-control form-control-solid" maxlength="10" name="mobile"
+                                      type="number">
+                                    <% } %>
+                              </div>
+                            </div>
+                            <div class="col-md-auto text-right mb-md-3">
+                              <button class="btn btn-sm btn-success text-uppercase"><i
+                                  class="far fa-check-circle"></i>&nbsp;Submit</button>
+                              <a href="/view_all_form_request" class="btn btn-sm btn-warning text-uppercase"><i
+                                  class="far fa-undo"></i>&nbsp; Reset</a>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card mb-4">
+              <div class="card-header">
+                <h5 class="card-title mb-0">
+                  <i class="fas fa-list mr-2"></i>All Form Submissions
+                </h5>
+              </div>
+              <div class="card-body">
+                <div class="datatable table-responsive">
+                  <table class="table table-bordered table-hover text-nowrap" id="dataTabless" width="100%"
+                    cellspacing="0">
+                    <thead>
+                      <tr>
+                        <th>S NO.</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Country</th>
+                        <th>Mobile</th>
+                        <th>Subject</th>
+                        <th>Message</th>
+                        <th>Request From</th>
+                        <th>Query Date</th>
+                        
+                      </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                    <tfoot>
+                      <tr>
+                        <th>S NO.</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Country</th>
+                        <th>Mobile</th>
+                        <th>Subject</th>
+                        <th>Message</th>
+                        <th>Request From</th>
+                        <th>Query Date</th>
+                       
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <style>
+              .custom-swal-popup {
+                font-size: 14px;
+              }
+              .message-modal-content {
+                text-align: left;
+                white-space: pre-wrap;
+                line-height: 1.5;
+                padding: 15px;
+                background: #f8f9fa;
+                border-radius: 5px;
+                border-left: 4px solid #007bff;
+                max-height: 400px;
+                overflow-y: auto;
+                font-family: inherit;
+              }
+              .view-more-btn {
+                cursor: pointer;
+                font-size: 12px;
+                text-decoration: none;
+              }
+              .view-more-btn:hover {
+                text-decoration: underline;
+              }
+              #dataTabless td {
+                vertical-align: top;
+              }
+              .assign-lead-btn {
+                font-size: 12px;
+                padding: 4px 8px;
+              }
+              .swal2-popup .form-control {
+                margin-top: 10px;
+              }
+              .assigned-badge {
+                font-size: 11px;
+                padding: 3px 8px;
+              }
+              .not-assigned {
+                background-color: #6c757d;
+                color: white;
+              }
+              .assigned {
+                background-color: #28a745;
+                color: white;
+              }
+            </style>
+
+            <script type="text/javascript">
+              $(document).ready(function () {
+                $.fn.dataTable.ext.errMode = 'none';
+                var email = document.getElementById('email').value;
+                var mobile = document.getElementById('mobile').value;
+                
+                let adminEmails = [];
+                
+                // Fetch admins list on page load
+                $.ajax({
+                  url: '/get-admins',
+                  type: 'GET',
+                  success: function(response) {
+                    if (response.success) {
+                      adminEmails = response.data;
+                    }
+                  },
+                  error: function() {
+                    // Fallback admins if API fails
+                    adminEmails = [
+                      { email: 'admin1@company.com', name: 'Admin One' },
+                      { email: 'admin2@company.com', name: 'Admin Two' },
+                      { email: 'admin3@company.com', name: 'Admin Three' },
+                      { email: 'manager@company.com', name: 'Manager' },
+                      { email: 'support@company.com', name: 'Support Team' }
+                    ];
+                  }
+                });
+                
+                $('#dataTabless').DataTable({
+                  searching: false,
+                  language: {
+                    zeroRecords: "No records to display"
+                  },
+                  ajax: {
+                    url: `/assignLeadDatatable?&email=${email}&mobile=${mobile}`,
+                    type: "POST",
+                  },
+                  columns: [
+                    { data: "S_NO" },
+                    { data: "name" },
+                    { data: "email" },
+                    { data: "country" },
+                    { data: "number" },
+                    { data: "subject" },
+                    { 
+                      data: "message",
+                      render: function(data, type, row) {
+                        if (type === 'display') {
+                          if (!data || data.trim() === '') return '-';
+                          
+                          const words = data.split(' ');
+                          if (words.length > 12) {
+                            const truncatedText = words.slice(0, 12).join(' ') + '...';
+                            return '<span class="truncated-message">' + truncatedText + 
+                                   ' <a href="javascript:void(0)" class="view-more-btn text-primary" data-full-message="' + 
+                                   escape(data) + '">View More</a></span>';
+                          }
+                          return data;
+                        }
+                        return data;
+                      }
+                    },
+                    { data: "pagefrom" },
+                    { data: "createdAt" },
+                   
+                ]
+                });
+
+                // Handle View More click
+                $(document).on('click', '.view-more-btn', function(e) {
+                  e.preventDefault();
+                  const fullMessage = unescape($(this).data('full-message'));
+                  
+                  Swal.fire({
+                    title: '<h4 style="margin-bottom: 15px;">Full Message</h4>',
+                    html: '<div class="message-modal-content">' + fullMessage + '</div>',
+                    width: '700px',
+                    showCloseButton: true,
+                    confirmButtonText: 'Close',
+                    showConfirmButton: true,
+                    customClass: {
+                      popup: 'custom-swal-popup'
+                    }
+                  });
+                });
+
+                // Handle Assign Lead click
+                $(document).on('click', '.assign-lead-btn', function(e) {
+                  e.preventDefault();
+                  const leadId = $(this).data('lead-id');
+                  const leadName = $(this).data('lead-name');
+                  const leadEmail = $(this).data('lead-email');
+                  const currentAssigned = $(this).data('current-assigned');
+                  
+                  // Create options for admin email dropdown
+                  let adminOptions = '';
+                  adminEmails.forEach(admin => {
+                    const selected = currentAssigned === admin.email ? 'selected' : '';
+                    adminOptions += `<option value="${admin.email}" ${selected}>${admin.name} (${admin.email})</option>`;
+                  });
+                  
+                  const modalTitle = currentAssigned !== 'Not Assigned' ? 'Reassign Lead' : 'Assign Lead';
+                  
+                  Swal.fire({
+                    title: `<h4>${modalTitle}</h4>`,
+                    html: `
+                      <div class="text-left">                     
+                        ${currentAssigned !== 'Not Assigned' ? `<p><strong>Currently Assigned To:</strong> ${currentAssigned}</p>` : ''}
+                        <div class="form-group mt-3">
+                          <label for="adminEmail" class="form-label"><strong>Select Admin:</strong></label>
+                          <select class="form-control" id="adminEmail" required>
+                            <option value="">-- Select Admin --</option>
+                            ${adminOptions}
+                          </select>
+                        </div>
+                      </div>
+                    `,
+                    width: '600px',
+                    showCancelButton: true,
+                    confirmButtonText: modalTitle,
+                    cancelButtonText: 'Cancel',
+                    showCloseButton: true,
+                    customClass: {
+                      popup: 'custom-swal-popup'
+                    },
+                    preConfirm: () => {
+                      const adminEmail = document.getElementById('adminEmail').value;
+                      if (!adminEmail) {
+                        Swal.showValidationMessage('Please select an admin');
+                        return false;
+                      }
+                      return { adminEmail };
+                    }
+                  }).then((result) => {
+                    if (result.isConfirmed) {
+                      const adminEmail = result.value.adminEmail;
+                      
+                      // Show loading
+                      Swal.fire({
+                        title: 'Assigning Lead...',
+                        text: 'Please wait',
+                        allowOutsideClick: false,
+                        didOpen: () => {
+                          Swal.showLoading();
+                        }
+                      });
+                      
+                      // Make AJAX call to assign lead
+                      $.ajax({
+                        url: '/assign-lead',
+                        type: 'POST',
+                        data: {
+                          leadId: leadId,
+                          adminEmail: adminEmail
+                        },
+                        success: function(response) {
+                          Swal.fire({
+                            icon: 'success',
+                            title: 'Success!',
+                            text: response.message,
+                            confirmButtonText: 'OK'
+                          }).then(() => {
+                            // Reload the table
+                            $('#dataTabless').DataTable().ajax.reload();
+                          });
+                        },
+                        error: function(xhr, status, error) {
+                          let errorMessage = 'Failed to assign lead';
+                          if (xhr.responseJSON && xhr.responseJSON.message) {
+                            errorMessage = xhr.responseJSON.message;
+                          }
+                          Swal.fire({
+                            icon: 'error',
+                            title: 'Error!',
+                            text: errorMessage,
+                            confirmButtonText: 'OK'
+                          });
+                        }
+                      });
+                    }
+                  });
+                });
+              });
+            </script>
+
+            <script>
+              function confirmation(url, msg) {
+                const swalWithBootstrapButtons = Swal.mixin({
+                  customClass: {
+                    confirmButton: 'btn btn-sm btn-success ml-2',
+                    cancelButton: 'btn btn-sm btn-danger'
+                  },
+                  buttonsStyling: false
+                })
+
+                swalWithBootstrapButtons.fire({
+                  title: msg,
+                  text: "You won't be able to revert this!",
+                  icon: 'success',
+                  showCancelButton: true,
+                  confirmButtonText: 'Yes',
+                  cancelButtonText: 'No',
+                  reverseButtons: true
+                }).then((result) => {
+                  if (result.isConfirmed) {
+                    swalWithBootstrapButtons.fire(
+                      '',
+                      'Successfully Done',
+                      'success'
+                    );
+                    window.location.href = url;
+                  } else if (
+                    result.dismiss === Swal.DismissReason.cancel
+                  ) {
+                    swalWithBootstrapButtons.fire(
+                      'Cancelled',
+                      'Cancelled successfully :)',
+                      'error'
+                    );
+                    return false;
+                  }
+                })
+              }
+            </script>
+
+            <script>
+              $(document).ready(function () {
+                $.ajaxSetup({
+                  headers: {
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                  }
+                });
+              });
+            </script>
+
+          </div>
+        </main>
+        <%- include("../../partials/footer") %>
+
+          <script>
+            $(window).on('load', function () {
+              $('#preloader_admin').hide();
+            })
+          </script>
+
+          <script>
+            $(document).ready(function () {
+              if ($('#accordionSidenavPages a').hasClass('active')) {
+                $('#accordionSidenavPages a.active').parent().parent().prev('a').removeClass('collapsed');
+                $('#accordionSidenavPages a.active').parent().parent().addClass('show');
+              } else {
+                $('#takeonebar').addClass('slamdown');
+              }
+            });
+          </script>
+
+          <script>
+            $('#b1').click(function () {
+              const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                  confirmButton: 'btn btn-sm btn-success',
+                  cancelButton: 'btn btn-sm btn-danger'
+                },
+                buttonsStyling: false
+              })
+
+              swalWithBootstrapButtons.fire({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                icon: 'success',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, delete it!',
+                cancelButtonText: 'No, cancel!',
+                reverseButtons: true
+              }).then((result) => {
+                if (result.isConfirmed) {
+                  swalWithBootstrapButtons.fire(
+                    'Deleted!',
+                    'Your file has been deleted.',
+                    'success'
+                  )
+                } else if (
+                  result.dismiss === Swal.DismissReason.cancel
+                ) {
+                  swalWithBootstrapButtons.fire(
+                    'Cancelled',
+                    'Your imaginary file is safe :)',
+                    'error'
+                  )
+                }
+              })
+            });
+          </script>
+
+          <script>
+            $('#formdata').submit(function () {
+              return true;
+            });
+          </script>

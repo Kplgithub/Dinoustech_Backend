@@ -1,0 +1,249 @@
+<%- include("../../partials/head") %>
+<%- include("../../partials/bodyStartWithNavBar") %>
+<%- include("../../partials/sideNav") %>
+<%- include("../../partials/alertMsg") %>
+
+<div id="layoutSidenav_content">
+    <main>
+        <!-- HEADER -->
+        <div class="page-header pt-4 pb-4 bg-primary text-white">
+            <div class="container-fluid d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="mb-1">
+                        <i class="fas fa-money-bill-wave mr-2"></i> Employee Allowance
+                    </h1>
+                    <div>View & Manage Employee Allowance Requests</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SUMMARY CARDS -->
+        <div class="container-fluid mt-4">
+            <div class="row">
+                <div class="col-xl-3 col-md-6 mb-3">
+                    <div class="card border-left-secondary shadow-sm h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-secondary text-uppercase mb-1">Total Requests</div>
+                                    <div class="h4 mb-0 font-weight-bold text-gray-800">
+                                        <%= typeof summary !== 'undefined' ? summary.total : 0 %>
+                                    </div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-list fa-2x text-secondary"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-3">
+                    <div class="card border-left-warning shadow-sm h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Pending</div>
+                                    <div class="h4 mb-0 font-weight-bold text-gray-800">
+                                        <%= typeof summary !== 'undefined' ? summary.pending : 0 %>
+                                    </div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-clock fa-2x text-warning"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-3">
+                    <div class="card border-left-success shadow-sm h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Approved</div>
+                                    <div class="h4 mb-0 font-weight-bold text-gray-800">
+                                        <%= typeof summary !== 'undefined' ? summary.approved : 0 %>
+                                    </div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-check-circle fa-2x text-success"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-3">
+                    <div class="card border-left-danger shadow-sm h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">Rejected</div>
+                                    <div class="h4 mb-0 font-weight-bold text-gray-800">
+                                        <%= typeof summary !== 'undefined' ? summary.rejected : 0 %>
+                                    </div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-times-circle fa-2x text-danger"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FILTERS + TABLE -->
+        <div class="container-fluid">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center flex-wrap" style="gap:0.5rem;">
+                    <span><i class="fas fa-list mr-1"></i> Allowance Requests</span>
+
+                    <!-- Filters -->
+                    <form method="GET" action="/view-allowance-page" class="d-flex flex-wrap align-items-center" style="gap:0.5rem;">
+                        <select name="status" class="form-control form-control-sm" style="width:130px;">
+                            <option value="">All Status</option>
+                            <option value="pending" <%= (typeof filters !== 'undefined' && filters.status === 'pending') ? 'selected' : '' %>>Pending</option>
+                            <option value="approved" <%= (typeof filters !== 'undefined' && filters.status === 'approved') ? 'selected' : '' %>>Approved</option>
+                            <option value="rejected" <%= (typeof filters !== 'undefined' && filters.status === 'rejected') ? 'selected' : '' %>>Rejected</option>
+                        </select>
+
+                        <input type="text" name="search" class="form-control form-control-sm" style="width:180px;" placeholder="Search employee..." value="<%= typeof filters !== 'undefined' ? filters.search : '' %>">
+
+                        <button type="submit" class="btn btn-primary btn-sm">
+                            <i class="fas fa-search mr-1"></i> Filter
+                        </button>
+                        <a href="/view-allowance-page" class="btn btn-secondary btn-sm">
+                            <i class="fas fa-redo mr-1"></i> Reset
+                        </a>
+                    </form>
+                </div>
+
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover text-nowrap" width="100%">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th>S.No</th>
+                                    <th>Employee</th>
+                                    <th>Amount</th>
+                                    <th>Date</th>
+                                    <th>Description</th>
+                                    <th>Applied On</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% if (typeof allowances !== 'undefined' && allowances.length > 0) { %>
+                                    <% allowances.forEach((allowance, index) => { %>
+                                        <tr>
+                                            <td><%= index + 1 %></td>
+                                            <td>
+                                                <div class="font-weight-bold"><%= allowance.employeeId?.name || '—' %></div>
+                                                <small class="text-muted"><%= allowance.employeeId?.employeeId || '' %></small>
+                                            </td>
+                                            <td class="font-weight-bold text-primary">₹<%= allowance.amount.toLocaleString('en-IN') %></td>
+                                            <td><%= new Date(allowance.date).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }) %></td>
+                                            <td style="max-width:200px; white-space:normal; word-break:break-word; font-size:0.85rem;">
+                                                <%= allowance.description %>
+                                            </td>
+                                            <td><%= new Date(allowance.createdAt).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }) %></td>
+                                            <td>
+                                                <% if (allowance.status === 'pending') { %>
+                                                    <span class="badge badge-warning text-dark">Pending</span>
+                                                <% } else if (allowance.status === 'approved') { %>
+                                                    <span class="badge badge-success">Approved</span>
+                                                <% } else { %>
+                                                    <span class="badge badge-danger">Rejected</span>
+                                                <% } %>
+                                            </td>
+                                            <td>
+                                                <% if (allowance.status === 'pending') { %>
+                                                    <a href="/edit-allowance/<%= allowance._id %>" class="btn btn-datatable btn-icon btn-transparent-dark mr-2" title="Edit Amount">
+                                                        <i class="fad fa-pencil-alt text-primary"></i>
+                                                    </a>
+
+                                                    <button class="btn btn-success btn-sm openReviewModal" 
+                                                        data-id="<%= allowance._id %>" 
+                                                        data-action="approved" 
+                                                        data-name="<%= allowance.employeeId?.name %>"
+                                                        data-amount="<%= allowance.amount %>">
+                                                        <i class="fas fa-check mr-1"></i> Approve
+                                                    </button>
+                                                    <button class="btn btn-danger btn-sm openReviewModal" 
+                                                        data-id="<%= allowance._id %>" 
+                                                        data-action="rejected" 
+                                                        data-name="<%= allowance.employeeId?.name %>"
+                                                        data-amount="<%= allowance.amount %>">
+                                                        <i class="fas fa-times mr-1"></i> Reject
+                                                    </button>
+                                                <% } else { %>
+                                                    <span class="text-muted small">Processed</span>
+                                                <% } %>
+                                            </td>
+                                        </tr>
+                                    <% }) %>
+                                <% } else { %>
+                                    <tr>
+                                        <td colspan="8" class="text-center text-muted py-4">
+                                            <i class="fas fa-inbox fa-2x mb-2 d-block"></i>
+                                            No allowance requests found.
+                                        </td>
+                                    </tr>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    <%- include("../../partials/footer") %>
+</div>
+
+<!-- REVIEW MODAL -->
+<div class="modal fade" id="reviewModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" id="reviewModalHeader">
+                <h5 class="modal-title" id="reviewModalTitle">Review Allowance</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p id="reviewModalText" class="mb-4"></p>
+                <form id="reviewForm" method="POST">
+                    <input type="hidden" name="status" id="reviewStatus">
+                    <div class="d-flex justify-content-end" style="gap: 0.5rem;">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                        <button type="submit" id="reviewSubmitBtn" class="btn">Confirm</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).on("click", ".openReviewModal", function() {
+        const id = $(this).data("id");
+        const action = $(this).data("action");
+        const name = $(this).data("name");
+        const amount = $(this).data("amount");
+        
+        $("#reviewStatus").val(action);
+        $("#reviewForm").attr("action", `/allowance/${id}/review`);
+        
+        const isApprove = action === 'approved';
+        $("#reviewModalTitle").text(isApprove ? "Approve Allowance" : "Reject Allowance");
+        $("#reviewModalText").html(`Are you sure you want to <strong>${action}</strong> the allowance of <strong>₹${amount}</strong> for <strong>${name}</strong>?`);
+        
+        $("#reviewModalHeader").removeClass("bg-success bg-danger text-white").addClass(isApprove ? "bg-success text-white" : "bg-danger text-white");
+        $("#reviewSubmitBtn").removeClass("btn-success btn-danger").addClass(isApprove ? "btn-success" : "btn-danger").text(isApprove ? "Yes, Approve" : "Yes, Reject");
+        
+        $("#reviewModal").modal("show");
+    });
+</script>

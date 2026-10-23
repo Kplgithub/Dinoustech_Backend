@@ -1,0 +1,931 @@
+<div class="container header_bg">
+    <div class="row">
+        <div class="col-12 ">
+            <nav class="navbar navbar-expand-lg"> 
+                <a class="navbar-brand adventure_ads" href="https://www.dinoustech.com/">
+                    <img class="first-logo" src="/images/home-images/DTLOGO.webp" alt=""> 
+                </a> 
+                <div class="collapse navbar-collapse nav-menu" id="navbarSupportedContent"></div>
+                <button class="btn toggler_icon_menu" type="button" data-bs-toggle="offcanvas"
+                    data-bs-target="#offcanvasScrolling" aria-controls="offcanvasScrolling">
+                    <span class="toggler_icon">
+                        <img id="myImage" src="/images/menu_icon.png" alt="">
+                    </span>
+                </button>
+
+                <!-- Mobile -->
+
+                <div class="offcanvas offcanvas-start" tabindex="-1" id="offcanvasScrolling"
+                    aria-labelledby="offcanvasScrollingLabel">
+                    <div class="offcanvas-header">
+                        <h5 class="offcanvas-title" id="offcanvasScrollingLabel">
+                            <a class="navbar-brand" href="https://www.dinoustech.com/"><img
+                                    src="/images/logos/DT LOGO2-white.png" alt=""></a>
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+                    </div>
+                    <div class="offcanvas-body">
+                        <div class="accordion header_accordian accordion-flush" id="accordionFlushExample">
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                        data-bs-target="#flush-collapseOne" aria-expanded="false"
+                                        aria-controls="flush-collapseOne">
+                                        About Us
+                                    </button>
+                                </h2>
+                                <div id="flush-collapseOne" class="accordion-collapse collapse"
+                                    data-bs-parent="#accordionFlushExample">
+                                    <div class="accordion-body">
+                                        <div class="row d">
+                                            <div class="col-xs-12 col-md-12 mobile_about">
+                                                <ul class=" p-0">
+                                                    <li> <a href="/company.html">Company </a></li>
+                                                    <li> <a href="/career.html">Careers </a></li>
+                                                    <li> <a href="/blog.html">Blogs </a></li>
+                                                </ul>
+                                            </div>
+                                            <div class="col-xs-none col-md-12  d-flex flex-wrap">
+                                                <div class="row">
+                                                    <div class="col-xs-12 col-md-12">
+                                                        <div
+                                                            class="header_about_right_panel d-flex align-items-center mb-4 p-3">
+                                                            <div class=" header_drop_img">
+                                                                <img src="images/employee.png" alt="">
+                                                            </div>
+                                                            <div class=" ms-3 ">
+                                                                <h2>20+</h2>
+                                                                <p class="tcolor m-0">Dedicated Developers</p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <script>
+                                                        document.addEventListener('DOMContentLoaded', function () {
+                                                            try {
+                                                                var submittedKey = 'dino_modal_submitted';
+                                                                var modalElement = document.getElementById('contactPopup');
+                                                                if (!modalElement) return;
+
+                                                                var form = document.getElementById('dino_modal_form');
+                                                                var showTimeoutId = null;
+                                                                var allowedAtTs = Date.now() + 1000; // Only allow after 30s
+
+                                                                // Ensure modal is a direct child of <body> to avoid stacking-context issues with backdrop
+                                                                if (modalElement.parentElement !== document.body) {
+                                                                    document.body.appendChild(modalElement);
+                                                                }
+
+                                                                function hasSubmitted() {
+                                                                    return sessionStorage.getItem(submittedKey) === '1';
+                                                                }
+
+                                                                function clearScheduled() {
+                                                                    if (showTimeoutId) {
+                                                                        clearTimeout(showTimeoutId);
+                                                                        showTimeoutId = null;
+                                                                    }
+                                                                }
+
+                                                                function scheduleModal(delayMs) {
+                                                                    if (hasSubmitted()) return;
+                                                                    clearScheduled();
+                                                                    allowedAtTs = Date.now() + delayMs;
+                                                                    showTimeoutId = setTimeout(function () {
+                                                                        if (hasSubmitted()) return;
+                                                                        var instance = bootstrap.Modal.getOrCreateInstance(modalElement);
+                                                                        instance.show();
+                                                                    }, delayMs);
+                                                                }
+
+                                                                // Block early attempts to show the modal before allowed time or after submit
+                                                                modalElement.addEventListener('show.bs.modal', function (event) {
+                                                                    if (hasSubmitted() || Date.now() < allowedAtTs) {
+                                                                        event.preventDefault();
+                                                                        // Ensure it will show at the next allowed window
+                                                                        if (!hasSubmitted()) {
+                                                                            var remaining = Math.max(0, allowedAtTs - Date.now());
+                                                                            scheduleModal(remaining);
+                                                                        }
+                                                                    }
+                                                                });
+
+                                                                // Reshow after close (only if not submitted) with 30s delay
+                                                                modalElement.addEventListener('hidden.bs.modal', function () {
+                                                                    if (!hasSubmitted()) scheduleModal(15000);
+                                                                });
+
+                                                                // Mark session as submitted on submit
+                                                                if (form) {
+                                                                    form.addEventListener('submit', function () {
+                                                                        try { sessionStorage.setItem(submittedKey, '1'); } catch (e) { }
+                                                                        clearScheduled();
+                                                                        // Let the normal submit flow happen; no reopen in this session
+                                                                    });
+                                                                }
+
+                                                                // Initial schedule: 30s after page load
+                                                                if (!hasSubmitted()) scheduleModal(15000);
+                                                            } catch (e) {
+                                                                // Fail silently; do not break the page if storage/bootstrap is unavailable
+                                                            }
+                                                        });
+                                                    </script>
+
+ 
+                                                    <div class="col-xs-12 col-md-12 mt-4">
+
+                                                        <div
+                                                            class="header_about_right_panel d-flex align-items-center p-3">
+                                                            <div class=" header_drop_img">
+                                                                <img src="images/experience.png" alt="">
+                                                            </div>
+                                                            <div class=" ms-3 ">
+                                                                <h2>2+</h2>
+                                                                <p class="tcolor m-0">Years Experience</p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-xs-12 col-md-12 mt-4">
+                                                        <div
+                                                            class="header_about_right_panel d-flex align-items-center p-3">
+                                                            <div class=" header_drop_img">
+                                                                <img src="images/clients.png" alt="">
+                                                            </div>
+                                                            <div class=" ms-3">
+                                                                <h2>1000+</h2>
+                                                                <p class="tcolor m-0">Happy Clients</p>
+
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-xs-12 col-md-12 mt-4">
+                                                        <div
+                                                            class="header_about_right_panel d-flex align-items-center mb-4 p-3">
+                                                            <div class=" header_drop_img">
+                                                                <img src="images/Launch-Project.png" alt="">
+                                                            </div>
+                                                            <div class=" ms-3">
+                                                                <h2>450+</h2>
+                                                                <p class="tcolor m-0">Launch Projects</p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+
+
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                        data-bs-target="#flush-collapseTwo" aria-expanded="false"
+                                        aria-controls="flush-collapseTwo">
+                                        Services
+                                    </button>
+                                </h2>
+                                <div id="flush-collapseTwo" class="accordion-collapse collapse"
+                                    data-bs-parent="#accordionFlushExample">
+                                    <div class="accordion-body">
+                                        <div class="row">
+                                            <div class="col-12 mobile_web_dev ">
+                                                <ul>
+                                                    <h4><a href="/website-development.html">Website Development</a></h4>
+                                                    <li><a href="/cakephp-development-services.html"> <i
+                                                                class="bi bi-caret-right-fill"></i> CakePhP
+                                                            Development</a></li>
+                                                    <li><a href="/codeignietor-development-services.html"> <i
+                                                                class="bi bi-caret-right-fill"></i> Codeigniter</a></li>
+                                                    <li><a href="/laravel-development-services.html"> <i
+                                                                class="bi bi-caret-right-fill"></i> Laravel</a></li>
+                                                    <li><a href="/web-designer-services.html"> <i
+                                                                class="bi bi-caret-right-fill"></i> Web Design</a></li>
+                                                    <li><a href="/it-consulting-services.html"> <i
+                                                                class="bi bi-caret-right-fill"></i> It Consulting</a>
+                                                    </li>
+                                                    <li><a href="/html5-development-services.html"> <i
+                                                                class="bi bi-caret-right-fill"></i> HTML 5
+                                                            Development</a></li>
+
+                                                </ul>
+                                            </div>
+                                            <div class="col-12 mobile_web_dev ">
+                                                <ul>
+                                                    <h4><a href="/software-development-services.html">Software
+                                                            Development</a></h4>
+                                                    <li><a href="/saas-development-services.html"> <i
+                                                                class="bi bi-caret-right-fill"></i> SAAS </a></li>
+                                                    <li><a href="/software-maintenance-services.html"> <i
+                                                                class="bi bi-caret-right-fill"></i> Software
+                                                            Maintenance</a></li>
+
+                                                </ul>
+                                            </div>
+                                            <div class="col-12 mobile_web_dev ">
+                                                <ul>
+                                                    <h4><a href="/mobile-app-development.html">Mobile App Development</a>
+                                                    </h4>
+                                                    <li><a href="/ios-app-development.html"> <i
+                                                                class="bi bi-caret-right-fill"></i> iOS </a></li>
+                                                    <li><a href="/android-app-development.html"> <i
+                                                                class="bi bi-caret-right-fill"></i> Android</a></li>
+                                                    <li><a href="/react-native-app-development.html"> <i
+                                                                class="bi bi-caret-right-fill"></i> React Native</a>
+                                                    </li>
+                                                    <li><a href="/flutter-app-development.html"> <i
+                                                                class="bi bi-caret-right-fill"></i> Flutter</a></li>
+
+                                                </ul>
+                                            </div>
+                                            <div class="col-12 mobile_web_dev ">
+                                                <ul>
+                                                    <h4><a href="/full-stack-development.html">Full Stack Development</a>
+                                                    </h4>
+                                                    <li><a href="/angular-js-development-services.html"> <i
+                                                                class="bi bi-caret-right-fill"></i>Angular Js</a></li>
+                                                    <li><a href="/node-js-development-services.html"> <i
+                                                                class="bi bi-caret-right-fill"></i> Node Js</a></li>
+                                                    <li><a href="/react-js-development-services.html"> <i
+                                                                class="bi bi-caret-right-fill"></i> React Js</a></li>
+                                                    <li><a href="/java-development-services.html"> <i
+                                                                class="bi bi-caret-right-fill"></i> Java</a></li>
+                                                    <li><a href="/php-development-services.html"> <i
+                                                                class="bi bi-caret-right-fill"></i>PhP Development</a>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                            <!-- <div class="col-12 mobile_web_dev ">
+                                            <ul>
+                                                <h4><a href="">Server Management</a></h4>
+                                                
+                                            </ul>
+                                        </div> -->
+                                            <div class="col-12 mobile_web_dev ">
+                                                <ul>
+                                                    <h4><a href="/digital-marketing-services.html">Digital Marketing
+                                                            Services</a></h4>
+                                                    <li><a href="/content-marketing-services.html"> <i
+                                                                class="bi bi-caret-right-fill"></i> Content Marketing
+                                                            Services</a></li>
+                                                    <li><a href="/smo-services.html"> <i
+                                                                class="bi bi-caret-right-fill"></i> SMO Services</a>
+                                                    </li>
+                                                    <li><a href="/seo-services.html"> <i
+                                                                class="bi bi-caret-right-fill"></i> SEO Services</a>
+                                                    </li>
+                                                    <li><a href="/smm-services.html"> <i
+                                                                class="bi bi-caret-right-fill"></i> SMM Services</a>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                        data-bs-target="#flush-collapseThree" aria-expanded="false"
+                                        aria-controls="flush-collapseThree">
+                                        Industries
+                                    </button>
+                                </h2>
+                                <div id="flush-collapseThree" class="accordion-collapse collapse"
+                                    data-bs-parent="#accordionFlushExample">
+                                    <div class="accordion-body">
+                                        <div class="row">
+                                            <div class="col-12 mobile_web_dev ">
+                                                <ul>
+                                                    <li><a href="/healthcare-app-development.html"> <i
+                                                                class="bi bi-caret-right-fill"></i> Healthcare</a></li>
+                                                    <li><a href="/education-app-development.html"> <i
+                                                                class="bi bi-caret-right-fill"></i> Education</a></li>
+
+                                                    <li><a href="/travel-hospitality-app-development.html"> <i
+                                                                class="bi bi-caret-right-fill"></i>Travel &
+                                                            Hospitality</a></li>
+                                                    <li><a href="/ecommerce-web-app-development.html"> <i
+                                                                class="bi bi-caret-right-fill"></i>
+                                                            E-Commerce</a></li>
+                                                    <li><a href="/logistics-software-development-company.html"> <i
+                                                                class="bi bi-caret-right-fill"></i>Logistics/Transportation</a>
+                                                    </li>
+                                                    <li><a href="/banking.html"> <i class="bi bi-caret-right-fill"></i>
+                                                            Banking</a></li>
+                                                    <li><a href="/startups.html"> <i class="bi bi-caret-right-fill"></i>
+                                                            Start-Ups</a></li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                        data-bs-target="#flush-collapseFour" aria-expanded="false"
+                                        aria-controls="flush-collapseFour">
+                                        Solutions
+                                    </button>
+                                </h2>
+                                <div id="flush-collapseFour" class="accordion-collapse collapse"
+                                    data-bs-parent="#accordionFlushExample">
+                                    <div class="accordion-body">
+                                        <div class="row">
+                                            <div class="col-12 mobile_web_dev ">
+                                                <ul>
+                                                    <h4><a href="#">Business Solutions</a></h4>
+                                                    <li><a href="/astrology-app-development.html"> <i
+                                                                class="bi bi-caret-right-fill"></i> Astrology </a></li>
+                                                    <li><a href="/dating-app-development.html"> <i
+                                                                class="bi bi-caret-right-fill"></i> Dating App</a></li>
+                                                    <li><a href="/fintech-app-development.html"> <i
+                                                                class="bi bi-caret-right-fill"></i>Fintech App</a></li>
+                                                    <li><a href="/video-streaming.html"> <i
+                                                                class="bi bi-caret-right-fill"></i> Video Streaming</a>
+                                                    </li>
+                                                    <li><a href="/contact-us.html"> <i
+                                                                class="bi bi-caret-right-fill"></i> Finance</a></li>
+                                                    <li><a href="/taxi-booking-app-development.html"> <i
+                                                                class="bi bi-caret-right-fill"></i> Taxi Booking App</a>
+                                                    </li>
+                                                    <li><a href="/car-rental-app-development.html"> <i
+                                                                class="bi bi-caret-right-fill"></i> Car Rental</a></li>
+                                                    <li><a href="/fitness-app-development.html"> <i
+                                                                class="bi bi-caret-right-fill"></i> Fitness</a></li>
+                                                    <li><a href="/fantasy-sports-app-development-company.html">
+                                                            <i class="bi bi-caret-right-fill"></i>Fantasy Sports App</a>
+                                                    </li>
+                                                    <li><a href="/gps-tracking.html"> <i
+                                                                class="bi bi-caret-right-fill"></i> GPS Tracking</a>
+                                                    </li>
+                                                    <li><a href="/tour-and-travel-app-development.html"> <i
+                                                                class="bi bi-caret-right-fill"></i> Tour & Travels</a>
+                                                    </li>
+                                                    <li><a href="/real-estate-app-development-services.html"> <i
+                                                                class="bi bi-caret-right-fill"></i> Real Estate</a></li>
+                                                    <li><a href="/cryptocurrency-app-development.html"> <i
+                                                                class="bi bi-caret-right-fill"></i>Cryptocurrency
+                                                            App</a>
+                                                    </li>
+                                                </ul>
+                                                <ul>
+                                                    <h4><a href="#">On Demand</a></h4>
+                                                    <!-- <li><a href="/fantasy-sports-app-development-company-in-india.html"> <i
+                                                                class="bi bi-caret-right-fill"></i>Fantasy App Development </a></li> -->
+                                                    <li><a href="/mlm-software-development.html"> <i
+                                                                class="bi bi-caret-right-fill"></i> MLM Software</a>
+                                                    </li>
+                                                    <li><a href="/fantasy-game-development-services.html"> <i
+                                                                class="bi bi-caret-right-fill"></i>Fantasy Game App </a>
+                                                    </li>
+
+                                                    <li><a href="/fantasy-cricket-app-development-company.html"> <i
+                                                                class="bi bi-caret-right-fill"></i>Fantasy Cricket App
+                                                            Development</a>
+                                                    </li>
+                                                    <li><a href="/grocery-app-development.html"> <i
+                                                                class="bi bi-caret-right-fill"></i>Grocery App</a>
+                                                    </li>
+                                                    <li><a href="/food-delivery-app-development.html"> <i
+                                                                class="bi bi-caret-right-fill"></i>Food Delivery App
+                                                            Development</a>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <div class="row">
+                                        <div class="col-12 mobile_web_dev ">
+                                            <ul>
+                                                <h4 class=" ms-1 p-2"><a href="/portfolio.html">Portfolio</a></h4>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </h2>
+                            </div>
+                            <!-- <div class=" mt-4">  <a href="contact-us.html" class="contact_bttn"> REQUEST QUOTE </a></div> -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Destop -->
+
+                <ul class="navbar-nav ">
+                    <li class="nav-item about_drop">
+                        <a class="nav-link man_nav_link" aria-current="page" href="#">ABOUT US
+                            <img class="navbararrow" src="/images/iconimages/navigation-bar.png" alt="">
+                        </a>
+                        <div class="about_us_drop p-3">
+                            <div class="row">
+                                <div class="col-12 ">
+                                    <ul class=" p-0">
+                                        <li class=" ">
+                                            <a class=" p-2 abt-links w-100 d-flex align-items-center gap-3"
+                                                href="/company.html">
+                                                <img src="/images/iconimages/favicon.png" alt="">
+                                                <span class=" d-flex flex-column ">
+                                                    COMPANY
+                                                    <p>A Fantasy It Company</p>
+                                                </span>
+                                            </a>
+
+
+                                        </li>
+                                        <li>
+                                            <a class=" p-2 abt-links w-100 d-flex align-items-center gap-3"
+                                                href="/career.html">
+                                                <img src="/images/iconimages/careers.png" alt="">
+                                                <span class=" d-flex flex-column">
+                                                    CAREER
+                                                    <p>Built your future with us</p>
+                                                </span>
+                                            </a>
+
+                                        </li>
+                                        <li>
+                                            <a class=" p-2 abt-links w-100 d-flex align-items-center gap-3"
+                                                href="/blog.html">
+                                                <img src="/images/iconimages/blogs.png" alt="">
+                                                <span>
+                                                    BLOGS
+                                                    <p>Insights That Inspire Growth </p>
+                                                </span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+
+                            </div>
+
+                        </div>
+                    </li>
+
+                    <li class="nav-item  actives ">
+                        <a class="nav-link  man_nav_link" href="#">SERVICES
+                            <img class="navbararrow" src="/images/iconimages/navigation-bar.png" alt="">
+                        </a>
+
+                        <div class="dropdown_menu">
+                            <!-- <ul id="service-list">
+
+                           </ul> -->
+                            <div class="container">
+                                <h3 class=" service_head">Our Services</h3>
+                                <div class="row " id="services">
+                                    <% services.data.map((item)=> { %>
+                                        <div class="col">
+                                            <div class="link_list_bg">
+                                                <b><a href="<%=item.path%>">
+                                                        <%= item.name %>
+                                                    </a></b>
+                                                <ul class=" mt-3">
+                                                    <% item.subService.map(subService=> { %>
+                                                        <li>
+                                                            <a class="d-flex align-items-center gap-2"
+                                                                href="/<%=subService.path%>">
+                                                                <span><img src="/<%=subService.image %>" alt=""></span>
+                                                                <p>
+                                                                    <%= subService.name %>
+                                                                </p>
+                                                            </a>
+                                                        </li>
+                                                        <% }) %>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                        <% }) %>
+                                </div>
+                            </div>
+
+
+
+                        </div>
+
+                    </li>
+
+                    <li class="nav-item mobile_industry indstr_drop">
+                        <a class="nav-link man_nav_link" href="#">INDUSTRIES
+                            <img class="navbararrow" src="/images/iconimages/navigation-bar.png" alt="">
+                        </a>
+                        <div class="dropdown_industry p-3">
+                            <div class="container">
+                                <div class="row">
+                                    <h3 class=" service_head">We Serv Industries</h3>
+                                    <div class="col-12 indstr_links">
+                                        <div id="industry-list-wrapper">
+                                            <% industry.data.forEach((item, index)=> { %>
+                                                <% if (index % 4===0) { %>
+                                                    <div class="indstr_links">
+                                                        <ul>
+                                                            <% } %>
+                                                                <li class="inner_box_item"
+                                                                    data-cover-image="<%= item.image %>">
+                                                                    <a class="d-flex align-items-center"
+                                                                        href="/<%= item.link %>">
+                                                                        <div class="inner_indstr_item">
+                                                                            <img src="<%= item.image %>"
+                                                                                alt="<%= item.title %>">
+                                                                        </div>
+                                                                        <%= item.title %>
+                                                                    </a>
+                                                                </li>
+                                                                <% if ((index % 4===3) || (index===industry.data.length
+                                                                    - 1)) { %>
+                                                        </ul>
+                                                    </div>
+                                                    <% } %>
+                                                        <% }) %>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                    </li>
+                    <li class="nav-item  trend_solutions ">
+                        <a class="nav-link  man_nav_link" href="#">TRENDING SOLUTIONS
+                            <img class="navbararrow" src="/images/iconimages/navigation-bar.png" alt="">
+                        </a>
+                        <div class="dropdown_trends">
+                            <div class="container">
+                                <span class=" service_head">Trending Solutions</span>
+                                <div class="row " id="solutions-container">
+                                    <% const businessSolution=solution.data.filter(item=> item.solutionCategory ===
+                                        "Business Solutions"); %>
+                                        <% businessSolution.map((item)=> { %>
+                                            <div class="col-md-4 p-2 align-items-stretch trends_link d-flex">
+                                                <ul>
+                                                    <li>
+                                                        <a class="d-flex align-items-center ast_sub_category gap-2 p-2"
+                                                            href="/<%= item.link %>">
+                                                            <div class="solution_link_img">
+                                                                <img src="/<%= item.image%>" alt="">
+                                                            </div>
+                                                            <div class="menu-bar">
+                                                                <span>
+                                                                    <%=item.title%>
+                                                                </span>
+                                                                <p>
+                                                                    <%= item.subCategory%>
+                                                                </p>
+                                                            </div>
+                                                        </a>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                            <%}) %>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+
+
+                    <li class="nav-item ">
+                        <a class="nav-link man_nav_link " href="/portfolio.html">PORTFOLIO</a>
+
+                    </li>
+
+
+                    <li class="nav-item solution_drop">
+                        <a class="nav-link man_nav_link" href="#">ON DEMAND
+                            <img class="navbararrow" src="/images/iconimages/navigation-bar.png" alt="">
+                        </a>
+                        <div class="dropdown_solution">
+                            <ul class=" p-0">
+                                <li>
+                                    <a class="d-flex align-items-center ast_sub_category gap-2 "
+                                        href="/mlm-software-development.html">
+                                        <div class="solution_link_img">
+                                            <img src="/images/mlm-icon.png" alt="">
+                                        </div>
+                                        <span>MLM Software </span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="d-flex align-items-center ast_sub_category gap-2 "
+                                        href="/fantasy-game-development-services.html">
+                                        <div class="solution_link_img">
+                                            <img src="/images/iconimages/sportsicon.webp" alt="">
+                                        </div>
+                                        <span>Fantasy Game App </span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="d-flex align-items-center ast_sub_category gap-2 "
+                                        href="/fantasy-cricket-app-development-company.html">
+                                        <div class="solution_link_img">
+                                            <img src="/images/iconimages/cricket-icon.png" alt="">
+                                        </div>
+                                        <span>Fantasy Cricket App </span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="d-flex align-items-center ast_sub_category gap-2 "
+                                        href="/grocery-app-development.html">
+                                        <div class="solution_link_img">
+                                            <img src="/images/iconimages/add-cart.png" alt="">
+                                        </div>
+                                        <span>Grocery App</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="d-flex align-items-center ast_sub_category gap-2 "
+                                        href="/food-delivery-app-development.html">
+                                        <div class="solution_link_img">
+                                            <img src="/images/food-app-images/food-delivery-app-icon.png" alt="">
+                                        </div>
+                                        <span>Food Delivery App</span>
+                                    </a>
+                                </li>
+                            </ul>
+
+                        </div>
+                    </li>
+                    <a href="/contact-us.html" class="contact_bttn"> REQUEST QUOTE </a>
+                </ul>
+
+
+
+
+
+
+        </div>
+        </nav>
+    </div>
+</div>
+</div>
+
+
+<div class="modal modal-lg" id="contactPopup" tabindex="-1" aria-labelledby="contactPopupLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content p-3"> 
+            <div class="modal-body mdl_bg">
+                <div class="row m-0">
+                    <div class="col-lg-6 d-none d-lg-block">
+                        <div class="left_side_win">
+                            <div class="directorDetails">
+                                <div class="owner_img_win">
+                                    <img src="/images/home-images/director-sir.webp" alt="">
+                                </div>
+                                <div class="owner_name_win">
+                                    <h3>Mr. Kapil Sharma</h3>
+                                    <p>Director</p>
+                                    <a class=" social_info" target="_blank" href="https://www.linkedin.com/in/sharmakapil-ks/"><span>Contact
+                                        on</span> LinkedIn <i class="bi bi-linkedin ms-3"></i></a>
+                                </div>                                
+                            </div>
+                            
+                            <div class="nextLeftpart">
+                                <div class="parag1">We’re Your One-Stop Digital Engineering Partner</div>
+                                <div class="parag2">As your end-to-end solution partner, we handle everything from strategy to support and growth, saving you the complexity of managing multiple contact points. Here’s how we get started.</div>
+                            </div>
+                            <div class="bottommarq">
+                                <div class="marquee_logo">
+                                    <div class="marquee-group">
+                                        <img src="/images/home-images/adani1.webp" alt="adani logo image">
+                                        <img src="/images/home-images/akamai1.webp" alt="akamai logo image">
+                                        <img src="/images/home-images/Samsung_Logo1.webp" alt="samsung logo image">
+                                        <img src="/images/home-images/casio1.webp" alt="casio logo image">
+                                        <img src="/images/home-images/Alcatel_logo1.webp" alt="alcate logo image">
+                                        <img src="/images/home-images/Hinduja1.webp" alt="hinduja logo image">
+                                        <img src="/images/home-images/Jio_True1.webp" alt="jio logo image">
+                                        <img src="/images/home-images/pepsi.webp" alt="pepsi logo image">
+                                    </div>
+                                    <div class="marquee-group ">
+                                        <img src="/images/home-images/adani1.webp" alt="adani logo image">
+                                        <img src="/images/home-images/akamai1.webp" alt="akamai logo image">
+                                        <img src="/images/home-images/Samsung_Logo1.webp" alt="samsung logo image">
+                                        <img src="/images/home-images/casio1.webp" alt="casio logo image">
+                                        <img src="/images/home-images/Alcatel_logo1.webp" alt="alcate logo image">
+                                        <img src="/images/home-images/Hinduja1.webp" alt="hinduja logo image">
+                                        <img src="/images/home-images/Jio_True1.webp" alt="jio logo image">
+                                        <img src="/images/home-images/pepsi.webp" alt="pepsi logo image">
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                        <!-- <div><img src="images/home-images/mail-image.webp" alt=""></div> -->
+                    </div>
+                    <div class="col-lg-6  modal_form_new">
+                        <p class="project_win">Share Your Project's Vision</p>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <form id="dino_modal_form" class="">
+                            <div class="row">
+                                <div class="col ">
+                                    <div class=" d-flex align-items-center form-control">
+                                        <i class="bi bi-person pe-1"></i>
+                                        <input type="text" placeholder="Full Name" name="name" class=" border-0 w-100">
+                                    </div>
+                                </div>
+                            </div>
+                            <input type="hidden" name="pagefrom" id="pagefrom" value="">
+                            <div class="row">
+                                <div class="col">
+                                    <div class=" d-flex align-items-center form-control">
+                                        <i class="bi bi-envelope-at pe-1"></i>
+                                        <input type="email" placeholder="E-Mail Address" name="email"
+                                            class=" border-0 w-100">
+                                    </div>
+                                </div>
+                            </div>
+                            <input type="text" placeholder="Subject" name="subject" class=" border-0 w-100"
+                                value="Subject" hidden>
+
+                            <div class="row">
+                                <div class="col">
+                                    <div class=" d-flex align-items-center form-control">
+                                        <!-- <i class="bi bi-telephone-plus pe-1"></i>
+                                        <input type="number" maxlength="10" placeholder="Mobile No." name="number"
+                                            oninput="javascript: if (this.value.length > this.maxLength) this.value = this.value.slice(0, this.maxLength);"
+                                            class=" border-0 w-100"> --> 
+                                                <input 
+                                                    id="mobileNumber"
+                                                    type="tel"
+                                                    name="number"
+                                                    class="w-100 border-0"
+                                                > 
+
+                                                <!-- Hidden input to store selected country code -->
+                                                <input type="hidden" name="country" id="countryCode">
+
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col">
+                                    <div class=" d-flex form-control">
+                                        <i class="bi bi-envelope pe-1"></i>
+                                        <textarea type="text" placeholder="Message" class=" border-0 w-100"
+                                            name="message" id=""></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="g-recaptcha" data-sitekey="6LdZdEErAAAAAHKdXzgbTMUfVgWXt0NFg6FRDIHD"></div>
+                            <div class="modal-footer">
+                                <button type="submit" class="btn ">SUBMIT</button>
+                            </div>
+                            <div class="safeWindowText">
+                                <img src="/assets/img/safe.png" alt="">
+                                 <span>Your Information will be safe with us</span>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<style>
+    #contactPopup .modal-content {
+        background-color: transparent !important;
+        border: 0px !important;
+    }
+    .iti input.iti__tel-input, .iti input.iti__tel-input[type=text], .iti input.iti__tel-input[type=tel]{
+        outline: none !important;
+    }
+</style>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@25.12.5/build/css/intlTelInput.css">
+<script src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.12.5/build/js/intlTelInput.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", async function () {
+    const input = document.querySelector("#mobileNumber");
+
+    // Initialize intl-tel-input
+    const iti = window.intlTelInput(input, {
+        initialCountry: "in",
+        strictMode: true,
+        separateDialCode: true,
+        preferredCountries: ["in", "us", "gb", "by", "ae", "au"],
+        nationalMode: false,
+        formatAsYouType: true,
+        autoPlaceholder: "polite",
+        placeholderNumberType: "MOBILE",
+        loadUtils: () =>
+            import("https://cdn.jsdelivr.net/npm/intl-tel-input@25.12.5/build/js/utils.js"),
+    });
+
+    // Update hidden country code
+    function updateCode() {
+        const data = iti.getSelectedCountryData();
+        document.getElementById("countryCode").value = "+" + data.dialCode;
+    }
+
+    input.addEventListener("countrychange", updateCode);
+    input.addEventListener("input", function() {
+        // Store the phone number value
+        this.value = this.value;
+    });
+    updateCode();
+
+    // Store value on form submit
+    document.getElementById("dino_modal_form").addEventListener("submit", function(e) {
+        const phoneValue = input.value;
+        if (!phoneValue) {
+            e.preventDefault();
+            alert("Please enter a mobile number");
+        }
+    });
+});
+</script>
+
+
+
+<script>
+document.addEventListener("DOMContentLoaded", async function () {
+    const inputContact = document.querySelector("#mobileNumberContact");
+
+    // Initialize intl-tel-input
+    const iti = window.intlTelInput(inputContact, {
+        initialCountry: "in",
+        strictMode: true,
+        separateDialCode: true,
+        preferredCountries: ["in", "us", "gb", "by", "ae", "au"],
+        nationalMode: false,
+        formatAsYouType: true,
+        autoPlaceholder: "polite",
+        placeholderNumberType: "MOBILE",
+        loadUtils: () =>
+            import("https://cdn.jsdelivr.net/npm/intl-tel-input@25.12.5/build/js/utils.js"),
+    });
+
+    // Update hidden country code
+    function updateCode() {
+        const dataContact = iti.getSelectedCountryData();
+        document.getElementById("countryCodeContact").value = "+" + dataContact.dialCode;
+    }
+
+    inputContact.addEventListener("countrychange", updateCode);
+    inputContact.addEventListener("input", function() {
+        // Store the phone number value
+        this.value = this.value;
+    });
+    updateCode();
+
+    // Store value on form submit
+    document.getElementById("dino_modal_form").addEventListener("submit", function(e) {
+        const phoneValueContact = inputContact.value;
+        if (!phoneValueContact) {
+            e.preventDefault();
+            alert("Please enter a mobile number");
+        }
+    });
+});
+</script>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", async function () {
+    const inputFooter = document.querySelector("#mobileNumberFooter");
+
+    // Initialize intl-tel-input
+    const iti = window.intlTelInput(inputFooter, {
+        initialCountry: "in",
+        strictMode: true,
+        separateDialCode: true,
+        preferredCountries: ["in", "us", "gb", "by", "ae", "au"],
+        nationalMode: false,
+        formatAsYouType: true,
+        autoPlaceholder: "polite",
+        placeholderNumberType: "MOBILE",
+        loadUtils: () =>
+            import("https://cdn.jsdelivr.net/npm/intl-tel-input@25.12.5/build/js/utils.js"),
+    });
+
+    // Update hidden country code
+    function updateCode() {
+        const dataFooter = iti.getSelectedCountryData();
+        document.getElementById("countryCodeFooter").value = "+" + dataFooter.dialCode;
+    }
+
+    inputFooter.addEventListener("countrychange", updateCode);
+    inputFooter.addEventListener("input", function() {
+        // Store the phone number value
+        this.value = this.value;
+    });
+    updateCode();
+
+    // Store value on form submit
+    document.getElementById("dino_modal_form").addEventListener("submit", function(e) {
+        const phoneValueFooter = inputFooter.value;
+        if (!phoneValueFooter) {
+            e.preventDefault();
+            alert("Please enter a mobile number");
+        }
+    });
+});
+</script>

@@ -1,0 +1,137 @@
+<%- include("../../partials/head") %>
+<%- include("../../partials/bodyStartWithNavBar/") %>
+<%- include("../../partials/sideNav") %>
+
+<div id="layoutSidenav_content">
+    <main>
+        <div class="page-header pb-10 page-header-dark bg-info">
+            <div class="container-fluid">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <div class="page-header-content">
+                            <h1 class="page-header-title fs-md-35 fs-20">
+                                <div class="page-header-icon"><i class="fad fa-wallet text-white"></i></div>
+                                <span class="text-capitalize">Employee Allowance</span>
+                            </h1>
+                            <div class="page-header-subtitle fs-md-19 fs-14 text-capitalize">
+                                Edit Allowance Request
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <a href="/view-allowance-page" class="btn btn-sm btn-light font-weight-bold text-uppercase text-primary">
+                            <i class="fas fa-arrow-left mr-1"></i> Back to List
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="container-fluid mt-n10">
+            <div class="row">
+                <div class="col-lg-8 col-md-10 col-12 mx-auto">
+                    <div class="card shadow-lg border-0 rounded-lg">
+                        <div class="card-header bg-white py-3">
+                            <h5 class="m-0 font-weight-bold text-primary">Edit Allowance Amount</h5>
+                        </div>
+                        <div class="card-body p-4">
+                            <!-- Employee Info Summary -->
+                            <div class="bg-light rounded p-3 mb-4 d-flex align-items-center">
+                                <div class="avatar avatar-xl mr-3">
+                                    <% if (allowance.employeeId?.image) { %>
+                                        <img class="avatar-img img-fluid rounded-circle" src="<%= imageURL %><%= allowance.employeeId.image %>" alt="Employee">
+                                    <% } else { %>
+                                        <div class="avatar-title rounded-circle bg-primary-soft text-primary font-weight-bold">
+                                            <%= allowance.employeeId?.name.charAt(0) %>
+                                        </div>
+                                    <% } %>
+                                </div>
+                                <div>
+                                    <h6 class="mb-1 font-weight-bold text-dark"><%= allowance.employeeId?.name %></h6>
+                                    <div class="small text-muted mb-1">
+                                        <i class="far fa-id-badge mr-1"></i> <%= allowance.employeeId?.employeeId %>
+                                    </div>
+                                    <div class="small text-muted">
+                                        <i class="far fa-briefcase mr-1"></i> <%= allowance.employeeId?.designation %>
+                                    </div>
+                                </div>
+                                <div class="ml-auto text-right">
+                                    <div class="badge badge-primary-soft text-primary badge-pill px-3 py-2">
+                                        Applied: <%= new Date(allowance.date).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }) %>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <form action="/update-allowance-data/<%= allowance._id %>" method="POST">
+                                <div class="row">
+                                    <!-- Amount Field (Editable) -->
+                                    <div class="col-md-6 col-12 mb-4">
+                                        <label class="small mb-1 font-weight-bold text-dark" for="amount">Allowance Amount (₹) <span class="text-danger">*</span></label>
+                                        <div class="input-group input-group-joined">
+                                            <div class="input-group-prepend">
+                                                <span class="input-group-text text-primary font-weight-bold">₹</span>
+                                            </div>
+                                            <input class="form-control" id="amount" name="amount" type="number" placeholder="Enter amount" value="<%= allowance.amount %>" required min="1">
+                                        </div>
+                                        <small class="form-text text-muted">Only the amount can be modified by the admin.</small>
+                                    </div>
+
+                                    <!-- Date Field (Read-only) -->
+                                    <div class="col-md-6 col-12 mb-4">
+                                        <label class="small mb-1 font-weight-bold text-muted">Date of Allowance</label>
+                                        <input class="form-control bg-light" type="text" value="<%= new Date(allowance.date).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }) %>" disabled>
+                                    </div>
+
+                                    <!-- Description Field (Read-only) -->
+                                    <div class="col-12 mb-4">
+                                        <label class="small mb-1 font-weight-bold text-muted">Description</label>
+                                        <textarea class="form-control bg-light" rows="3" disabled><%= allowance.description %></textarea>
+                                        <small class="form-text text-muted">Employee's original description cannot be edited.</small>
+                                    </div>
+
+                                    <!-- Status (Read-only) -->
+                                    <div class="col-md-6 col-12 mb-4">
+                                        <label class="small mb-1 font-weight-bold text-muted">Current Status</label>
+                                        <div>
+                                            <% if (allowance.status === 'pending') { %>
+                                                <span class="badge badge-warning text-dark px-3 py-2"><i class="fas fa-clock mr-1"></i> Pending Approval</span>
+                                            <% } else if (allowance.status === 'approved') { %>
+                                                <span class="badge badge-success px-3 py-2"><i class="fas fa-check mr-1"></i> Approved</span>
+                                            <% } else { %>
+                                                <span class="badge badge-danger px-3 py-2"><i class="fas fa-times mr-1"></i> Rejected</span>
+                                            <% } %>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <hr class="my-4">
+
+                                <div class="d-flex align-items-center justify-content-between mt-4">
+                                    <a class="btn btn-light text-primary font-weight-bold" href="/view-allowance-page">Cancel</a>
+                                    <button class="btn btn-primary font-weight-bold px-4" type="submit">
+                                        <i class="fas fa-save mr-1"></i> Update Amount
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <%- include("../../partials/alertMsg") %>
+    <%- include("../../partials/footer") %>
+</div>
+
+<script>
+    $(window).on('load', function () {
+        $('#preloader_admin').hide();
+    });
+
+    document.querySelectorAll('input[type="number"]').forEach(function(input) {
+    input.addEventListener('wheel', function(e) {
+        e.preventDefault();
+    }, { passive: false });
+});
+</script>

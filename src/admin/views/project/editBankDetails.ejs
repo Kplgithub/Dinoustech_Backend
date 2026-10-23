@@ -1,0 +1,136 @@
+<%- include("../../partials/head") %>
+<%- include("../../partials/bodyStartWithNavBar") %>
+<%- include("../../partials/sideNav") %>
+<%- include("../../partials/alertMsg") %>
+
+<div id="layoutSidenav_content">
+  <main>
+
+    <div class="page-header pb-10 page-header-dark bg-info">
+      <div class="container-fluid">
+        <div class="row align-items-center">
+          <div class="col">
+            <div class="page-header-content">
+              <h1 class="page-header-title fs-md-35 fs-20">
+                <div class="page-header-icon">
+                  <i class="fad fa-university text-white"></i>
+                </div>
+                <span class="text-capitalize">Edit Bank Details</span>
+              </h1>
+            </div>
+          </div>
+          <div class="col-auto mb-md-0 mb-3">
+            <a href="/view_bank_details"
+               class="btn btn-sm btn-light text-uppercase">
+              <i class="fad fa-eye"></i>&nbsp;View All
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="container-fluid mt-n10">
+      <div class="card">
+        <div class="card-header">Bank Account Details</div>
+
+        <form action="/update_bank_details/<%= bank._id %>"
+              method="post"
+              class="card-body"
+              autocomplete="off">
+
+          <div class="sbp-preview">
+            <div class="sbp-preview-content">
+              <div class="row mx-0">
+
+                <div class="col-md-6">
+                  <div class="form-group my-3">
+                    <label class="text-bold">Account Type*</label>
+                    <select class="form-control form-control-solid"
+                            name="account_type" required>
+                      <option value="">Select</option>
+                      <option value="Business" <%= bank.account_type === 'Business' ? 'selected' : '' %>>Business</option>
+                      <option value="Personal" <%= bank.account_type === 'Personal' ? 'selected' : '' %>>Personal</option>
+                      <option value="Corporate" <%= bank.account_type === 'Corporate' ? 'selected' : '' %>>Corporate</option>
+                      <option value="Savings" <%= bank.account_type === 'Savings' ? 'selected' : '' %>>Savings</option>
+                      <option value="Current" <%= bank.account_type === 'Current' ? 'selected' : '' %>>Current</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="form-group my-3">
+                    <label class="text-bold">Account Holder Name*</label>
+                    <input class="form-control form-control-solid"
+                           name="account_holder_name"
+                           value="<%= bank.account_holder_name %>"
+                           required>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="form-group my-3">
+                    <label class="text-bold">Account Number*</label>
+                    <input class="form-control form-control-solid"
+                           name="account_number"
+                           value="<%= bank.account_number %>"
+                           required>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="form-group my-3">
+                    <label class="text-bold">Bank Name*</label>
+                    <input class="form-control form-control-solid"
+                           name="bank_name"
+                           value="<%= bank.bank_name %>"
+                           required>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="form-group my-3">
+                    <label class="text-bold">Branch Name*</label>
+                    <input class="form-control form-control-solid"
+                           name="branch_name"
+                           value="<%= bank.branch_name %>"
+                           required>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="form-group my-3">
+                    <label class="text-bold">IFSC Code*</label>
+                    <input class="form-control form-control-solid"
+                           name="ifsc_code"
+                           value="<%= bank.ifsc_code %>"
+                           required>
+                  </div>
+                </div>
+
+                <div class="col-12 text-right mt-4">
+                  <button class="btn btn-sm btn-success text-uppercase">
+                    <i class="far fa-check-circle"></i>&nbsp;Update Bank Details
+                  </button>
+                  <a href="/view_bank_details"
+                     class="btn btn-sm btn-secondary text-uppercase ml-2">
+                    Cancel
+                  </a>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <%- include("../../partials/footer") %>
+</div>
+
+<script>
+$(window).on('load', function () {
+  $('#preloader_admin').hide();
+});
+</script>

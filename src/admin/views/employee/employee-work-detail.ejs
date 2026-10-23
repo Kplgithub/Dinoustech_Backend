@@ -1,0 +1,240 @@
+<%- include("../../partials/head") %>
+<%- include("../../partials/bodyStartWithNavBar") %>
+<%- include("../../partials/sideNav") %>
+<%- include("../../partials/alertMsg") %>
+
+<div id="layoutSidenav_content">
+<main>
+
+<!-- HEADER -->
+<div class="page-header pt-4 pb-5" style="background: linear-gradient(135deg, #1a3c6e 0%, #2563ae 100%);">
+  <div class="container-fluid d-flex justify-content-between align-items-center">
+    
+    <div class="d-flex align-items-center">
+      <div class="mr-3 p-2 rounded" style="background:rgba(255,255,255,0.15);">
+        <i class="fas fa-user fa-lg text-white"></i>
+      </div>
+      <div>
+        <h4 class="mb-0 text-white font-weight-bold">
+          <%= employee?.name || "Employee" %>
+        </h4>
+        <small style="color:rgba(255,255,255,0.75);">
+          Detailed Work Logs & Activity
+        </small>
+      </div>
+    </div>
+
+    <a href="/employee-work-status" class="btn btn-light btn-sm">
+      <i class="fas fa-arrow-left mr-1"></i> Back
+    </a>
+
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="container-fluid" style="margin-top:-30px;">
+  <div class="row">
+
+    <div class="col-md-4 mb-3">
+      <div class="card shadow-sm border-0">
+        <div class="card-body">
+          <div class="text-muted small text-uppercase">Total Hours</div>
+          <div class="h4 font-weight-bold" id="totalHours">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+      <div class="card shadow-sm border-0">
+        <div class="card-body">
+          <div class="text-muted small text-uppercase">Total Logs</div>
+          <div class="h4 font-weight-bold" id="totalLogs">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+      <div class="card shadow-sm border-0">
+        <div class="card-body">
+          <div class="text-muted small text-uppercase">Projects Worked</div>
+          <div class="h4 font-weight-bold" id="totalProjects">—</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- FILTER -->
+<div class="container-fluid">
+  <div class="card shadow-sm border-0 mb-3">
+    <div class="card-body py-3">
+      <div class="row align-items-end">
+
+        <div class="col-md-3">
+          <label class="small text-muted text-uppercase">From Date</label>
+          <input type="date" id="fromDate" class="form-control form-control-sm">
+        </div>
+
+        <div class="col-md-3">
+          <label class="small text-muted text-uppercase">To Date</label>
+          <input type="date" id="toDate" class="form-control form-control-sm">
+        </div>
+
+        <div class="col-md-4 mt-2">
+          <button class="btn btn-primary btn-sm px-4 mr-2" id="applyFilter">
+            <i class="fas fa-filter mr-1"></i> Apply
+          </button>
+          <button class="btn btn-outline-secondary btn-sm px-3" id="clearFilter">
+            Clear
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TABLE -->
+<div class="container-fluid mb-4">
+  <div class="card shadow-sm border-0">
+
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+      <span class="font-weight-bold">
+        <i class="fas fa-table mr-2 text-primary"></i> Work Logs
+      </span>
+      <span id="recordCount" class="badge badge-primary px-3 py-2"></span>
+    </div>
+
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0" id="detailTable">
+          <thead style="background:#f0f4ff;">
+            <tr>
+              <th>#</th>
+              <th>Date</th>
+              <th>Project</th>
+              <th>Hours</th>
+              <th>Description</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</main>
+<%- include("../../partials/footer") %>
+</div>
+
+<style>
+  #detailTable tbody tr:hover { background:#f5f8ff; }
+
+  .status-done {
+    background:#e6f4ea;
+    color:#1e5c2e;
+    padding:3px 10px;
+    border-radius:20px;
+    font-size:12px;
+  }
+
+  .status-progress {
+    background:#fff3e0;
+    color:#7c3e00;
+    padding:3px 10px;
+    border-radius:20px;
+    font-size:12px;
+  }
+
+  .hours-chip {
+    background:#e8f0fe;
+    color:#1a3c6e;
+    padding:4px 10px;
+    border-radius:20px;
+    font-weight:600;
+  }
+</style>
+
+<script>
+$(document).ready(function () {
+
+  const employeeId = "<%= employee?._id || employeeId %>";
+  let table;
+
+  function loadTable(from = "", to = "") {
+
+    if (table) {
+      table.destroy();
+      $("#detailTable tbody").empty();
+    }
+
+    table = $('#detailTable').DataTable({
+        searching: false,
+      ajax: {
+        url: `/employee-work-status-detail-data/${employeeId}?from=${from}&to=${to}`,
+        dataSrc: function (json) {
+
+          let totalHours = 0;
+          let projects = new Set();
+
+          json.data.forEach(d => {
+            totalHours += d.hoursSpent;
+            projects.add(d.projectName);
+          });
+
+          $("#totalHours").text(totalHours + " hrs");
+          $("#totalLogs").text(json.data.length);
+          $("#totalProjects").text(projects.size);
+          $("#recordCount").text(json.data.length + " Logs");
+
+          return json.data;
+        }
+      },
+
+      columns: [
+        { data: "count" },
+        { 
+          data: "date",
+          render: d => `<span class="text-muted">${d || "-"}</span>`
+        },
+        { data: "projectName" },
+        {
+          data: "hoursSpent",
+          render: d => `<span class="hours-chip">${d} hrs</span>`
+        },
+        { data: "description" },
+        {
+          data: "status",
+          render: d => d === "completed"
+            ? `<span class="status-done">Completed</span>`
+            : `<span class="status-progress">In Progress</span>`
+        }
+      ]
+    });
+  }
+
+  loadTable();
+
+  $("#applyFilter").click(function () {
+    const from = $("#fromDate").val();
+    const to = $("#toDate").val();
+
+    if (from && to && from > to) {
+      alert("Invalid date range");
+      return;
+    }
+
+    loadTable(from, to);
+  });
+
+  $("#clearFilter").click(function () {
+    $("#fromDate, #toDate").val("");
+    loadTable();
+  });
+
+});
+</script>
