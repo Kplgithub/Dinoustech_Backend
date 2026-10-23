@@ -178,6 +178,7 @@ input:checked + .slider:before {
                         <input type="checkbox" class="status-toggle" data-title="${row.title}" ${checked}>
                         <span class="slider round"></span>
                       </label>
+                      <div class="fs-12">${checked ? "Published" : "Draft"}</div>
                     `;
                   },
                   orderable: false
