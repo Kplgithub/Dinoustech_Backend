@@ -113,8 +113,6 @@ input:checked + .slider:before {
                     id="viewSideBanner" width="100%" cellspacing="0">
                     <thead>
                       <tr>
-                        <th>Sno.</th>
-                        <th>Status</th>
                         <th>title</th>
                         <th>Description</th>
                         <th>Image</th>
@@ -126,8 +124,6 @@ input:checked + .slider:before {
                     </thead>
                     <tfoot>
                       <tr>
-                        <th>Sno.</th>
-                        <th>Status</th>
                         <th>title</th>
                         <th>Description</th>
                         <th>Image</th>
@@ -151,6 +147,8 @@ input:checked + .slider:before {
 
               var table = $('#viewSideBanner').DataTable({
                 searching: true,
+                // Keep the server's order (newest blog first)
+                order: [],
                 dom: 'lrtip',
                 language: {
                 zeroRecords: "No records to display",
@@ -168,21 +166,6 @@ input:checked + .slider:before {
                 [10, 25, 50, 100, 1000, 10000]
                 ],
                 columns: [
-                { data: "newcount" },
-                {
-                  data: "status",
-                  render: function (data, type, row) { 
-                    const checked = (data === true || data === "checked") ? "checked" : "";
-                    return `
-                      <label class="switch">
-                        <input type="checkbox" class="status-toggle" data-title="${row.title}" ${checked}>
-                        <span class="slider round"></span>
-                      </label>
-                      <div class="fs-12">${checked ? "Published" : "Draft"}</div>
-                    `;
-                  },
-                  orderable: false
-                }, 
                 { data: "title" },
                 { data: "description" },
                 { data: "image" },

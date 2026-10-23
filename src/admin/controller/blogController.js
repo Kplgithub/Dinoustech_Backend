@@ -109,6 +109,7 @@ class pointController {
         let data = [];
         let count = 1;
         blogModel.find(conditions)
+          .sort({ _id: -1 })
           .skip(Number(start) ? Number(start) : "")
           .limit(Number(limit1) ? Number(limit1) : "")
           .exec((err, rows1) => {

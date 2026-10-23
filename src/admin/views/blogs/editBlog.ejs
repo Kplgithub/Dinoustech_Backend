@@ -171,17 +171,13 @@ input:checked + .slider:before {
                               <% }) %>
                           </select>
                         </div>
-                        <div style="display: flex;align-items: center;">
-                          <label class="control-label text-bold" style="margin-right: 20px;">Status</label>
-                          <% if (data.status === 'checked') { %>
-                            <span class="badge badge-success">Published</span>
-                          <% } else { %>
-                            <span class="badge badge-secondary">Draft</span>
-                          <% } %>
+                        <div class="form-group my-3">
+                          <label for="blogStatus" class="control-label text-bold">Publish / Draft*</label>
+                          <select name="status" id="blogStatus" class="form-control form-control-solid">
+                            <option value="false" <%= data.status === 'checked' ? '' : 'selected' %>>Draft (not live)</option>
+                            <option value="true" <%= data.status === 'checked' ? 'selected' : '' %>>Publish (live on website)</option>
+                          </select>
                         </div>
-                        <!-- Set by the Save as Draft / Publish buttons below -->
-                        <input type="hidden" name="status" id="blogStatus"
-                          value="<%= data.status === 'checked' ? 'true' : 'false' %>">
                       </div>
 
                       <div class="col-md col-sm-4 col-6">
@@ -253,12 +249,8 @@ input:checked + .slider:before {
                       </div>
 
                       <div class="col-12 text-right mt-4 mb-2">
-                        <button class="btn btn-sm btn-secondary text-uppercase" type="submit"
-                          onclick="document.getElementById('blogStatus').value='false'"><i
-                            class="far fa-save"></i>&nbsp;Save as Draft</button>
-                        <button class="btn btn-sm btn-success text-uppercase" type="submit"
-                          onclick="document.getElementById('blogStatus').value='true'"><i
-                            class="far fa-check-circle"></i>&nbsp;Publish</button>
+                        <button class="btn btn-sm btn-success text-uppercase" type="submit"><i
+                            class="far fa-check-circle"></i>&nbsp;Save</button>
                       </div>
                     </div>
                   </div>
