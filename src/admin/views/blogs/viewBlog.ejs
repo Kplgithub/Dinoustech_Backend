@@ -145,6 +145,11 @@ input:checked + .slider:before {
               $(document).ready(function () {
               $.fn.dataTable.ext.errMode = 'none';
 
+              // Let long text wrap so every column fits on screen
+              function wrapCell(data) {
+                return `<div style="white-space: normal; min-width: 200px; max-width: 320px; text-align: left;">${data || ""}</div>`;
+              }
+
               var table = $('#viewSideBanner').DataTable({
                 searching: true,
                 // Keep the server's order (newest blog first)
@@ -166,8 +171,8 @@ input:checked + .slider:before {
                 [10, 25, 50, 100, 1000, 10000]
                 ],
                 columns: [
-                { data: "title" },
-                { data: "description" },
+                { data: "title", render: wrapCell },
+                { data: "description", render: wrapCell },
                 { data: "image" },
                 { data: "category" },
                 { data: "author" },
