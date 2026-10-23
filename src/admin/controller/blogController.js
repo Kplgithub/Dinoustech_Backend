@@ -3,6 +3,21 @@ const mongoose = require("mongoose");
 const blogModel = require("../../models/blogModel");
 const constent = require("../../config/const_credential")
 const Redis = require('../../utils/redis');
+
+// Short plain-text preview of a blog's HTML description for the admin list
+function descriptionExcerpt(html, maxLength = 120) {
+  const text = String(html || "")
+    .replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/\s+/g, " ")
+    .trim();
+  const short = text.length > maxLength ? text.slice(0, maxLength).trim() + "..." : text;
+  return short.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
 class pointController {
   constructor() {
     return {
@@ -121,7 +136,7 @@ class pointController {
                 newcount: `${newcount}`,
                 status: doc.status,
                 title: doc.title,
-                description: doc.description,
+                description: descriptionExcerpt(doc.description),
                 image: `${doc.image
                   ? `<img src="/${doc.image}" class="w-80px h-80px rounded-10 shadow border border-primary">`
                   : ""

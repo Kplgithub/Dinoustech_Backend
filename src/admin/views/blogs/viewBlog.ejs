@@ -113,6 +113,7 @@ input:checked + .slider:before {
                     id="viewSideBanner" width="100%" cellspacing="0">
                     <thead>
                       <tr>
+                        <th>Status</th>
                         <th>title</th>
                         <th>Description</th>
                         <th>Image</th>
@@ -124,6 +125,7 @@ input:checked + .slider:before {
                     </thead>
                     <tfoot>
                       <tr>
+                        <th>Status</th>
                         <th>title</th>
                         <th>Description</th>
                         <th>Image</th>
@@ -144,6 +146,11 @@ input:checked + .slider:before {
             <script type="text/javascript">
               $(document).ready(function () {
               $.fn.dataTable.ext.errMode = 'none';
+
+              // Let long text wrap so every column fits on screen
+              function wrapCell(data) {
+                return `<div style="white-space: normal; min-width: 200px; max-width: 320px; text-align: left;">${data || ""}</div>`;
+              }
 
               var table = $('#viewSideBanner').DataTable({
                 searching: true,
@@ -166,8 +173,21 @@ input:checked + .slider:before {
                 [10, 25, 50, 100, 1000, 10000]
                 ],
                 columns: [
-                { data: "title" },
-                { data: "description" },
+                {
+                  data: "status",
+                  render: function (data, type, row) { 
+                    const checked = (data === true || data === "checked") ? "checked" : "";
+                    return `
+                      <label class="switch">
+                        <input type="checkbox" class="status-toggle" data-title="${row.title}" ${checked}>
+                        <span class="slider round"></span>
+                      </label>
+                    `;
+                  },
+                  orderable: false
+                }, 
+                { data: "title", render: wrapCell },
+                { data: "description", render: wrapCell },
                 { data: "image" },
                 { data: "category" },
                 { data: "author" },
