@@ -113,6 +113,7 @@ input:checked + .slider:before {
                     id="viewSideBanner" width="100%" cellspacing="0">
                     <thead>
                       <tr>
+                        <th>Status</th>
                         <th>title</th>
                         <th>Description</th>
                         <th>Image</th>
@@ -124,6 +125,7 @@ input:checked + .slider:before {
                     </thead>
                     <tfoot>
                       <tr>
+                        <th>Status</th>
                         <th>title</th>
                         <th>Description</th>
                         <th>Image</th>
@@ -171,6 +173,19 @@ input:checked + .slider:before {
                 [10, 25, 50, 100, 1000, 10000]
                 ],
                 columns: [
+                {
+                  data: "status",
+                  render: function (data, type, row) { 
+                    const checked = (data === true || data === "checked") ? "checked" : "";
+                    return `
+                      <label class="switch">
+                        <input type="checkbox" class="status-toggle" data-title="${row.title}" ${checked}>
+                        <span class="slider round"></span>
+                      </label>
+                    `;
+                  },
+                  orderable: false
+                }, 
                 { data: "title", render: wrapCell },
                 { data: "description", render: wrapCell },
                 { data: "image" },
