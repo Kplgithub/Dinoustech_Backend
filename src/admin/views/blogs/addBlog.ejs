@@ -167,8 +167,13 @@ input:checked + .slider:before {
                               <% }) %>
                           </select>
                         </div>
-                        <!-- Set by the Save as Draft / Publish buttons below -->
-                        <input type="hidden" name="status" id="blogStatus" value="false">
+                        <div class="form-group my-3">
+                          <label for="blogStatus" class="control-label text-bold">Publish / Draft*</label>
+                          <select name="status" id="blogStatus" class="form-control form-control-solid">
+                            <option value="false" selected>Draft (not live)</option>
+                            <option value="true">Publish (live on website)</option>
+                          </select>
+                        </div>
                       </div>
 
                       <div class="col-md col-sm-4 col-6">
@@ -237,12 +242,8 @@ input:checked + .slider:before {
                             name="schedule" type="datetime-local" required autocomplete="off">
                         </div>
                       </div> -->
-                        <button class="btn btn-sm btn-secondary text-uppercase" type="submit"
-                          onclick="document.getElementById('blogStatus').value='false'"><i
-                            class="far fa-save"></i>&nbsp;Save as Draft</button>
-                        <button class="btn btn-sm btn-success text-uppercase" type="submit"
-                          onclick="document.getElementById('blogStatus').value='true'"><i
-                            class="far fa-check-circle"></i>&nbsp;Publish</button>
+                        <button class="btn btn-sm btn-success text-uppercase" type="submit"><i
+                            class="far fa-check-circle"></i>&nbsp;Save</button>
                       </div>
                     </div>
                   </div>
