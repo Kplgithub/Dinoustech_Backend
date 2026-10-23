@@ -299,75 +299,86 @@ class pageController {
 
 
     async updateBlogs(req, res, next) {
+        try {
+            let data = []
+            if (req.query?.category) {
+                if (req.query?.category == 'Services') {
+                    data = await servicesModel.findOneAndUpdate({
+                        _id: req.query?.pageId
+                    }, {
+                        blogs: req.body?.blogs
+                    })
 
-        let data = []
-        if (req.query?.category) {
-            if (req.query?.category == 'Services') {
-                data = await servicesModel.findOneAndUpdate({
-                    _id: req.query?.pageId
-                }, {
-                    blogs: req.body?.blogs
-                })
-
+                }
+                if (req.query?.category == 'Solutions') {
+                    data = await solutionModel.findOneAndUpdate({
+                        _id: req.query?.pageId
+                    }, {
+                        blogs: req.body?.blogs
+                    });
+                }
+                if (req.query?.category == 'Industries') {
+                    data = await IndustriesModel.findOneAndUpdate({
+                        _id: req.query?.pageId
+                    }, {
+                        blogs: req.body?.blogs
+                    })
+                }
             }
-            if (req.query?.category == 'Solutions') {
-                data = await solutionModel.findOneAndUpdate({
-                    _id: req.query?.pageId
-                }, {
-                    blogs: req.body?.blogs
-                });
+            await flushAll()
+            if (data) {
+                req.flash("success", "Blogs updated successfully");
+            } else {
+                req.flash("error", "Something went wrong please try again");
             }
-            if (req.query?.category == 'Industries') {
-                data = await IndustriesModel.findOneAndUpdate({
-                    _id: req.query?.pageId
-                }, {
-                    blogs: req.body?.blogs
-                })
-            }
-        }
-        await flushAll()
-        if (data) {
-            req.flash("success", "Blogs updated successfully");
-        } else {
+            return res.redirect("/blog-manager?category=" + req.query?.category + "&pageId=" + req.query?.pageId);
+        } catch (error) {
+            console.log(error);
             req.flash("error", "Something went wrong please try again");
+            return res.redirect("/blog-manager");
         }
-        return res.redirect("/blog-manager?category=" + req.query?.category + "&pageId=" + req.query?.pageId);
     }
 
 
     async updateTestimonials(req, res, next) {
-        let data = []
-        if (req.query?.category) {
-            if (req.query?.category == 'Services') {
-                data = await servicesModel.findOneAndUpdate({
-                    _id: req.query?.pageId
-                }, {
-                    testimonials: req.body?.testimonial
-                })
+        try {
+            let data = []
+            if (req.query?.category) {
+                if (req.query?.category == 'Services') {
+                    data = await servicesModel.findOneAndUpdate({
+                        _id: req.query?.pageId
+                    }, {
+                        testimonials: req.body?.testimonial
+                    })
 
+                }
+                if (req.query?.category == 'Solutions') {
+                    data = await solutionModel.findOneAndUpdate({
+                        _id: req.query?.pageId
+                    }, {
+                        testimonials: req.body?.testimonial
+                    });
+                }
+                if (req.query?.category == 'Industries') {
+                    data = await IndustriesModel.findOneAndUpdate({
+                        _id: req.query?.pageId
+                    }, {
+                        testimonials: req.body?.testimonial
+                    })
+                }
             }
-            if (req.query?.category == 'Solutions') {
-                data = await solutionModel.findOneAndUpdate({
-                    _id: req.query?.pageId
-                }, {
-                    testimonials: req.body?.testimonial
-                });
+            await flushAll()
+            if (data) {
+                req.flash("success", "Testimonials updated successfully");
+            } else {
+                req.flash("error", "Something went wrong please try again");
             }
-            if (req.query?.category == 'Industries') {
-                data = await IndustriesModel.findOneAndUpdate({
-                    _id: req.query?.pageId
-                }, {
-                    testimonials: req.body?.testimonial
-                })
-            }
-        }
-        await flushAll()
-        if (data) {
-            req.flash("success", "Testimonials updated successfully");
-        } else {
+            return res.redirect("/blog-manager?category=" + req.query?.category + "&pageId=" + req.query?.pageId);
+        } catch (error) {
+            console.log(error);
             req.flash("error", "Something went wrong please try again");
+            return res.redirect("/blog-manager");
         }
-        return res.redirect("/blog-manager?category=" + req.query?.category + "&pageId=" + req.query?.pageId);
     }
 
 }
