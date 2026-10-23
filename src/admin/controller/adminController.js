@@ -5,6 +5,7 @@ const constent = require("../../config/const_credential");
 const categoryModel = require("../../models/categorymodel");
 const Redis = require('../../utils/redis');
 request = require("request");
+// cicd implemented 
 class adminPanelController {
   constructor() {
     return {
@@ -41,7 +42,7 @@ class adminPanelController {
       next(error);
     }
   }
-  
+
   async registerAdminData(req, res, next) {
     try {
       const registerData = await adminServices.registerAdminData(req);
@@ -60,9 +61,9 @@ class adminPanelController {
     try {
       res.locals.message = req.flash();
       res.render('admin/adminLogin');
-  } catch (error) {
+    } catch (error) {
       next(error)
-  }
+    }
   }
 
   async loginAdminData(req, res, next) {
@@ -70,22 +71,22 @@ class adminPanelController {
       res.locals.message = req.flash();
       const loginData = await adminServices.loginAdminData(req);
       if (loginData.status === true) {
-          const { password, ...rest } = loginData.data[0]._doc;
-          req.session.regenerate(() => {
-              req.session.admin = true;
-              req.session.data = rest;
-              res.redirect(`/showdashboard`);
-          });
-          // console.log('session data --> ', rest, '<-- session data');
+        const { password, ...rest } = loginData.data[0]._doc;
+        req.session.regenerate(() => {
+          req.session.admin = true;
+          req.session.data = rest;
+          res.redirect(`/showdashboard`);
+        });
+        // console.log('session data --> ', rest, '<-- session data');
       } else {
-          req.flash("error", loginData.message);
-          res.redirect(`/login-admin`);
+        req.flash("error", loginData.message);
+        res.redirect(`/login-admin`);
       }
-  } catch (error) {
-    console.log(error)
+    } catch (error) {
+      console.log(error)
       req.flash("error", "Something went wrong please try again");
       res.redirect(`/login-admin`);
-  }
+    }
   }
   async adminProfilePage(req, res, next) {
     try {
@@ -121,12 +122,12 @@ class adminPanelController {
     try {
       res.locals.message = req.flash();
       let adminId = "0";
-      let data = await adminModel.findOne({_id:mongoose.Types.ObjectId("6490220722e4ae098d77321a")})
+      let data = await adminModel.findOne({ _id: mongoose.Types.ObjectId("6490220722e4ae098d77321a") })
 
 
       res.render("generalTabs/generalTab", {
         sessiondata: req.session.data,
-        adminId,generalTab:data.general_tabs
+        adminId, generalTab: data.general_tabs
       });
     } catch (error) {
       // next(error);
@@ -177,7 +178,7 @@ class adminPanelController {
                 data.push({
                   newcount: `${newcount}`,
                   Type: doc.type,
-                  bonus: `<div class="text-center">${doc.amount2?doc.amount2:0}</div>`,
+                  bonus: `<div class="text-center">${doc.amount2 ? doc.amount2 : 0}</div>`,
                   amount: `<div class="text-center">${doc.amount}</div>`,
                   Action: `<div class="text-center"><a onclick="delete_sweet_alert('/general_delete?generalTabId=${doc._id}&Id=${index._id}', 'Are you sure you want to delete this data?')" class="btn btn-sm btn-danger w-35px h-35px text-uppercase" data-toggle="tooltip" title="Delete"><i class ='far fa-trash-alt'></i></a></div>`,
                 });
@@ -258,98 +259,98 @@ class adminPanelController {
       next(error);
     }
   }
-    // -----------------------level working---------------------------
+  // -----------------------level working---------------------------
 
-    async viewLevel(req, res, next) {
-      try {
-        res.locals.message = req.flash();
-        let adminId = "0";
-        let data = await referLevelModel.find({})
-  
-  
-        res.render("levels/viewLevel", {
-          sessiondata: req.session.data,
-          adminId,levelData:data
-        });
-      } catch (error) {
-        // next(error);
-        req.flash("error", "Something went wrong please try again");
-        res.redirect("/showdashboard");
-      }
+  async viewLevel(req, res, next) {
+    try {
+      res.locals.message = req.flash();
+      let adminId = "0";
+      let data = await referLevelModel.find({})
+
+
+      res.render("levels/viewLevel", {
+        sessiondata: req.session.data,
+        adminId, levelData: data
+      });
+    } catch (error) {
+      // next(error);
+      req.flash("error", "Something went wrong please try again");
+      res.redirect("/showdashboard");
     }
-    async levelData(req, res, next) {
-      try {
-        // console.log("req.body...generalTb", req.body, req.params.id)
-        const addLevel = await adminServices.addLevel(req);
-        if (addLevel) {
-          res.redirect("/viewLevel");
-        }
-      } catch (error) {
-        // next(error);
-        req.flash("error", "Something went wrong please try again");
+  }
+  async levelData(req, res, next) {
+    try {
+      // console.log("req.body...generalTb", req.body, req.params.id)
+      const addLevel = await adminServices.addLevel(req);
+      if (addLevel) {
         res.redirect("/viewLevel");
       }
+    } catch (error) {
+      // next(error);
+      req.flash("error", "Something went wrong please try again");
+      res.redirect("/viewLevel");
     }
-    async levelDatatable(req, res, next) {
-      try {
-        // -------------
-  
-        // console.log('req------DATATABLE-------controller');
-        let limit1 = req.query.length;
-        let start = req.query.start;
-        let sortObject = {},
-          dir,
-          join;
-        let conditions = { is_deleted:false };
-        referLevelModel.countDocuments(conditions).exec((err, rows) => {
-          // console.log("rows....................",rows)
-          let totalFiltered = rows;
-          let data = [];
-          let count = 1;
-          referLevelModel
-            .find(conditions)
-            .skip(Number(start) ? Number(start) : "")
-            .limit(Number(limit1) ? Number(limit1) : "")
-            .exec((err, rows1) => {
-              // console.log('--------rows1-------------', rows1);
-              if (err) console.log(err);
-              rows1.forEach(async (index) => {
-                  data.push({
-                    newcount: `${count}`,
-                    level: index.level+1,
-                    percentage: `<div class="text-center">${index.percentage}</div>`,
-                    Action: `<div class="text-center"><a onclick="delete_sweet_alert('/levelDelete?generalTabId=${index._id}&Id=${index._id}', 'Are you sure you want to delete this data?')" class="btn btn-sm btn-danger w-35px h-35px text-uppercase" data-toggle="tooltip" title="Delete"><i class ='far fa-trash-alt'></i></a></div>`,
-                  });
-                count++;
-                if (count > rows1.length) {
-                  let json_data = JSON.stringify({
-                    recordsTotal: rows,
-                    recordsFiltered: totalFiltered,
-                    data: data,
-                  });
-                  res.send(json_data);
-                }
+  }
+  async levelDatatable(req, res, next) {
+    try {
+      // -------------
+
+      // console.log('req------DATATABLE-------controller');
+      let limit1 = req.query.length;
+      let start = req.query.start;
+      let sortObject = {},
+        dir,
+        join;
+      let conditions = { is_deleted: false };
+      referLevelModel.countDocuments(conditions).exec((err, rows) => {
+        // console.log("rows....................",rows)
+        let totalFiltered = rows;
+        let data = [];
+        let count = 1;
+        referLevelModel
+          .find(conditions)
+          .skip(Number(start) ? Number(start) : "")
+          .limit(Number(limit1) ? Number(limit1) : "")
+          .exec((err, rows1) => {
+            // console.log('--------rows1-------------', rows1);
+            if (err) console.log(err);
+            rows1.forEach(async (index) => {
+              data.push({
+                newcount: `${count}`,
+                level: index.level + 1,
+                percentage: `<div class="text-center">${index.percentage}</div>`,
+                Action: `<div class="text-center"><a onclick="delete_sweet_alert('/levelDelete?generalTabId=${index._id}&Id=${index._id}', 'Are you sure you want to delete this data?')" class="btn btn-sm btn-danger w-35px h-35px text-uppercase" data-toggle="tooltip" title="Delete"><i class ='far fa-trash-alt'></i></a></div>`,
               });
+              count++;
+              if (count > rows1.length) {
+                let json_data = JSON.stringify({
+                  recordsTotal: rows,
+                  recordsFiltered: totalFiltered,
+                  data: data,
+                });
+                res.send(json_data);
+              }
             });
-        });
-  
-        // -------------------
-      } catch (error) {
-        console.log(error);
-      }
+          });
+      });
+
+      // -------------------
+    } catch (error) {
+      console.log(error);
     }
-    async levelDelete(req, res, next) {
-      try {
-        res.locals.message = req.flash();
-        const deleteData = await adminServices.levelDelete(req);
-        if (deleteData) {
-          res.redirect("/viewLevel");
-        }
-      } catch (error) {
-        // console.log(error)
-        req.flash("error", "Something went wrong please try again");
+  }
+  async levelDelete(req, res, next) {
+    try {
+      res.locals.message = req.flash();
+      const deleteData = await adminServices.levelDelete(req);
+      if (deleteData) {
         res.redirect("/viewLevel");
       }
+    } catch (error) {
+      // console.log(error)
+      req.flash("error", "Something went wrong please try again");
+      res.redirect("/viewLevel");
     }
+  }
 }
 module.exports = new adminPanelController();
