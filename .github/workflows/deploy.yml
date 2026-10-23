@@ -1,0 +1,96 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test-and-validate:
+    name: Build & Validate (CI)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "npm"
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Verify Syntax and Sanity Check
+        run: npm test
+
+      - name: Verify Environment Template
+        run: |
+          if [ ! -f .env.example ]; then
+            echo "ERROR: .env.example file is missing!"
+            exit 1
+          fi
+          echo ".env.example is present."
+
+  deploy:
+    name: Deploy to Server (CD)
+    needs: test-and-validate
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Execute Remote SSH Commands
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          password: ${{ secrets.SERVER_PASSWORD }}
+          port: ${{ secrets.SERVER_PORT || 22 }}
+          script_stop: true
+          script: |
+            echo "=========================================="
+            echo "🚀 Starting Deployment on $(hostname)"
+            echo "=========================================="
+
+            if [ -z "${{ secrets.TARGET_DIR }}" ]; then
+              echo "❌ Error: TARGET_DIR secret is not defined!"
+              exit 1
+            fi
+
+            cd ${{ secrets.TARGET_DIR }}
+            echo "📂 Working directory: $(pwd)"
+
+            echo "📥 Pulling latest changes from git..."
+            git fetch origin main
+            git reset --hard origin/main
+
+            echo "📦 Installing dependencies..."
+            npm ci --omit=dev || npm install --production
+
+            echo "⚙️ Checking PM2..."
+            if ! command -v pm2 &> /dev/null; then
+              echo "Installing PM2 globally..."
+              npm install -g pm2
+            fi
+
+            echo "🔄 Reloading PM2 applications via ecosystem.config.js..."
+            pm2 startOrReload ecosystem.config.js --env production
+            pm2 save
+
+            echo "📊 PM2 Status:"
+            pm2 status
+
+            echo "=========================================="
+            echo "✅ Deployment completed successfully!"
+            echo "=========================================="

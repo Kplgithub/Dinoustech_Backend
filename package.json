@@ -52,7 +52,8 @@
         "validator": "^13.7.0"
     },
     "scripts": {
-        "test": "echo \"Error: no test specified\" && exit 1",
+        "check-syntax": "node --check index.js api.js server.js ecosystem.config.js",
+        "test": "npm run check-syntax",
         "admin-staging": "cross-env NODE_ENV=staging nodemon index.js -e js,ejs",
         "api-staging": "cross-env NODE_ENV=staging nodemon api.js -e js",
         "cron-staging": "cross-env NODE_ENV=staging nodemon cron.js",
@@ -64,7 +65,11 @@
         "cron-local": "cross-env NODE_ENV=local nodemon cron.js",
         "dev": "nodemon index.js",
         "start": "nodemon api.js -e js",
-        "employee": "nodemon server.js -e js"
+        "employee": "nodemon server.js -e js",
+        "pm2:start": "pm2 start ecosystem.config.js --env production",
+        "pm2:reload": "pm2 reload ecosystem.config.js --env production",
+        "pm2:stop": "pm2 stop ecosystem.config.js",
+        "pm2:logs": "pm2 logs"
     },
     "author": "Img",
     "license": "ISC",
