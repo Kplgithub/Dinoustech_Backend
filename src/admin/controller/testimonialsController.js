@@ -11,6 +11,7 @@ class testimonialsController {
     edit_testimonials: this.edit_testimonials.bind(this),
     edit_testimonials_data: this.edit_testimonials_data.bind(this),
     delete_testimonials_data: this.delete_testimonials_data.bind(this),
+    testimonial_popup_change: this.testimonial_popup_change.bind(this),
    
     };
   }
@@ -95,6 +96,8 @@ class testimonialsController {
                 // review: doc.review,
                 title: doc.title,
                 description: doc.description,
+                showInPopup: doc.showInPopup === true,
+                id: doc._id,
                 Action: `<a class="btn btn-sm text-uppercase mr-2 btn-primary w-35px h-35px" title="Edit" href="/editTestimonials?Id=${doc._id}"> <i class="fas fa-pencil" aria-hidden="true"></i></a>
                                 <a class="btn btn-sm text-uppercase mr-2 btn-danger w-35px h-35px" onclick="delete_sweet_alert('/deleteTestimonials?Id=${doc._id}', 'Are you sure you want to delete this data?')" title="Delete"><i class="fal fa-trash-alt"></i></a>`,
               });
@@ -173,6 +176,24 @@ class testimonialsController {
     } catch (error) {
       req.flash("error", "Something went wrong please try again");
       res.redirect("/showdashboard");
+    }
+  }
+
+  async testimonial_popup_change(req, res, next) {
+    try {
+      const { id, showInPopup } = req.body;
+      const data = await testimonialsModel.updateOne(
+        { _id: id },
+        { $set: { showInPopup: showInPopup === true || showInPopup === "true" } }
+      );
+      if (data.matchedCount == 1) {
+        res.json({ status: true, message: "Popup setting updated" });
+      } else {
+        res.status(404).json({ status: false, message: "Testimonial not found" });
+      }
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({ status: false, message: "Something went wrong please try again" });
     }
   }
 }
