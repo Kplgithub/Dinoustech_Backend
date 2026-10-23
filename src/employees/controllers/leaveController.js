@@ -87,6 +87,15 @@ exports.getMyLeaves = async (req, res) => {
 
 exports.myOwnSalaryLedger = async (req, res) => {
     try {
+        // An employee can only see their own salary
+        if (String(req.params.employeeId) !== String(req.user?.id)) {
+            return res.status(403).json({
+                success: false,
+                message: "You can only view your own salary",
+                data: []
+            });
+        }
+
         const data = await leaveService.myOwnSalaryLedger(req, res);
 
         if (!data.success) {

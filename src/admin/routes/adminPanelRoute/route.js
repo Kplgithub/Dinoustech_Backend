@@ -4,6 +4,7 @@ const router = express.Router();
 const multer = require("multer");
 const fs = require("fs");
 const auth = require("../../../middlewares/adminauth");
+const superAdminAuth = require("../../../middlewares/superadminauth");
 const getUrl = require("../../../middlewares/geturl");
 const pageController = require("../../controller/pageController");
 const employeeupload = require("../../../middlewares/employeeUpload");
@@ -115,9 +116,10 @@ router.get("/showdashboard", auth, getUrl, dashboardController.showdashboard);
 
 router.get(
   "/dinoustech-dk-register-admin",
+  superAdminAuth,
   adminPanelController.registerAdminPage,
 );
-router.post("/register-admin-data", adminPanelController.registerAdminData);
+router.post("/register-admin-data", superAdminAuth, adminPanelController.registerAdminData);
 
 router.get("/login-admin", adminPanelController.loginAdminPage);
 router.post("/login-admin-data", adminPanelController.loginAdminData);
@@ -567,8 +569,8 @@ router.get(
 router.get("/blog-manager", auth, pageController.blog_page);
 router.post("/blog-data-table", pageController.blogDataTable);
 router.post("/testimonial-data-table", pageController.testimonialData_table);
-router.post("/update-blogs", pageController.updateBlogs);
-router.post("/update-testimonial", pageController.updateTestimonials);
+router.post("/update-blogs", auth, pageController.updateBlogs);
+router.post("/update-testimonial", auth, pageController.updateTestimonials);
 
 // -----------sub admin management ----------------
 

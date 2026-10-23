@@ -645,8 +645,8 @@ exports.verifyOtp = async (req, res) => {
     }
 
     const employee = await employeeModel.findOne({
-      email: email.trim().toLowerCase(),
-      resetPasswordOtp: otp,
+      email: String(email).trim().toLowerCase(),
+      resetPasswordOtp: String(otp),
       resetPasswordExpires: { $gt: Date.now() },
     });
 
@@ -672,8 +672,8 @@ exports.resetPassword = async (req, res) => {
     }
 
     const employee = await employeeModel.findOne({
-      email: email.trim().toLowerCase(),
-      resetPasswordOtp: otp,
+      email: String(email).trim().toLowerCase(),
+      resetPasswordOtp: String(otp),
       resetPasswordExpires: { $gt: Date.now() },
     });
 
