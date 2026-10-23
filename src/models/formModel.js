@@ -34,6 +34,10 @@ const depositSchema = new Schema(
         assignedAt:{
             type:Date,
             default:""
+        },
+        movedToCareer:{
+            type:Boolean,
+            default:false
         }
    
     },

@@ -497,6 +497,11 @@ router.get(
 // -------------------------form Data------------------------
 
 router.get("/view_all_form_request", auth, formController.viewallFormRequest);
+
+// One-time: move old career applications out of form requests
+const moveCareerFormsController = require("../../controller/moveCareerFormsController");
+router.get("/move-career-forms", auth, moveCareerFormsController.moveCareerFormsPage);
+router.post("/move-career-forms", auth, moveCareerFormsController.moveCareerForms);
 router.post("/view_formData", auth, formController.viewAllformDataDatatable);
 // New routes for lead assignment
 router.post("/assign-lead", formController.assignLeadToAdmin);
