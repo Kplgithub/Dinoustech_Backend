@@ -70,12 +70,16 @@ jobs:
             echo "🚀 Starting Deployment on $(hostname)"
             echo "=========================================="
 
-            # Prevent OOM killer on low-memory servers (e.g., 512MB droplets)
+            # Prevent OOM killer on low-memory servers (e.g. 512MB droplet)
             export NODE_OPTIONS="--max-old-space-size=400"
 
-            # Load NVM and Node/npm environment if installed under nvm
-            export NVM_DIR="$HOME/.nvm"
-            [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+            # Safely source NVM if present
+            if [ -s "$HOME/.nvm/nvm.sh" ]; then
+              . "$HOME/.nvm/nvm.sh"
+            elif [ -s "/root/.nvm/nvm.sh" ]; then
+              . "/root/.nvm/nvm.sh"
+            fi
+
             export PATH=$PATH:/usr/local/bin:/usr/bin:~/.npm-global/bin
 
             if [ -z "${{ secrets.TARGET_DIR }}" ]; then
@@ -83,21 +87,19 @@ jobs:
               exit 1
             fi
 
-            # Auto-create directory if it doesn't exist on the server
             mkdir -p "${{ secrets.TARGET_DIR }}"
-
-            # If not yet a git repository, clone it automatically
-            if [ ! -d "${{ secrets.TARGET_DIR }}/.git" ]; then
-              echo "⚠️ Target directory is not a git repository. Initializing clone..."
-              git clone https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git "${{ secrets.TARGET_DIR }}" || \
-              git clone https://github.com/${{ github.repository }}.git "${{ secrets.TARGET_DIR }}"
-            fi
-
             cd "${{ secrets.TARGET_DIR }}"
             echo "📂 Working directory: $(pwd)"
 
-            # Keep remote URL updated with token for seamless private/public fetching
-            git remote set-url origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git 2>/dev/null || true
+            # Ensure git repository is initialized
+            if [ ! -d ".git" ]; then
+              echo "⚠️ Initializing git repository in $(pwd)..."
+              git init
+            fi
+
+            # Configure remote URL with token authentication
+            git remote set-url origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git 2>/dev/null || \
+            git remote add origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git 2>/dev/null || true
 
             echo "📥 Fetching latest changes from git..."
             git fetch origin main
@@ -108,9 +110,9 @@ jobs:
               echo "⚠️ node_modules not found. Installation required."
               NEEDS_NPM=true
             elif ! git rev-parse --verify HEAD >/dev/null 2>&1; then
-              echo "⚠️ Initial repository setup detected. Installation required."
+              echo "⚠️ Initial checkout. Installation required."
               NEEDS_NPM=true
-            elif ! git diff --quiet HEAD origin/main -- package.json package-lock.json; then
+            elif ! git diff --quiet HEAD origin/main -- package.json package-lock.json 2>/dev/null; then
               echo "📦 Dependency changes detected in package.json or package-lock.json."
               NEEDS_NPM=true
             else
@@ -122,20 +124,20 @@ jobs:
 
             # Check for .env file
             if [ ! -f .env ]; then
-              echo "⚠️ WARNING: .env not found in ${{ secrets.TARGET_DIR }}!"
+              echo "⚠️ WARNING: .env not found in $(pwd)!"
               if [ -f .env.example ]; then
-                echo "Creating .env from .env.example (please add real credentials)..."
+                echo "Creating .env from .env.example..."
                 cp .env.example .env
               fi
             fi
 
-            if [ "$NEEDS_NPM" = true ]; then
+            if [ "$NEEDS_NPM" = "true" ]; then
               echo "📦 Installing production dependencies..."
               npm ci --omit=dev || npm install --production
             fi
 
             echo "⚙️ Checking PM2..."
-            if ! command -v pm2 &> /dev/null; then
+            if ! command -v pm2 > /dev/null 2>&1; then
               echo "Installing PM2 globally..."
               npm install -g pm2
             fi
