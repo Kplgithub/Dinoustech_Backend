@@ -237,6 +237,13 @@
                 </div>
                 <% } %>
 
+                <!-- ------------------------Festival Themes---------------- -->
+                <% if (sessiondata?.role == 0) { %>
+                <a class="nav-link" href="/festival-themes">
+                    <div class="nav-link-icon"><i class="fad fa-sparkles"></i></div> Festival Themes
+                </a>
+                <% } %>
+
                 <!-- ------------------------Page Manager---------------- -->
                 <% if (sessiondata?.permissions?.page_manager && sessiondata.permissions.page_manager.length > 0) { %>
                 <a class="nav-link collapsed" href="javascript:void(0);" data-toggle="collapse" data-target="#collapse-page-manager"
