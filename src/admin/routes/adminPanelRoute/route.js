@@ -99,6 +99,7 @@ const careerController = require("../../controller/careerController");
 const adminController = require("../../controller/adminController");
 const formController = require("../../controller/formController");
 const testimonialsController = require("../../controller/testimonialsController");
+const festivalThemeController = require("../../controller/festivalThemeController");
 const subAdminController = require("../../controller/subAdminController");
 const adminAllowanceController = require("../../controller/allowanceController");
 const projectController = require("../../controller/projectController");
@@ -371,6 +372,29 @@ router.post(
   "/testimonial-popup-change",
   auth,
   testimonialsController.testimonial_popup_change,
+);
+
+//-------------------Festival Themes------------------
+
+router.get(
+  "/festival-themes",
+  superAdminAuth,
+  festivalThemeController.viewFestivalThemes_page,
+);
+router.get(
+  "/edit-festival-theme",
+  superAdminAuth,
+  festivalThemeController.edit_festival_theme,
+);
+router.post(
+  "/edit-festival-theme-data",
+  superAdminAuth,
+  festivalThemeController.edit_festival_theme_data,
+);
+router.post(
+  "/festival-theme-live-change",
+  superAdminAuth,
+  festivalThemeController.festival_theme_live_change,
 );
 
 //---------------------------- --Career manager------------------------

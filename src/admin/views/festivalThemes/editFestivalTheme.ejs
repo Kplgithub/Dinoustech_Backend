@@ -1,0 +1,149 @@
+<%- include("../../partials/head") %>
+
+  <%- include("../../partials/bodyStartWithNavBar/") %>
+    <%- include("../../partials/sideNav") %>
+    <%- include("../../partials/alertMsg") %>
+      <div id="layoutSidenav_content">
+        <main>
+
+          <div class="page-header pb-10 page-header-dark bg-info">
+            <div class="container-fluid">
+              <div class="row align-items-center">
+                <div class="col">
+                  <div class="page-header-content">
+                    <h1 class="page-header-title fs-md-35 fs-20">
+
+                      <div class="page-header-icon"><i class="fad fa-sparkles text-white"></i></div>
+                      <span class=" text-capitalize">
+                        Festival Themes
+                      </span>
+                    </h1>
+                    <div class="page-header-subtitle fs-md-19 fs-14 text-capitalize">
+                      Edit <%= data.name %>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-auto mb-md-0 mb-3">
+                  <a href="/festival-themes"
+                    class="btn btn-sm btn-light font-weight-bold text-uppercase text-primary float-right"><i class="fa fa-arrow-left"></i>&nbsp; All Festivals</a>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="container-fluid mt-n10">
+
+            <div class="card">
+              <div class="card-header d-flex align-items-center justify-content-between flex-wrap">
+                <span><%= data.name %> &nbsp;
+                  <% if (data.isLive) { %>
+                    <span class="badge badge-success">LIVE on website</span>
+                  <% } else { %>
+                    <span class="badge badge-secondary">Off (only visible in preview)</span>
+                  <% } %>
+                </span>
+                <a class="btn btn-sm btn-warning text-uppercase" target="_blank" rel="noopener"
+                  href="<%= websiteUrl %>/?festival-preview=<%= encodeURIComponent(data.key) %>"><i class="fas fa-eye"></i>&nbsp;Preview on Website</a>
+              </div>
+              <form class="form-horizontal form-label-left" action="/edit-festival-theme-data?Id=<%= data._id %>" method="post">
+                <div class="sbp-preview">
+                  <div class="sbp-preview-content">
+                    <p class="small text-muted mx-3 mb-0">
+                      Save, then refresh the preview tab to see the new look. Changes to a live festival show on the website within a minute.
+                    </p>
+                    <div class="row mx-0">
+
+                      <div class="col-12">
+                        <div class="form-group my-3">
+                          <label for="greeting" class="control-label text-bold">Greeting message</label>
+                          <input value="<%= data.greeting %>" placeholder="Happy Diwali from Team Dinoustech!" class="form-control form-control-solid"
+                            name="greeting" id="greeting" type="text" maxlength="200">
+                        </div>
+                      </div>
+
+                      <div class="col-md-4 col-6">
+                        <div class="form-group my-3">
+                          <label for="showGreeting">Show greeting card</label>
+                          <select class="form-control form-control-solid" id="showGreeting" name="showGreeting">
+                            <option value="true"<%= data.showGreeting ? " selected" : "" %>>Yes</option>
+                            <option value="false"<%= data.showGreeting ? "" : " selected" %>>No</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div class="col-md-4 col-6">
+                        <div class="form-group my-3">
+                          <label for="logoEffect">Logo animation</label>
+                          <select class="form-control form-control-solid" id="logoEffect" name="logoEffect">
+                            <option value="true"<%= data.logoEffect ? " selected" : "" %>>Yes</option>
+                            <option value="false"<%= data.logoEffect ? "" : " selected" %>>No</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div class="col-md-4 col-6">
+                        <div class="form-group my-3">
+                          <label for="lights">Hanging lights under header</label>
+                          <select class="form-control form-control-solid" id="lights" name="lights">
+                            <option value="true"<%= data.lights ? " selected" : "" %>>Yes</option>
+                            <option value="false"<%= data.lights ? "" : " selected" %>>No</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div class="col-md-4 col-6">
+                        <div class="form-group my-3">
+                          <label for="particles">Floating sparkles on page</label>
+                          <select class="form-control form-control-solid" id="particles" name="particles">
+                            <option value="true"<%= data.particles ? " selected" : "" %>>Yes</option>
+                            <option value="false"<%= data.particles ? "" : " selected" %>>No</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div class="col-md-4 col-6">
+                        <div class="form-group my-3">
+                          <label for="fireworks">Fireworks when page opens</label>
+                          <select class="form-control form-control-solid" id="fireworks" name="fireworks">
+                            <option value="true"<%= data.fireworks ? " selected" : "" %>>Yes</option>
+                            <option value="false"<%= data.fireworks ? "" : " selected" %>>No</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div class="col-md-4 col-6">
+                        <div class="form-group my-3">
+                          <label for="intensity">Effect amount</label>
+                          <select class="form-control form-control-solid" id="intensity" name="intensity">
+                            <option value="low"<%= data.intensity === "low" ? " selected" : "" %>>Low (subtle)</option>
+                            <option value="medium"<%= data.intensity === "medium" ? " selected" : "" %>>Medium</option>
+                            <option value="high"<%= data.intensity === "high" ? " selected" : "" %>>High</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div class="col-md-4 col-6">
+                        <div class="form-group my-3">
+                          <label for="accentColor">Main colour</label>
+                          <input value="<%= data.accentColor %>" class="form-control form-control-solid p-1" name="accentColor" id="accentColor" type="color" style="height: 42px;">
+                        </div>
+                      </div>
+
+                      <div class="col-12 text-right mt-4 mb-2">
+                        <button class="btn btn-sm btn-success text-uppercase" type="submit"><i
+                            class="far fa-check-circle"></i>&nbsp;Save</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </form>
+            </div>
+
+          </div>
+        </main>
+        <%- include("../../partials/footer") %>
+
+          <script>
+            $(window).on('load', function () {
+              $('#preloader_admin').hide();
+            })
+          </script>
