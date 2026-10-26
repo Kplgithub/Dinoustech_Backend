@@ -88,7 +88,8 @@ class pointController {
         res.redirect("/blog");
       }
     } catch (error) {
-      req.flash("error", updatepoint.message);
+      console.log(error)
+      req.flash("error", "Something went wrong please try again");
       res.redirect("/blog");
     }
   }
