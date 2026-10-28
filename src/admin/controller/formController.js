@@ -11,8 +11,8 @@ const nodemailer = require('nodemailer');
 const transporter = nodemailer.createTransport({
   service: 'gmail',
   auth: {
-    user: 'rishikamandal.dinoustech@gmail.com',
-    pass: 'bfxv qdlu nopb nugo'
+    user: process.env.SMTP_GMAIL_USER,
+    pass: process.env.SMTP_GMAIL_PASS
   }
 });
 class receivefundController {
@@ -121,7 +121,7 @@ class receivefundController {
         });
       }
 
-      const secretKey = '6LdZdEErAAAAAKvOSr4fbNesOL8tGPRT3m7sSXUM'; // Use the secret key from Google
+      const secretKey = constant.SECRETKEY; // Google reCAPTCHA secret from .env
 
       const verificationURL = 'https://www.google.com/recaptcha/api/siteverify';
 
@@ -247,7 +247,7 @@ class receivefundController {
   }
  async viewAllformDataDatatable(req, res, next) {
   try {
-    let condition = {}
+    let condition = { movedToCareer: { $ne: true } }
 
     formModel.countDocuments(condition).exec((err, rows) => {
       let totalFiltered = rows;

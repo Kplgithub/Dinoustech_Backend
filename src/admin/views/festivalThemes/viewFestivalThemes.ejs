@@ -1,0 +1,186 @@
+<%- include("../../partials/head") %>
+<style>
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 60px;
+  height: 34px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ccc;
+  -webkit-transition: .4s;
+  transition: .4s;
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 26px;
+  width: 26px;
+  left: 4px;
+  bottom: 4px;
+  background-color: white;
+  -webkit-transition: .4s;
+  transition: .4s;
+}
+
+input:checked + .slider {
+  background-color: #2196F3;
+}
+
+input:focus + .slider {
+  box-shadow: 0 0 1px #2196F3;
+}
+
+input:checked + .slider:before {
+  -webkit-transform: translateX(26px);
+  -ms-transform: translateX(26px);
+  transform: translateX(26px);
+}
+
+.slider.round {
+  border-radius: 34px;
+}
+
+.slider.round:before {
+  border-radius: 50%;
+}
+
+.festival-dot {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+.festival-greeting {
+  max-width: 420px;
+  white-space: normal;
+  text-align: left;
+}
+</style>
+
+  <%- include("../../partials/bodyStartWithNavBar/") %>
+    <%- include("../../partials/sideNav") %>
+    <%- include("../../partials/alertMsg") %>
+      <div id="layoutSidenav_content">
+        <main>
+
+          <div class="page-header pb-10 page-header-dark bg-info">
+            <div class="container-fluid">
+              <div class="row align-items-center">
+                <div class="col">
+                  <div class="page-header-content">
+                    <h1 class="page-header-title fs-md-35 fs-20">
+
+                      <div class="page-header-icon"><i class="fad fa-sparkles text-white"></i></div>
+                      <span class=" text-capitalize">
+                        Festival Themes
+                      </span>
+                    </h1>
+                    <div class="page-header-subtitle fs-md-19 fs-14">
+                      Switch a festival look on or off for the website. Use Preview to see it before making it live.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="container-fluid mt-n10">
+
+            <div class="card mb-4">
+              <div class="card-header">All Festivals</div>
+              <div class="card-body">
+                <p class="small text-muted mb-3">
+                  Only one festival can be live at a time. Preview opens the website in a new tab with that festival's look,
+                  only for you. Change the settings with Edit, save, and refresh the preview tab to see the new look.
+                </p>
+                <div class="table-responsive">
+                  <table class="table table-bordered table-striped table-hover text-center text-nowrap" width="100%" cellspacing="0">
+                    <thead>
+                      <tr>
+                        <th>Sno.</th>
+                        <th>Festival</th>
+                        <th>Greeting</th>
+                        <th>Live on Website</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <% themes.forEach(function (theme, index) { %>
+                        <tr>
+                          <td><%= index + 1 %></td>
+                          <td class="text-left font-weight-bold">
+                            <span class="festival-dot" style="background: <%= theme.accentColor %>;"></span><%= theme.name %>
+                          </td>
+                          <td class="festival-greeting small"><%= theme.showGreeting ? theme.greeting : '(greeting off)' %></td>
+                          <td>
+                            <label class="switch mb-0">
+                              <input type="checkbox" class="live-toggle" data-id="<%= theme._id %>" <%= theme.isLive ? 'checked' : '' %>>
+                              <span class="slider round"></span>
+                            </label>
+                          </td>
+                          <td>
+                            <a class="btn btn-sm text-uppercase mr-2 btn-primary" title="Edit" href="/edit-festival-theme?Id=<%= theme._id %>"><i class="fas fa-pencil" aria-hidden="true"></i>&nbsp;Edit</a>
+                            <a class="btn btn-sm text-uppercase btn-warning" title="Preview" target="_blank" rel="noopener"
+                              href="<%= websiteUrl %>/?festival-preview=<%= encodeURIComponent(theme.key) %>"><i class="fas fa-eye" aria-hidden="true"></i>&nbsp;Preview</a>
+                          </td>
+                        </tr>
+                      <% }); %>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <script type="text/javascript">
+              $(document).ready(function () {
+                $('.live-toggle').on('change', function () {
+                  var toggle = $(this);
+                  var isLive = toggle.is(':checked');
+                  if (isLive && !confirm('Make this festival live on the website? Any other live festival will be switched off.')) {
+                    toggle.prop('checked', false);
+                    return;
+                  }
+                  $.ajax({
+                    url: '/festival-theme-live-change',
+                    method: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ id: toggle.data('id'), isLive: isLive }),
+                    success: function (res) {
+                      alert(res.message);
+                      window.location.reload();
+                    },
+                    error: function () {
+                      toggle.prop('checked', !isLive);
+                      alert('Failed to update festival');
+                    }
+                  });
+                });
+              });
+            </script>
+
+          </div>
+        </main>
+        <%- include("../../partials/footer") %>
+
+          <script>
+            $(window).on('load', function () {
+              $('#preloader_admin').hide();
+            })
+          </script>

@@ -4,6 +4,7 @@ const router = express.Router();
 const multer = require("multer");
 const fs = require("fs");
 const auth = require("../../../middlewares/adminauth");
+const superAdminAuth = require("../../../middlewares/superadminauth");
 const getUrl = require("../../../middlewares/geturl");
 const pageController = require("../../controller/pageController");
 const employeeupload = require("../../../middlewares/employeeUpload");
@@ -98,6 +99,7 @@ const careerController = require("../../controller/careerController");
 const adminController = require("../../controller/adminController");
 const formController = require("../../controller/formController");
 const testimonialsController = require("../../controller/testimonialsController");
+const festivalThemeController = require("../../controller/festivalThemeController");
 const subAdminController = require("../../controller/subAdminController");
 const adminAllowanceController = require("../../controller/allowanceController");
 const projectController = require("../../controller/projectController");
@@ -115,9 +117,10 @@ router.get("/showdashboard", auth, getUrl, dashboardController.showdashboard);
 
 router.get(
   "/dinoustech-dk-register-admin",
+  superAdminAuth,
   adminPanelController.registerAdminPage,
 );
-router.post("/register-admin-data", adminPanelController.registerAdminData);
+router.post("/register-admin-data", superAdminAuth, adminPanelController.registerAdminData);
 
 router.get("/login-admin", adminPanelController.loginAdminPage);
 router.post("/login-admin-data", adminPanelController.loginAdminData);
@@ -365,6 +368,34 @@ router.get(
   auth,
   testimonialsController.delete_testimonials_data,
 );
+router.post(
+  "/testimonial-popup-change",
+  auth,
+  testimonialsController.testimonial_popup_change,
+);
+
+//-------------------Festival Themes------------------
+
+router.get(
+  "/festival-themes",
+  superAdminAuth,
+  festivalThemeController.viewFestivalThemes_page,
+);
+router.get(
+  "/edit-festival-theme",
+  superAdminAuth,
+  festivalThemeController.edit_festival_theme,
+);
+router.post(
+  "/edit-festival-theme-data",
+  superAdminAuth,
+  festivalThemeController.edit_festival_theme_data,
+);
+router.post(
+  "/festival-theme-live-change",
+  superAdminAuth,
+  festivalThemeController.festival_theme_live_change,
+);
 
 //---------------------------- --Career manager------------------------
 
@@ -495,6 +526,11 @@ router.get(
 // -------------------------form Data------------------------
 
 router.get("/view_all_form_request", auth, formController.viewallFormRequest);
+
+// One-time: move old career applications out of form requests
+const moveCareerFormsController = require("../../controller/moveCareerFormsController");
+router.get("/move-career-forms", auth, moveCareerFormsController.moveCareerFormsPage);
+router.post("/move-career-forms", auth, moveCareerFormsController.moveCareerForms);
 router.post("/view_formData", auth, formController.viewAllformDataDatatable);
 // New routes for lead assignment
 router.post("/assign-lead", formController.assignLeadToAdmin);
@@ -567,8 +603,8 @@ router.get(
 router.get("/blog-manager", auth, pageController.blog_page);
 router.post("/blog-data-table", pageController.blogDataTable);
 router.post("/testimonial-data-table", pageController.testimonialData_table);
-router.post("/update-blogs", pageController.updateBlogs);
-router.post("/update-testimonial", pageController.updateTestimonials);
+router.post("/update-blogs", auth, pageController.updateBlogs);
+router.post("/update-testimonial", auth, pageController.updateTestimonials);
 
 // -----------sub admin management ----------------
 
