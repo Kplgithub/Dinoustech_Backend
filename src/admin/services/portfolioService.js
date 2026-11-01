@@ -43,6 +43,8 @@ class offerServices {
                     category: req.body.category,
                     categoryId: selectedCategory ? selectedCategory.categoryId : undefined,
                     categoryName: selectedCategory ? selectedCategory.name : undefined,
+                    showInWorkInsights: !!req.body.showInWorkInsights,
+                    workInsightsOrder: Number(req.body.workInsightsOrder) || 0,
                 }
                 const insertPortfolio = new offerModel(obj)
                 let savePortfolio = await insertPortfolio.save();
@@ -102,6 +104,8 @@ class offerServices {
                 category: req.body.category,
                 categoryId: selectedCategory ? selectedCategory.categoryId : undefined,
                 categoryName: selectedCategory ? selectedCategory.name : undefined,
+                showInWorkInsights: !!req.body.showInWorkInsights,
+                workInsightsOrder: Number(req.body.workInsightsOrder) || 0,
             }
             
             // Only update image if a new one is uploaded
