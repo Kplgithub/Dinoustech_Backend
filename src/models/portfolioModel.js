@@ -36,6 +36,15 @@ let Offers = new Schema({
     categoryName: {
         type: String
     },
+    // Home page "Work Insights" section
+    showInWorkInsights: {
+        type: Boolean,
+        default: false
+    },
+    workInsightsOrder: {
+        type: Number,
+        default: 0
+    },
 }, {
     timestamps: true,
     versionKey: false

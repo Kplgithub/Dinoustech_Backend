@@ -118,6 +118,7 @@ class offerController {
                 technology: index.technology,
                 category: index.category ? index.category.name : 'No Category',
                 image: index.image ? `<img src="/portfolio/${index.image}" style="width:50px;height:50px;object-fit:cover;" />` : 'No Image',
+                workInsights: index.showInWorkInsights ? `<span class="badge badge-success">Yes (Order ${index.workInsightsOrder || 0})</span>` : `<span class="badge badge-light">No</span>`,
                 action: ` <a href="/editportfolio?offerId=${index._id}" class="btn btn-sm btn-primary w-35px h-35px text-uppercase"><i class ='fas fa-pencil'></i></a>
                             <a  onclick="delete_sweet_alert('/deleteportfolio?offerId=${index._id}', 'Are you sure you want to delete this data?')" class="btn btn-sm btn-danger w-35px h-35px text-uppercase"><i class='fas fa-trash-alt'></i></a></div>`,
               });

@@ -90,6 +90,22 @@
                     <div id="image-imagePreview" style="width:100px;height:100px;background:#f4f4f4;margin-top:10px;background-size:cover;"></div>
                   </div>
                 </div>
+                <div class="col-md-6">
+                  <div class="form-group my-3">
+                    <label class="d-block">Home Page Work Insights</label>
+                    <div class="custom-control custom-checkbox mt-2">
+                      <input type="checkbox" class="custom-control-input" id="showInWorkInsights" name="showInWorkInsights" value="1"  />
+                      <label class="custom-control-label" for="showInWorkInsights">Show this project in Home Page Work Insights</label>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-group my-3">
+                    <label for="workInsightsOrder">Work Insights Order</label>
+                    <input class="form-control form-control-solid" id="workInsightsOrder" type="number" min="0" step="1" name="workInsightsOrder" value="0" placeholder="1, 2, 3..." />
+                    <small class="text-muted">Smaller number shows first</small>
+                  </div>
+                </div>
                 <div class="col-md-12 text-right mt-4 mb-2">
                   <button class="btn btn-sm btn-success text-uppercase" type="submit">
                     <i class="far fa-check-circle"></i>&nbsp;Submit
