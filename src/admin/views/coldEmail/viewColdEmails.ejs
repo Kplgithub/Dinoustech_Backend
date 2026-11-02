@@ -1,0 +1,181 @@
+<%- include("../../partials/head") %>
+<%
+  function fmt(d) {
+    if (!d) return '';
+    var x = new Date(d);
+    return isNaN(x) ? '' : x.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  }
+  var statusClass = {
+    'Draft': 'secondary', 'Sent': 'primary', 'Follow-up 1': 'info', 'Follow-up 2': 'info', 'Follow-up 3': 'info',
+    'Replied': 'warning', 'Meeting Booked': 'success', 'Not Interested': 'dark', 'Bounced': 'danger'
+  };
+%>
+<style>
+.cold-stat { border-left: 4px solid #0061f2; }
+.cold-stat .h3 { margin-bottom: 0; }
+.cold-notes { max-width: 260px; white-space: normal; text-align: left; }
+.cold-overdue { color: #e81500; font-weight: 600; }
+</style>
+
+  <%- include("../../partials/bodyStartWithNavBar/") %>
+    <%- include("../../partials/sideNav") %>
+    <%- include("../../partials/alertMsg") %>
+      <div id="layoutSidenav_content">
+        <main>
+
+          <div class="page-header pb-10 page-header-dark bg-info">
+            <div class="container-fluid">
+              <div class="row align-items-center">
+                <div class="col">
+                  <div class="page-header-content">
+                    <h1 class="page-header-title fs-md-35 fs-20">
+                      <div class="page-header-icon"><i class="fad fa-envelope-open-text text-white"></i></div>
+                      <span class="text-capitalize">Cold Email Manager</span>
+                    </h1>
+                    <div class="page-header-subtitle fs-md-19 fs-14">
+                      Every company we have cold-emailed, its status and the next follow-up date.
+                    </div>
+                  </div>
+                </div>
+                <div class="col-auto mb-md-0 mb-3">
+                  <a href="/add-cold-email" class="btn btn-sm btn-light font-weight-bold text-uppercase text-primary float-right">
+                    <i class="fa fa-plus"></i>&nbsp; Add Record</a>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="container-fluid mt-n10">
+
+            <div class="row">
+              <% [
+                ['Total emailed', stats.total, '/cold-email-manager', '#0061f2'],
+                ['Waiting for reply', stats.waiting, '', '#00cfd5'],
+                ['Follow-up due', stats.due, '/cold-email-manager?due=1', '#e81500'],
+                ['Replied', stats.replied, '/cold-email-manager?status=Replied', '#f4a100'],
+                ['Meetings booked', stats.meetings, '/cold-email-manager?status=' + encodeURIComponent('Meeting Booked'), '#00ac69']
+              ].forEach(function (s) { %>
+                <div class="col-xl col-md-4 col-6 mb-4">
+                  <div class="card h-100 cold-stat" style="border-left-color: <%= s[3] %>;">
+                    <div class="card-body py-3">
+                      <div class="small text-muted"><%= s[0] %></div>
+                      <div class="h3"><%= s[1] %></div>
+                      <% if (s[2]) { %><a class="small" href="<%= s[2] %>">View</a><% } %>
+                    </div>
+                  </div>
+                </div>
+              <% }); %>
+            </div>
+
+            <div class="card mb-4">
+              <div class="card-header">Filter</div>
+              <div class="card-body">
+                <form method="get" action="/cold-email-manager" class="form-row align-items-end">
+                  <div class="col-md-3 col-6 mb-2">
+                    <label class="small mb-1" for="status">Status</label>
+                    <select class="form-control form-control-solid" id="status" name="status">
+                      <option value="">All statuses</option>
+                      <% statuses.forEach(function (s) { %>
+                        <option value="<%= s %>"<%= filters.status === s ? ' selected' : '' %>><%= s %> (<%= byStatus[s] || 0 %>)</option>
+                      <% }); %>
+                    </select>
+                  </div>
+                  <div class="col-md-4 col-6 mb-2">
+                    <label class="small mb-1" for="search">Search</label>
+                    <input class="form-control form-control-solid" id="search" name="search" value="<%= filters.search %>" placeholder="Company, contact, email or notes">
+                  </div>
+                  <div class="col-md-2 col-6 mb-2">
+                    <div class="custom-control custom-checkbox">
+                      <input type="checkbox" class="custom-control-input" id="due" name="due" value="1"<%= filters.due ? ' checked' : '' %>>
+                      <label class="custom-control-label" for="due">Follow-up due only</label>
+                    </div>
+                  </div>
+                  <div class="col-md-3 col-6 mb-2">
+                    <button type="submit" class="btn btn-primary btn-sm text-uppercase">Apply</button>
+                    <a href="/cold-email-manager" class="btn btn-light btn-sm text-uppercase">Clear</a>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <div class="card mb-4">
+              <div class="card-header">Contacts (<%= records.length %>)</div>
+              <div class="card-body">
+                <div class="table-responsive">
+                  <table id="coldEmailTable" class="table table-bordered table-striped table-hover text-center text-nowrap" width="100%" cellspacing="0">
+                    <thead>
+                      <tr>
+                        <th>Sno.</th>
+                        <th>Company</th>
+                        <th>Contact</th>
+                        <th>Email</th>
+                        <th>Date Sent</th>
+                        <th>Status</th>
+                        <th>Last Step</th>
+                        <th>Next Follow-up</th>
+                        <th>Notes / Last Reply</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <% records.forEach(function (r, index) {
+                           var isOpen = openStatuses.indexOf(r.status) !== -1;
+                           var next = r.nextFollowUp ? new Date(r.nextFollowUp) : null;
+                           var overdue = isOpen && next && next < tomorrow; %>
+                        <tr>
+                          <td><%= index + 1 %></td>
+                          <td class="text-left font-weight-bold"><%= r.company %><% if (r.segment) { %> <span class="small text-muted">(<%= r.segment %>)</span><% } %></td>
+                          <td class="text-left"><%= r.contactName %><% if (r.role) { %><div class="small text-muted"><%= r.role %></div><% } %></td>
+                          <td><a href="mailto:<%= r.email %>"><%= r.email %></a></td>
+                          <td data-order="<%= r.sentOn ? new Date(r.sentOn).getTime() : 0 %>"><%= fmt(r.sentOn) %></td>
+                          <td><span class="badge badge-<%= statusClass[r.status] || 'secondary' %>"><%= r.status %></span></td>
+                          <td><%= r.step %></td>
+                          <td data-order="<%= next ? next.getTime() : 0 %>" class="<%= overdue ? 'cold-overdue' : '' %>">
+                            <%= isOpen ? fmt(r.nextFollowUp) : '' %>
+                            <% if (overdue) { %><div class="small">Due</div><% } %>
+                            <% if (isOpen && r.nextAction) { %><div class="small text-muted"><%= r.nextAction %></div><% } %>
+                          </td>
+                          <td class="cold-notes small">
+                            <% if (r.lastReply) { %><div><strong>Reply:</strong> <%= r.lastReply %></div><% } %>
+                            <%= r.notes %>
+                          </td>
+                          <td>
+                            <a class="btn btn-sm text-uppercase mr-2 btn-primary" title="Edit" href="/edit-cold-email?Id=<%= r._id %>"><i class="fas fa-pencil" aria-hidden="true"></i>&nbsp;Edit</a>
+                            <button type="button" class="btn btn-sm text-uppercase btn-danger delete-cold-email" data-id="<%= r._id %>" data-name="<%= r.company %>"><i class="fas fa-trash" aria-hidden="true"></i></button>
+                          </td>
+                        </tr>
+                      <% }); %>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <script type="text/javascript">
+              $(document).ready(function () {
+                if ($.fn.DataTable) {
+                  $('#coldEmailTable').DataTable({ order: [[4, 'desc']], pageLength: 50, searching: false });
+                }
+                $(document).on('click', '.delete-cold-email', function () {
+                  var btn = $(this);
+                  if (!confirm('Delete ' + btn.data('name') + ' from the cold email list?')) return;
+                  $.ajax({
+                    url: '/delete-cold-email',
+                    method: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ id: btn.data('id') }),
+                    success: function (res) { alert(res.message); window.location.reload(); },
+                    error: function () { alert('Failed to delete record'); }
+                  });
+                });
+              });
+            </script>
+
+          </div>
+        </main>
+        <%- include("../../partials/footer") %>
+
+          <script>
+            $(window).on('load', function () {
+              $('#preloader_admin').hide();
+            })
+          </script>

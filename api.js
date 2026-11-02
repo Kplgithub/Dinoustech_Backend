@@ -38,6 +38,9 @@ app.get("/blog/:name", (req, res) =>
   res.redirect(301, `https://www.dinoustech.com/blog/${encodeURIComponent(req.params.name)}`)
 );
 
+// Cold email records for the daily outreach routine (API key protected)
+app.use("/cold-email", require("./src/api/routes/coldEmailRoute"));
+
 // API routes
 // app.use("/api", require("./src/api/routes/route"));
 app.use("/", require("./src/api/routes/route"));

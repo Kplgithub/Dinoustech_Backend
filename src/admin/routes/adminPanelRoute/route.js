@@ -100,6 +100,7 @@ const adminController = require("../../controller/adminController");
 const formController = require("../../controller/formController");
 const testimonialsController = require("../../controller/testimonialsController");
 const festivalThemeController = require("../../controller/festivalThemeController");
+const coldEmailController = require("../../controller/coldEmailController");
 const subAdminController = require("../../controller/subAdminController");
 const adminAllowanceController = require("../../controller/allowanceController");
 const projectController = require("../../controller/projectController");
@@ -396,6 +397,15 @@ router.post(
   superAdminAuth,
   festivalThemeController.festival_theme_live_change,
 );
+
+//-------------------Cold Email Manager------------------
+// Super admin only. The daily routine writes through the API server instead
+// (/cold-email, API key) — see src/api/routes/coldEmailRoute.js.
+router.get("/cold-email-manager", superAdminAuth, coldEmailController.viewColdEmails_page);
+router.get("/add-cold-email", superAdminAuth, coldEmailController.add_cold_email);
+router.get("/edit-cold-email", superAdminAuth, coldEmailController.edit_cold_email);
+router.post("/save-cold-email-data", superAdminAuth, coldEmailController.save_cold_email_data);
+router.post("/delete-cold-email", superAdminAuth, coldEmailController.delete_cold_email);
 
 //---------------------------- --Career manager------------------------
 
