@@ -31,6 +31,10 @@ let coldEmailSchema = new Schema({
     lastTouch: { type: Date, default: null },
     nextAction: { type: String, default: '', trim: true },
     nextFollowUp: { type: Date, default: null },
+    // The email we sent (first email): subject, full text, link to the Gmail thread
+    subject: { type: String, default: '', trim: true },
+    emailBody: { type: String, default: '' },
+    gmailLink: { type: String, default: '', trim: true },
     lastReply: { type: String, default: '' },
     notes: { type: String, default: '' },
     // Where the last change came from: admin panel or the routine (api)

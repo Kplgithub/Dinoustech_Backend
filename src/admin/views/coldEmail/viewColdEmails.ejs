@@ -15,6 +15,8 @@
 .cold-stat .h3 { margin-bottom: 0; }
 .cold-notes { max-width: 260px; white-space: normal; text-align: left; }
 .cold-overdue { color: #e81500; font-weight: 600; }
+.cold-subject { max-width: 220px; white-space: normal; }
+#coldEmailBody { white-space: pre-wrap; font-family: inherit; font-size: 14px; background: #f8f9fa; border: 1px solid #e3e6ec; border-radius: 6px; padding: 14px; max-height: 60vh; overflow: auto; margin: 0; }
 </style>
 
   <%- include("../../partials/bodyStartWithNavBar/") %>
@@ -81,7 +83,7 @@
                   </div>
                   <div class="col-md-4 col-6 mb-2">
                     <label class="small mb-1" for="search">Search</label>
-                    <input class="form-control form-control-solid" id="search" name="search" value="<%= filters.search %>" placeholder="Company, contact, email or notes">
+                    <input class="form-control form-control-solid" id="search" name="search" value="<%= filters.search %>" placeholder="Company, contact, email, subject or notes">
                   </div>
                   <div class="col-md-2 col-6 mb-2">
                     <div class="custom-control custom-checkbox">
@@ -108,6 +110,7 @@
                         <th>Company</th>
                         <th>Contact</th>
                         <th>Email</th>
+                        <th>Email Sent</th>
                         <th>Date Sent</th>
                         <th>Status</th>
                         <th>Last Step</th>
@@ -126,6 +129,15 @@
                           <td class="text-left font-weight-bold"><%= r.company %><% if (r.segment) { %> <span class="small text-muted">(<%= r.segment %>)</span><% } %></td>
                           <td class="text-left"><%= r.contactName %><% if (r.role) { %><div class="small text-muted"><%= r.role %></div><% } %></td>
                           <td><a href="mailto:<%= r.email %>"><%= r.email %></a></td>
+                          <td class="text-left">
+                            <% if (r.subject || r.emailBody) { %>
+                              <div class="small font-weight-bold cold-subject"><%= r.subject || '(no subject)' %></div>
+                              <button type="button" class="btn btn-sm btn-outline-primary mt-1 view-cold-email" data-id="<%= r._id %>"><i class="fas fa-envelope-open" aria-hidden="true"></i>&nbsp;View email</button>
+                              <script type="application/json" id="cold-email-<%= r._id %>"><%- JSON.stringify({ company: r.company, to: r.email, subject: r.subject || '', body: r.emailBody || '', gmail: /^https?:\/\//i.test(r.gmailLink || '') ? r.gmailLink : '', sentOn: fmt(r.sentOn) }).replace(/</g, '\\u003c') %></script>
+                            <% } else { %>
+                              <span class="small text-muted">Not saved</span>
+                            <% } %>
+                          </td>
                           <td data-order="<%= r.sentOn ? new Date(r.sentOn).getTime() : 0 %>"><%= fmt(r.sentOn) %></td>
                           <td><span class="badge badge-<%= statusClass[r.status] || 'secondary' %>"><%= r.status %></span></td>
                           <td><%= r.step %></td>
@@ -150,10 +162,41 @@
               </div>
             </div>
 
+            <div class="modal fade" id="coldEmailModal" tabindex="-1" role="dialog" aria-labelledby="coldEmailModalTitle" aria-hidden="true">
+              <div class="modal-dialog modal-lg" role="document">
+                <div class="modal-content">
+                  <div class="modal-header">
+                    <h5 class="modal-title" id="coldEmailModalTitle">Email</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                  </div>
+                  <div class="modal-body">
+                    <div class="small mb-1"><strong>To:</strong> <span id="coldEmailTo"></span></div>
+                    <div class="small mb-1"><strong>Sent:</strong> <span id="coldEmailSent"></span></div>
+                    <div class="small mb-3"><strong>Subject:</strong> <span id="coldEmailSubject"></span></div>
+                    <pre id="coldEmailBody"></pre>
+                  </div>
+                  <div class="modal-footer">
+                    <a id="coldEmailGmail" class="btn btn-sm btn-primary" target="_blank" rel="noopener">Open in Gmail</a>
+                    <button type="button" class="btn btn-sm btn-light" data-dismiss="modal">Close</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
             <script type="text/javascript">
               $(document).ready(function () {
+                $(document).on('click', '.view-cold-email', function () {
+                  var data = JSON.parse(document.getElementById('cold-email-' + $(this).data('id')).textContent);
+                  $('#coldEmailModalTitle').text(data.company);
+                  $('#coldEmailTo').text(data.to);
+                  $('#coldEmailSent').text(data.sentOn || '-');
+                  $('#coldEmailSubject').text(data.subject || '-');
+                  $('#coldEmailBody').text(data.body || '(email text not saved)');
+                  if (data.gmail) { $('#coldEmailGmail').attr('href', data.gmail).show(); } else { $('#coldEmailGmail').hide(); }
+                  $('#coldEmailModal').modal('show');
+                });
                 if ($.fn.DataTable) {
-                  $('#coldEmailTable').DataTable({ order: [[4, 'desc']], pageLength: 50, searching: false });
+                  $('#coldEmailTable').DataTable({ order: [[5, 'desc']], pageLength: 50, searching: false });
                 }
                 $(document).on('click', '.delete-cold-email', function () {
                   var btn = $(this);

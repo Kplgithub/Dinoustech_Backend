@@ -56,6 +56,9 @@ function pickColdEmailFields(input) {
         lastTouch: toDate(first('lastTouch', 'last_touch')),
         nextAction: text(first('nextAction', 'next_action'), 300),
         nextFollowUp: toDate(first('nextFollowUp', 'next_date', 'nextFollowUpDate')),
+        subject: text(first('subject'), 300),
+        emailBody: text(first('emailBody', 'email_body', 'body'), 20000),
+        gmailLink: text(first('gmailLink', 'gmail_link'), 1000),
         lastReply: text(first('lastReply', 'last_reply'), 5000),
         notes: text(first('notes'), 5000),
     };
@@ -65,6 +68,10 @@ function pickColdEmailFields(input) {
         errors.push(`status must be one of: ${coldEmailModel.STATUSES.join(', ')}`);
     } else if (status) {
         fields.status = status;
+    }
+    // Only http(s) links, so the link can be shown as a button safely
+    if (fields.gmailLink && !/^https?:\/\//i.test(fields.gmailLink)) {
+        errors.push('gmailLink must start with https://');
     }
     if (fields.email !== undefined) {
         fields.email = fields.email.toLowerCase();
