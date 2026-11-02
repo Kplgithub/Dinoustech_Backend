@@ -33,6 +33,11 @@ app.get("/page-not-found", (req, res) =>
   res.redirect(301, "https://www.dinoustech.com/")
 );
 
+// blog pages now live on the main site (it also hides drafts) — 301 to keep SEO value
+app.get("/blog/:name", (req, res) =>
+  res.redirect(301, `https://www.dinoustech.com/blog/${encodeURIComponent(req.params.name)}`)
+);
+
 // API routes
 // app.use("/api", require("./src/api/routes/route"));
 app.use("/", require("./src/api/routes/route"));
