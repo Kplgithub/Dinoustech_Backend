@@ -106,6 +106,19 @@
                   </div></div>
 
                   <div class="col-md-6 col-12"><div class="form-group my-3">
+                    <label for="subject">Email subject</label>
+                    <input class="form-control form-control-solid" id="subject" name="subject" maxlength="300" value="<%= data.subject || '' %>">
+                  </div></div>
+                  <div class="col-md-6 col-12"><div class="form-group my-3">
+                    <label for="gmailLink">Gmail link</label>
+                    <input class="form-control form-control-solid" id="gmailLink" name="gmailLink" type="url" maxlength="1000" placeholder="https://mail.google.com/..." value="<%= data.gmailLink || '' %>">
+                  </div></div>
+                  <div class="col-12"><div class="form-group my-3">
+                    <label for="emailBody">Email text (what we sent)</label>
+                    <textarea class="form-control form-control-solid" id="emailBody" name="emailBody" rows="10" maxlength="20000"><%= data.emailBody || '' %></textarea>
+                  </div></div>
+
+                  <div class="col-md-6 col-12"><div class="form-group my-3">
                     <label for="lastReply">Last reply from them</label>
                     <textarea class="form-control form-control-solid" id="lastReply" name="lastReply" rows="4" maxlength="5000"><%= data.lastReply || '' %></textarea>
                   </div></div>

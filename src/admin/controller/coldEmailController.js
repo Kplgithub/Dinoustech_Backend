@@ -4,15 +4,8 @@ const { pickColdEmailFields } = require('../../utils/coldEmailFields');
 
 // Emails already sent on 2026-11-02 (before this page existed). Added only
 // when the collection is empty, so deleting a row later does not bring it back.
-const FIRST_RECORDS = [
-  { company: 'ReplyAll', contactName: 'Rushabh Sanghavi', role: 'Founder', segment: 'B', email: 'contact@replyall.in' },
-  { company: 'Jagruti Rehabilitation Centre', contactName: 'Amar Shinde', role: 'Founder', segment: 'B', email: 'info@jagrutirehab.org' },
-  { company: 'Maasi', contactName: 'Aashu Manchali', role: 'Co-founder', segment: 'C', email: 'care@maasi.in' },
-  { company: 'Docterz', contactName: 'Dr Atish Laddad', role: 'Founder', segment: 'A', email: 'admin@docterz.in' },
-  { company: 'Hunar.AI', contactName: 'Krishna Khandelwal', role: 'Co-founder & CEO', segment: 'A', email: 'contact@hunar.ai' },
-  { company: 'Mesa School of Business', contactName: 'Ankit Agarwal', role: 'Co-founder', segment: 'B', email: 'info@mesaschool.co' },
-  { company: 'The Pant Project', contactName: 'Dhruv Toshniwal', role: 'Founder & CEO', segment: 'B', email: 'contact@pantproject.com' },
-].map((row) => ({
+const FIRST_BATCH = require('./coldEmailFirstBatch');
+const FIRST_RECORDS = FIRST_BATCH.map((row) => ({
   ...row,
   batch: '1',
   status: 'Sent',
@@ -48,10 +41,22 @@ class coldEmailController {
   }
 
   async seedFirstRecords() {
-    if (await coldEmailModel.estimatedDocumentCount() > 0) return;
+    if (await coldEmailModel.estimatedDocumentCount() === 0) {
+      await coldEmailModel.bulkWrite(
+        FIRST_RECORDS.map((row) => ({
+          updateOne: { filter: { email: row.email }, update: { $setOnInsert: row }, upsert: true },
+        }))
+      );
+      return;
+    }
+    // Rows added before the email text was stored: fill subject/text/link once
+    // (only where the text is still empty, so admin edits are kept).
     await coldEmailModel.bulkWrite(
-      FIRST_RECORDS.map((row) => ({
-        updateOne: { filter: { email: row.email }, update: { $setOnInsert: row }, upsert: true },
+      FIRST_BATCH.map((row) => ({
+        updateOne: {
+          filter: { email: row.email, $or: [{ emailBody: '' }, { emailBody: { $exists: false } }] },
+          update: { $set: { subject: row.subject, emailBody: row.emailBody, gmailLink: row.gmailLink } },
+        },
       }))
     );
   }
@@ -76,7 +81,7 @@ class coldEmailController {
       }
       if (search) {
         const re = new RegExp(escapeRegex(search), 'i');
-        filter.$or = [{ company: re }, { contactName: re }, { email: re }, { notes: re }];
+        filter.$or = [{ company: re }, { contactName: re }, { email: re }, { subject: re }, { notes: re }];
       }
 
       const [records, counts, dueCount] = await Promise.all([

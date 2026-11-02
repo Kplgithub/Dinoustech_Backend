@@ -7,7 +7,7 @@
 //   POST /cold-email/records   { "records": [ {...}, ... ] }   create/update by email
 //
 // Record fields (both spellings work): company, contactName|contact, role, email,
-// segment, batch, status, step, sentOn|sent_on, lastTouch|last_touch,
+// segment, batch, status, step, subject, emailBody|body, gmailLink, sentOn|sent_on, lastTouch|last_touch,
 // nextAction|next_action, nextFollowUp|next_date, lastReply|last_reply, notes.
 // On update only the fields you send are changed.
 const express = require("express");
