@@ -124,3 +124,11 @@ To enable automated CD, navigate to **Settings > Secrets and variables > Actions
 
 - Secret keys, `.env` files, and `firebase-service-account.json` are strictly excluded from git via `.gitignore`.
 - Always store production credentials securely on the server in `.env` and never commit them to source control.
+
+## Cold Email Manager
+
+- **Admin panel** (super admin only): sidebar → **Cold Email Manager** (`/cold-email-manager`). Lists every cold-emailed contact with status, date sent and next follow-up; filter by status, search, or "Follow-up due only"; add, edit and delete records. The first time the page opens on an empty collection it adds the 7 emails sent on 2026-11-02.
+- **API for the daily routine** (API server, `api.js`): set `COLD_EMAIL_API_KEY` in `.env` (random string, min 24 chars) and send it as `x-api-key` (or `Authorization: Bearer <key>`). Without the key set, the API answers 503.
+  - `GET /cold-email/records?status=Sent&due=1&email=a@b.com` — list records.
+  - `POST /cold-email/records` with `{ "records": [ { "company": "...", "contact": "...", "email": "...", "status": "Sent", "step": "E1", "sent_on": "2026-11-02", "next_date": "2026-11-05", "notes": "..." } ] }` — creates new emails, updates existing ones (matched by email; only the fields sent are changed). Max 200 per call.
+  - Statuses: Draft, Sent, Follow-up 1, Follow-up 2, Follow-up 3, Replied, Meeting Booked (also accepts "Call booked"), Not Interested, Bounced.

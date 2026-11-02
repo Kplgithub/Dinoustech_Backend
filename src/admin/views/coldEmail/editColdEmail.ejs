@@ -1,0 +1,131 @@
+<%- include("../../partials/head") %>
+<%
+  function dateValue(d) {
+    if (!d) return '';
+    var x = new Date(d);
+    return isNaN(x) ? '' : x.toISOString().slice(0, 10);
+  }
+  var isEdit = !!data._id;
+  var formAction = isEdit ? '/save-cold-email-data?Id=' + data._id : '/save-cold-email-data';
+%>
+  <%- include("../../partials/bodyStartWithNavBar/") %>
+    <%- include("../../partials/sideNav") %>
+    <%- include("../../partials/alertMsg") %>
+      <div id="layoutSidenav_content">
+        <main>
+
+          <div class="page-header pb-10 page-header-dark bg-info">
+            <div class="container-fluid">
+              <div class="row align-items-center">
+                <div class="col">
+                  <div class="page-header-content">
+                    <h1 class="page-header-title fs-md-35 fs-20">
+                      <div class="page-header-icon"><i class="fad fa-envelope-open-text text-white"></i></div>
+                      <span class="text-capitalize">Cold Email Manager</span>
+                    </h1>
+                    <div class="page-header-subtitle fs-md-19 fs-14">
+                      <%= isEdit ? 'Edit ' + data.company : 'Add a contact' %>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-auto mb-md-0 mb-3">
+                  <a href="/cold-email-manager" class="btn btn-sm btn-light font-weight-bold text-uppercase text-primary float-right">
+                    <i class="fa fa-arrow-left"></i>&nbsp; All Contacts</a>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="container-fluid mt-n10">
+            <div class="card">
+              <div class="card-header">
+                <%= isEdit ? data.company : 'New contact' %>
+                <% if (isEdit && data.updatedAt) { %>
+                  <span class="small text-muted ml-2">Last updated <%= new Date(data.updatedAt).toLocaleString('en-IN') %><%= data.source === 'api' ? ' by the daily routine' : '' %></span>
+                <% } %>
+              </div>
+              <form class="form-horizontal form-label-left" action="<%= formAction %>" method="post">
+                <div class="row mx-0 px-2">
+
+                  <div class="col-md-4 col-12"><div class="form-group my-3">
+                    <label for="company">Company *</label>
+                    <input class="form-control form-control-solid" id="company" name="company" required maxlength="200" value="<%= data.company || '' %>">
+                  </div></div>
+                  <div class="col-md-4 col-6"><div class="form-group my-3">
+                    <label for="contactName">Contact name</label>
+                    <input class="form-control form-control-solid" id="contactName" name="contactName" maxlength="200" value="<%= data.contactName || '' %>">
+                  </div></div>
+                  <div class="col-md-4 col-6"><div class="form-group my-3">
+                    <label for="role">Role</label>
+                    <input class="form-control form-control-solid" id="role" name="role" maxlength="200" placeholder="Founder" value="<%= data.role || '' %>">
+                  </div></div>
+
+                  <div class="col-md-4 col-12"><div class="form-group my-3">
+                    <label for="email">Email *</label>
+                    <input class="form-control form-control-solid" id="email" name="email" type="email" required maxlength="254" value="<%= data.email || '' %>">
+                  </div></div>
+                  <div class="col-md-2 col-6"><div class="form-group my-3">
+                    <label for="segment">Segment</label>
+                    <input class="form-control form-control-solid" id="segment" name="segment" maxlength="50" value="<%= data.segment || '' %>">
+                  </div></div>
+                  <div class="col-md-2 col-6"><div class="form-group my-3">
+                    <label for="batch">Batch</label>
+                    <input class="form-control form-control-solid" id="batch" name="batch" maxlength="50" value="<%= data.batch || '' %>">
+                  </div></div>
+                  <div class="col-md-2 col-6"><div class="form-group my-3">
+                    <label for="status">Status</label>
+                    <select class="form-control form-control-solid" id="status" name="status">
+                      <% statuses.forEach(function (s) { %>
+                        <option value="<%= s %>"<%= data.status === s ? ' selected' : '' %>><%= s %></option>
+                      <% }); %>
+                    </select>
+                  </div></div>
+                  <div class="col-md-2 col-6"><div class="form-group my-3">
+                    <label for="step">Last step sent</label>
+                    <select class="form-control form-control-solid" id="step" name="step">
+                      <% ['', 'E1', 'F1', 'F2', 'F3'].forEach(function (s) { %>
+                        <option value="<%= s %>"<%= (data.step || '') === s ? ' selected' : '' %>><%= s || '-' %></option>
+                      <% }); %>
+                    </select>
+                  </div></div>
+
+                  <div class="col-md-3 col-6"><div class="form-group my-3">
+                    <label for="sentOn">Date sent</label>
+                    <input class="form-control form-control-solid" id="sentOn" name="sentOn" type="date" value="<%= dateValue(data.sentOn) %>">
+                  </div></div>
+                  <div class="col-md-3 col-6"><div class="form-group my-3">
+                    <label for="lastTouch">Last contact</label>
+                    <input class="form-control form-control-solid" id="lastTouch" name="lastTouch" type="date" value="<%= dateValue(data.lastTouch) %>">
+                  </div></div>
+                  <div class="col-md-3 col-6"><div class="form-group my-3">
+                    <label for="nextFollowUp">Next follow-up date</label>
+                    <input class="form-control form-control-solid" id="nextFollowUp" name="nextFollowUp" type="date" value="<%= dateValue(data.nextFollowUp) %>">
+                  </div></div>
+                  <div class="col-md-3 col-6"><div class="form-group my-3">
+                    <label for="nextAction">Next action</label>
+                    <input class="form-control form-control-solid" id="nextAction" name="nextAction" maxlength="300" placeholder="Follow-up 1 (if no reply)" value="<%= data.nextAction || '' %>">
+                  </div></div>
+
+                  <div class="col-md-6 col-12"><div class="form-group my-3">
+                    <label for="lastReply">Last reply from them</label>
+                    <textarea class="form-control form-control-solid" id="lastReply" name="lastReply" rows="4" maxlength="5000"><%= data.lastReply || '' %></textarea>
+                  </div></div>
+                  <div class="col-md-6 col-12"><div class="form-group my-3">
+                    <label for="notes">Notes</label>
+                    <textarea class="form-control form-control-solid" id="notes" name="notes" rows="4" maxlength="5000"><%= data.notes || '' %></textarea>
+                  </div></div>
+
+                  <div class="col-12 mb-4">
+                    <button type="submit" class="btn btn-primary text-uppercase"><i class="fa fa-save"></i>&nbsp; Save</button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </main>
+        <%- include("../../partials/footer") %>
+
+          <script>
+            $(window).on('load', function () {
+              $('#preloader_admin').hide();
+            })
+          </script>
