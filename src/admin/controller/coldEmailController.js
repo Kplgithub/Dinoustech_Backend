@@ -159,9 +159,10 @@ class coldEmailController {
   }
 
   async gmail_sync_now(req, res, next) {
-    const result = await gmailSync.sync({ full: req.body && req.body.full === '1' });
-    if (result.error || result.skipped) req.flash('error', `Gmail sync: ${result.error || result.skipped}`);
-    else req.flash('success', `Gmail sync done: ${result.threads} threads, ${result.created} new, ${result.updated} updated`);
+    // The first import reads hundreds of threads, so run it in the background
+    // and let the page show the result (last sync / last error) on refresh.
+    gmailSync.sync({ full: req.body && req.body.full === '1' }).catch((err) => console.log(err));
+    req.flash('success', 'Gmail sync started. Refresh this page in a minute or two to see the result.');
     res.redirect('/cold-email-manager');
   }
 
