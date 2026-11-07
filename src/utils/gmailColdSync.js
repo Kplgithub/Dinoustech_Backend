@@ -96,8 +96,11 @@ function gmail(token) {
                 return data;
             } catch (err) {
                 const code = err.response && err.response.status;
-                if ((code === 429 || code >= 500) && attempt < 3) {
-                    await new Promise((r) => setTimeout(r, 1000 * 2 ** attempt));
+                // Gmail allows ~250 quota units per user per second (threads.get = 10);
+                // on 429 / rateLimitExceeded wait and retry with backoff (2s .. 64s)
+                const rateLimited = code === 429 || (code === 403 && /rate ?limit/i.test(JSON.stringify((err.response && err.response.data) || '')));
+                if ((rateLimited || code >= 500) && attempt < 6) {
+                    await new Promise((r) => setTimeout(r, 2000 * 2 ** attempt));
                     continue;
                 }
                 throw err;
@@ -273,9 +276,11 @@ async function sync({ full } = {}) {
                 const detail = err && err.response && err.response.data ? JSON.stringify(err.response.data) : (err && err.message) || String(err);
                 if (failures.length < 3) failures.push(`${id}: ${detail.slice(0, 150)}`);
             };
-            for (let i = 0; i < list.length; i += 5) {
+            for (let i = 0; i < list.length; i += 3) {
                 // One bad thread (deleted, odd address, duplicate) must not stop the whole import
-                const batch = list.slice(i, i + 5);
+                const batch = list.slice(i, i + 3);
+                // Stay well under Gmail's per-user rate limit (about 3 thread reads per 300 ms)
+                if (i) await new Promise((r) => setTimeout(r, 300));
                 const threads = await Promise.all(batch.map((id) => api.thread(id).catch((err) => { fail(id, err); return null; })));
                 for (const t of threads) {
                     if (!t) continue;
