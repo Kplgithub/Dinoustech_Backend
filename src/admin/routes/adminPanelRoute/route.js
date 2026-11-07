@@ -678,7 +678,6 @@ router.get("/createInvoicePage", auth, projectController.createInvoicePage);
 router.post("/creatInvoiceData", auth, projectController.creatInvoiceData);
 router.get("/viewAllCreatedInvoices",auth,projectController.viewAllCreatedInvoices);
 router.post("/invoice-receive-payment/:id", auth, projectController.receiveInvoicePayment);
-router.get("/invoice-mark-paid/:id", auth, projectController.toggleInvoicePaid);
 router.get("/client-payments", auth, projectController.clientLedgerPage);
 router.get("/client-payments/view", auth, projectController.clientLedgerDetail);
 router.get("/invoice-preview/:id", auth, projectController.invoicePreview);

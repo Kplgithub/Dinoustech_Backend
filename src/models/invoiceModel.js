@@ -30,8 +30,6 @@ const invoiceSchema = new mongoose.Schema({
   bank_id: { type: mongoose.Schema.Types.ObjectId, ref: 'BankDetails', default: null },
   currency: { type: String, default: 'INR' },
   received_amount: { type: Number, default: 0 },
-  // Old invoices whose money was already recorded elsewhere can be marked paid without a new payment
-  marked_paid: { type: Boolean, default: false },
 
 }, { timestamps: true,versionKey:false });
 

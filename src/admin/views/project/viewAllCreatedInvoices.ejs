@@ -77,7 +77,7 @@
                   <td class="text-right font-weight-bold" data-order="<%= t.total %>"><%= money(t.total, t.currency) %></td>
                   <td class="text-right text-success" data-order="<%= t.received %>"><%= money(t.received, t.currency) %></td>
                   <td class="text-right font-weight-bold <%= t.pending > 0 ? 'text-danger' : 'text-success' %>" data-order="<%= t.pending %>"><%= money(Math.max(0, t.pending), t.currency) %></td>
-                  <td><span class="badge badge-<%= tone[t.payStatus] %>"><%= t.payStatus %></span><% if (i.marked_paid) { %> <span class="small text-muted" title="Marked paid by hand">(marked)</span><% } %></td>
+                  <td><span class="badge badge-<%= tone[t.payStatus] %>"><%= t.payStatus %></span></td>
                   <td class="text-right">
                     <% if (t.pending > 0) { %>
                       <button type="button" class="btn btn-sm btn-success js-receive" data-id="<%= i._id %>" data-no="<%= i.invoice_no %>" data-client="<%= i.billing_name %>" data-pending="<%= t.pending %>" data-sym="<%= money(0, t.currency).split(' ')[0] %>"><i class="fad fa-hand-holding-usd mr-1"></i>Received</button>
@@ -88,11 +88,6 @@
                         <a class="dropdown-item" href="/invoice-preview/<%= i._id %>"><i class="fa fa-eye mr-2"></i>View</a>
                         <a class="dropdown-item" href="/download-invoice-pdf/<%= i._id %>"><i class="fa fa-file-pdf mr-2"></i>Download PDF</a>
                         <a class="dropdown-item" href="/editInvoice/<%= i._id %>"><i class="fa fa-edit mr-2"></i>Edit</a>
-                        <% if (i.marked_paid) { %>
-                          <a class="dropdown-item" href="/invoice-mark-paid/<%= i._id %>"><i class="fa fa-undo mr-2"></i>Undo “marked paid”</a>
-                        <% } else if (t.pending > 0) { %>
-                          <a class="dropdown-item" href="/invoice-mark-paid/<%= i._id %>" title="For old invoices whose payment is already in Amount Management"><i class="fa fa-check mr-2"></i>Mark paid (already recorded)</a>
-                        <% } %>
                         <div class="dropdown-divider"></div>
                         <a class="dropdown-item text-danger" href="javascript:void(0)" onclick="delete_sweet_alert('/deleteInvoice/<%= i._id %>', 'Delete invoice <%= i.invoice_no %>?')"><i class="fa fa-trash mr-2"></i>Delete</a>
                       </div>

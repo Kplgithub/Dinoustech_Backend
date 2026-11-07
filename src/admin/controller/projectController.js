@@ -531,24 +531,6 @@ exports.receiveInvoicePayment = async (req, res) => {
     }
 };
 
-// Old invoice already paid (money recorded before invoices tracked payments): mark it paid
-// without adding money to the project again. Clicking again undoes it.
-exports.toggleInvoicePaid = async (req, res) => {
-    try {
-        const inv = await invoiceModel.findById(req.params.id).lean();
-        if (!inv) {
-            req.flash("error", "Invoice not found");
-        } else {
-            await invoiceModel.updateOne({ _id: inv._id }, { $set: { marked_paid: !inv.marked_paid } });
-            req.flash("success", inv.marked_paid ? `${inv.invoice_no} is back to its real payment status` : `${inv.invoice_no} marked as paid (no new payment added)`);
-        }
-    } catch (e) {
-        console.log(e);
-        req.flash("error", "Could not update the invoice");
-    }
-    res.redirect("/viewAllCreatedInvoices");
-};
-
 exports.invoicePreview = async (req, res) => {
     try {
         const invoice = mongoose.Types.ObjectId.isValid(req.params.id) ? await invoiceModel.findById(req.params.id).lean() : null;
