@@ -1,0 +1,195 @@
+<%
+  // One template for the on-screen preview (showActions = true) and the PDF (showActions = false).
+  const S = seller;
+  const c = calc;
+  const isTax = invoice.type === 'TAX';
+  const title = isTax ? 'Tax Invoice' : 'Proforma Invoice';
+  const d = invoice.createdAt ? new Date(invoice.createdAt) : new Date();
+  const dateStr = d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' });
+  const placeOfSupply = [invoice.state, invoice.state_code ? '(' + invoice.state_code + ')' : ''].filter(Boolean).join(' ') || '-';
+%>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title><%= title %> <%= invoice.invoice_no || '' %></title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  @page { size: A4; margin: 0; }
+  :root { --brand: #0b6e78; --brand-2: #23a3a6; --ink: #1d2433; --muted: #667085; --line: #d9dee7; --soft: #f3f8f9; }
+  body { font-family: 'Segoe UI', Roboto, Arial, sans-serif; color: var(--ink); background: #e9edf2; font-size: 12.5px; line-height: 1.45; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .toolbar { max-width: 210mm; margin: 18px auto 10px; display: flex; gap: 8px; justify-content: space-between; align-items: center; }
+  .toolbar a, .toolbar button { font: inherit; font-size: 13px; font-weight: 600; text-decoration: none; border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+  .toolbar .primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .page { position: relative; width: 210mm; min-height: 297mm; margin: 0 auto 24px; background: #fff; padding: 14mm 14mm 12mm; overflow: hidden; box-shadow: 0 6px 24px rgba(16, 24, 40, .12); display: flex; flex-direction: column; }
+  .pdf .page { margin: 0; box-shadow: none; }
+  .pdf body, body.pdf { background: #fff; }
+  .topbar { position: absolute; top: 0; left: 0; right: 0; height: 6px; background: linear-gradient(90deg, var(--brand), var(--brand-2)); }
+  .watermark { position: absolute; top: 50%; left: 50%; width: 120mm; height: 120mm; transform: translate(-50%, -45%); opacity: .055; z-index: 0; pointer-events: none; }
+  .watermark img { width: 100%; height: 100%; object-fit: contain; }
+  .content { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; }
+  .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding-bottom: 14px; border-bottom: 2px solid var(--brand); }
+  .head .logo { height: 46px; }
+  .seller { text-align: right; font-size: 11.5px; color: var(--muted); }
+  .seller strong { display: block; font-size: 14px; color: var(--ink); letter-spacing: .2px; }
+  .seller .gst { color: var(--ink); font-weight: 600; margin-top: 2px; }
+  .title-row { display: flex; justify-content: space-between; align-items: center; margin: 16px 0 12px; }
+  .title { font-size: 20px; font-weight: 700; color: var(--brand); text-transform: uppercase; letter-spacing: 1px; }
+  .badge { font-size: 10.5px; font-weight: 700; padding: 4px 10px; border-radius: 20px; background: var(--soft); color: var(--brand); border: 1px solid #cfe5e8; text-transform: uppercase; letter-spacing: .5px; }
+  .meta { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-bottom: 12px; }
+  .meta div { padding: 8px 12px; border-right: 1px solid var(--line); }
+  .meta div:last-child { border-right: 0; }
+  .label { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); font-weight: 600; margin-bottom: 2px; }
+  .val { font-weight: 600; }
+  .parties { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+  .box { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: rgba(255,255,255,.7); }
+  .box h4 { font-size: 10.5px; text-transform: uppercase; letter-spacing: .6px; color: var(--brand); margin-bottom: 6px; }
+  .box .name { font-size: 13.5px; font-weight: 700; margin-bottom: 3px; }
+  .box p { color: #3a4256; }
+  table.items { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
+  table.items th { background: var(--brand); color: #fff; font-size: 10.5px; text-transform: uppercase; letter-spacing: .5px; padding: 8px 10px; text-align: left; }
+  table.items th:first-child { border-radius: 6px 0 0 0; }
+  table.items th:last-child { border-radius: 0 6px 0 0; }
+  table.items td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: top; background: rgba(255,255,255,.75); }
+  .num { text-align: right; white-space: nowrap; }
+  .center { text-align: center; }
+  .summary { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; align-items: start; }
+  .totals { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .totals .row { display: flex; justify-content: space-between; padding: 7px 12px; border-bottom: 1px solid var(--line); background: rgba(255,255,255,.75); }
+  .totals .row:last-child { border-bottom: 0; }
+  .totals .grand { background: var(--brand); color: #fff; font-weight: 700; font-size: 14px; }
+  .words { margin-top: 10px; padding: 9px 12px; background: var(--soft); border-radius: 8px; border: 1px solid #d8eaec; }
+  .words .val { font-weight: 600; }
+  .bank p { display: flex; gap: 8px; }
+  .bank p span:first-child { color: var(--muted); min-width: 96px; }
+  .footer-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; margin-top: auto; padding-top: 16px; }
+  .terms ol { padding-left: 16px; color: #3a4256; }
+  .terms li { margin-bottom: 3px; }
+  .sign { text-align: center; display: flex; flex-direction: column; justify-content: space-between; min-height: 120px; }
+  .sign .for { font-weight: 700; }
+  .sign .line { border-top: 1px solid var(--ink); padding-top: 4px; margin: 0 20px; }
+  .bottom { margin-top: 14px; padding-top: 8px; border-top: 1px solid var(--line); text-align: center; color: var(--muted); font-size: 10.5px; }
+  @media print {
+    body { background: #fff; }
+    .toolbar { display: none !important; }
+    .page { margin: 0; box-shadow: none; }
+  }
+</style>
+</head>
+<body class="<%= showActions ? '' : 'pdf' %>">
+<% if (showActions) { %>
+<div class="toolbar">
+  <a href="/viewAllCreatedInvoices">&larr; Back to invoices</a>
+  <div style="display:flex;gap:8px;">
+    <a href="/editInvoice/<%= invoice._id %>">Edit</a>
+    <button type="button" onclick="window.print()">Print</button>
+    <a class="primary" href="/download-invoice-pdf/<%= invoice._id %>">Download PDF</a>
+  </div>
+</div>
+<% } %>
+<div class="page">
+  <div class="topbar"></div>
+  <div class="watermark"><img src="<%= logoSquare %>" alt=""></div>
+  <div class="content">
+    <div class="head">
+      <img class="logo" src="<%= logoFull %>" alt="Dinoustech">
+      <div class="seller">
+        <strong><%= S.name.toUpperCase() %></strong>
+        <% S.addressLines.forEach(function (l) { %><div><%= l %></div><% }) %>
+        <div><%= S.phone %> &middot; <%= S.website %></div>
+        <div class="gst">GSTIN: <%= S.gstin %> &nbsp;|&nbsp; PAN: <%= S.pan %></div>
+      </div>
+    </div>
+
+    <div class="title-row">
+      <div class="title"><%= title %></div>
+      <span class="badge"><%= c.withGst ? (c.intra ? 'CGST + SGST' : 'IGST') : 'Without GST' %></span>
+    </div>
+
+    <div class="meta">
+      <div><span class="label">Invoice No.</span><span class="val"><%= invoice.invoice_no || '-' %></span></div>
+      <div><span class="label">Invoice Date</span><span class="val"><%= dateStr %></span></div>
+      <div><span class="label">Place of Supply</span><span class="val"><%= placeOfSupply %></span></div>
+    </div>
+
+    <div class="parties">
+      <div class="box">
+        <h4>Billed To</h4>
+        <div class="name"><%= invoice.billing_name || '-' %></div>
+        <% if (invoice.company_address) { %><p><%= invoice.company_address %></p><% } %>
+        <p><%= [invoice.state, invoice.country || 'India'].filter(Boolean).join(', ') %></p>
+        <% if (invoice.gst_number) { %><p><strong>GSTIN:</strong> <%= invoice.gst_number %></p><% } %>
+      </div>
+      <div class="box bank">
+        <h4>Bank Details (NEFT / RTGS / IMPS)</h4>
+        <p><span>Account Name</span><strong><%= S.bank.accountName %></strong></p>
+        <p><span>Account No.</span><strong><%= S.bank.accountNo %></strong></p>
+        <p><span>IFSC Code</span><strong><%= S.bank.ifsc %></strong></p>
+        <p><span>Bank</span><strong><%= S.bank.bankName %></strong></p>
+      </div>
+    </div>
+
+    <table class="items">
+      <thead>
+        <tr>
+          <th style="width:6%" class="center">#</th>
+          <th style="width:46%">Description of Service</th>
+          <th style="width:12%" class="center">SAC</th>
+          <th style="width:8%" class="center">Qty</th>
+          <th style="width:14%" class="num">Rate (₹)</th>
+          <th style="width:14%" class="num">Amount (₹)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="center">1</td>
+          <td><%= invoice.description_of_service || '-' %></td>
+          <td class="center"><%= invoice.hsn_sac || defaultSac %></td>
+          <td class="center"><%= c.quantity %></td>
+          <td class="num"><%= fmt(c.rate) %></td>
+          <td class="num"><%= fmt(c.taxable) %></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="summary">
+      <div>
+        <div class="words"><span class="label">Amount in words</span><span class="val"><%= words %></span></div>
+      </div>
+      <div class="totals">
+        <div class="row"><span>Taxable value</span><span>₹ <%= fmt(c.taxable) %></span></div>
+        <% if (c.withGst && c.intra) { %>
+          <div class="row"><span>CGST @ <%= c.gstRate / 2 %>%</span><span>₹ <%= fmt(c.cgst) %></span></div>
+          <div class="row"><span>SGST @ <%= c.gstRate / 2 %>%</span><span>₹ <%= fmt(c.sgst) %></span></div>
+        <% } else if (c.withGst) { %>
+          <div class="row"><span>IGST @ <%= c.gstRate %>%</span><span>₹ <%= fmt(c.igst) %></span></div>
+        <% } %>
+        <div class="row grand"><span>Grand Total</span><span>₹ <%= fmt(c.total) %></span></div>
+      </div>
+    </div>
+
+    <div class="footer-grid">
+      <div class="box terms">
+        <h4>Terms &amp; Conditions</h4>
+        <ol>
+          <li>Payment once made will not be refunded.</li>
+          <li>All rights reserved to <%= S.name %>.</li>
+          <li>Any dispute is subject to Jaipur jurisdiction only.</li>
+          <% if (!isTax) { %><li>This is a proforma invoice and not a tax invoice.</li><% } %>
+        </ol>
+      </div>
+      <div class="box sign">
+        <div class="for">For <%= S.name.toUpperCase() %></div>
+        <div>
+          <div class="line">Authorised Signatory</div>
+          <div style="color:var(--muted);font-size:11px;"><%= S.signatory %>, Director</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom">This is a computer generated invoice. Thank you for your business!</div>
+  </div>
+</div>
+</body>
+</html>

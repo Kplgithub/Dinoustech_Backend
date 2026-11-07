@@ -113,56 +113,13 @@ exports.deleteProjectService = async (id) => {
 
 exports.creatInvoiceData = async (req, res) => {
   try {
-    const accountName = "Dinoustech Private Limited";  // fixed OR dynamic
-    // Generate prefix from company name (DPL)
-    function generateCompanyPrefix(name) {
-      return name
-        .split(" ")
-        .map(w => w[0].toUpperCase())
-        .join("");
-    }
-
-    async function getNextSerial() {
-      const lastInvoice = await invoiceModel.findOne().sort({ createdAt: -1 });
-
-      if (!lastInvoice || !lastInvoice.hsn_sac) {
-        return 1001; // start
-      }
-
-      const lastCode = parseInt(lastInvoice.hsn_sac.split("-").pop());
-      return lastCode + 1;
-    }
-
-    async function generateCombinedCode(accountName) {
-      const prefix = generateCompanyPrefix(accountName);
-      const serial = await getNextSerial();
-      return `${prefix}-HSN-${serial}`;
-    }
-
-    const serial_no = Number(req.body.invoice_no.split("/").pop());
-    const with_gst = String(req.body.with_gst).toLowerCase() === 'true';
-
-    let hsn_sac;
-    if (!req.body.hsn_sac || req.body.hsn_sac.trim() === '') {
-      hsn_sac = await generateCombinedCode(accountName);
-    } else {
-      hsn_sac = req.body.hsn_sac;
-    }
-
-    // let gst_amount ;
-    // if(req.body.with_gst == "true"){
-    //   gst_amount = .18 * Number(req.body.invoice_amount)
-    // } else {
-    //   gst_amount = 0
-    // }
-
-    // let total_amount ;
-    // if(req.body.with_gst == "true"){
-    //   total_amount = Number(gst_amount) + Number(req.body.invoice_amount)
-    // } else {
-    //   total_amount = Number(req.body.invoice_amount)
-    // }
-
+    const invoiceCalc = require('../../utils/invoiceCalc');
+    const serial_no = Number(String(req.body.invoice_no || '').split("/").pop()) || null;
+    const with_gst = String(req.body.with_gst).toLowerCase() !== 'false';
+    // Empty SAC -> standard SAC for software / IT development services
+    const hsn_sac = (req.body.hsn_sac || '').trim() || invoiceCalc.DEFAULT_SAC;
+    const quantity = Math.max(1, Number(req.body.quantity) || 1);
+    const calc = invoiceCalc.calcInvoice({ ...req.body, quantity, with_gst });
 
     const createInvoice = await invoiceModel.create({
       invoice_no: req.body.invoice_no,
@@ -171,7 +128,7 @@ exports.creatInvoiceData = async (req, res) => {
       invoice_type: req.body.invoice_type,
       invoice_amount: req.body.invoice_amount,
       description_of_service: req.body.description_of_service,
-      quantity: Number(req.body.quantity),
+      quantity,
       hsn_sac,
       company_address: req.body.company_address,
       state: req.body.state,
@@ -179,9 +136,9 @@ exports.creatInvoiceData = async (req, res) => {
       gst_number: req.body.gst_number,
       country: req.body.country,
       serial_no,
-      with_gst
-      // gst_amount,
-      // total_amount
+      with_gst,
+      gst_amount: calc.gstAmount,
+      total_amount: calc.total
     });
 
     return {
