@@ -406,6 +406,10 @@ router.get("/add-cold-email", superAdminAuth, coldEmailController.add_cold_email
 router.get("/edit-cold-email", superAdminAuth, coldEmailController.edit_cold_email);
 router.post("/save-cold-email-data", superAdminAuth, coldEmailController.save_cold_email_data);
 router.post("/delete-cold-email", superAdminAuth, coldEmailController.delete_cold_email);
+// Gmail sync (read-only): connect once, then api.js syncs every hour
+router.get("/gmail-connect", superAdminAuth, coldEmailController.gmail_connect);
+router.get("/gmail-oauth-callback", superAdminAuth, coldEmailController.gmail_oauth_callback);
+router.post("/gmail-sync-now", superAdminAuth, coldEmailController.gmail_sync_now);
 
 //---------------------------- --Career manager------------------------
 

@@ -25,15 +25,31 @@ function sameKey(given, expected) {
   return crypto.timingSafeEqual(a, b);
 }
 
+// Ignore copy/paste noise: spaces, quotes and a "Bearer " prefix.
+function cleanKey(value) {
+  return String(value || "")
+    .trim()
+    .replace(/^bearer\s+/i, "")
+    .replace(/^["']+|["']+$/g, "")
+    .trim();
+}
+
 function requireApiKey(req, res, next) {
-  const expected = process.env.COLD_EMAIL_API_KEY;
+  const expected = cleanKey(process.env.COLD_EMAIL_API_KEY);
   if (!expected || expected.length < 24) {
     return res.status(503).json({ success: false, message: "Cold email API is not configured" });
   }
   const auth = req.header("authorization") || "";
-  const given = req.header("x-api-key") || (auth.startsWith("Bearer ") ? auth.slice(7) : "");
-  if (!given || !sameKey(given, expected)) {
-    return res.status(401).json({ success: false, message: "Invalid API key" });
+  const given = cleanKey(req.header("x-api-key") || (/^bearer\s/i.test(auth) ? auth : ""));
+  if (!given) {
+    return res.status(401).json({ success: false, message: "API key missing (send it in the x-api-key header)" });
+  }
+  if (!sameKey(given, expected)) {
+    // Only lengths are shown, never the key, so a copy/paste mismatch is easy to spot.
+    return res.status(401).json({
+      success: false,
+      message: `Invalid API key (got ${given.length} characters, server key has ${expected.length})`,
+    });
   }
   next();
 }
