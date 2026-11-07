@@ -85,7 +85,11 @@ function gmail(token) {
                     headers: { authorization: `Bearer ${token}` }, params, timeout: 30000,
                     paramsSerializer: (p) => {
                         const q = new URLSearchParams();
-                        Object.entries(p || {}).forEach(([k, v]) => [].concat(v).forEach((x) => q.append(k, x)));
+                        Object.entries(p || {}).forEach(([k, v]) => {
+                            // Skip empty params (e.g. no pageToken on the first page)
+                            if (v === undefined || v === null || v === '') return;
+                            [].concat(v).forEach((x) => q.append(k, x));
+                        });
                         return q.toString();
                     },
                 });
