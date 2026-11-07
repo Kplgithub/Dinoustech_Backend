@@ -96,8 +96,11 @@ function gmail(token) {
                 return data;
             } catch (err) {
                 const code = err.response && err.response.status;
-                if ((code === 429 || code >= 500) && attempt < 3) {
-                    await new Promise((r) => setTimeout(r, 1000 * 2 ** attempt));
+                // Gmail allows ~250 quota units per user per second (threads.get = 10);
+                // on 429 / rateLimitExceeded wait and retry with backoff (2s .. 64s)
+                const rateLimited = code === 429 || (code === 403 && /rate ?limit/i.test(JSON.stringify((err.response && err.response.data) || '')));
+                if ((rateLimited || code >= 500) && attempt < 6) {
+                    await new Promise((r) => setTimeout(r, 2000 * 2 ** attempt));
                     continue;
                 }
                 throw err;
@@ -202,14 +205,22 @@ function recordFromThread(thread) {
 async function saveRecord(fields) {
     const existing = await coldEmailModel.findOne({ email: fields.email });
     if (!existing) {
-        await coldEmailModel.create({
+        const doc = {
             ...fields,
             company: companyFromEmail(fields.email),
             segment: 'Gmail',
             batch: `Gmail ${shortDate(fields.sentOn).slice(0, 7)}`,
             nextAction: fields.status === 'Sent' ? 'Follow-up 1 (if no reply)' : '',
             source: 'api',
-        });
+        };
+        doc.company = doc.company || fields.email.split('@')[1] || fields.email;
+        try {
+            await coldEmailModel.create(doc);
+        } catch (err) {
+            // Another sync (admin "Sync now" and the hourly job run in different processes) saved it first
+            if (err && err.code === 11000) return 'unchanged';
+            throw err;
+        }
         return 'created';
     }
     const set = { lastTouch: fields.lastTouch, source: 'api' };
@@ -258,17 +269,38 @@ async function sync({ full } = {}) {
             for (const q of queries) (await api.threadIds(q)).forEach((id) => ids.add(id));
             const counts = { threads: ids.size, created: 0, updated: 0, unchanged: 0, skipped: 0 };
             const list = [...ids];
-            for (let i = 0; i < list.length; i += 5) {
-                const threads = await Promise.all(list.slice(i, i + 5).map((id) => api.thread(id)));
+            counts.failed = 0;
+            const failures = [];
+            const fail = (id, err) => {
+                counts.failed++;
+                const detail = err && err.response && err.response.data ? JSON.stringify(err.response.data) : (err && err.message) || String(err);
+                if (failures.length < 3) failures.push(`${id}: ${detail.slice(0, 150)}`);
+            };
+            for (let i = 0; i < list.length; i += 3) {
+                // One bad thread (deleted, odd address, duplicate) must not stop the whole import
+                const batch = list.slice(i, i + 3);
+                // Stay well under Gmail's per-user rate limit (about 3 thread reads per 300 ms)
+                if (i) await new Promise((r) => setTimeout(r, 300));
+                const threads = await Promise.all(batch.map((id) => api.thread(id).catch((err) => { fail(id, err); return null; })));
                 for (const t of threads) {
-                    const fields = recordFromThread(t);
-                    if (!fields) { counts.skipped++; continue; }
-                    counts[await saveRecord(fields)]++;
+                    if (!t) continue;
+                    try {
+                        const fields = recordFromThread(t);
+                        if (!fields) { counts.skipped++; continue; }
+                        counts[await saveRecord(fields)]++;
+                    } catch (err) {
+                        fail(t.id, err);
+                    }
                 }
             }
-            const result = `${doFull ? 'Full' : 'Recent'} sync: ${counts.threads} threads, ${counts.created} new, ${counts.updated} updated`;
+            const result = `${doFull ? 'Full' : 'Recent'} sync: ${counts.threads} threads, ${counts.created} new, ${counts.updated} updated, ${counts.skipped} skipped (started by them or internal)${counts.failed ? `, ${counts.failed} failed` : ''}`;
             await gmailSyncModel.updateOne({ key: 'gmail' }, {
-                $set: { lastSyncAt: new Date(), lastResult: result, lastError: '', ...(doFull ? { backfillDone: true } : {}) },
+                $set: {
+                    lastSyncAt: new Date(),
+                    lastResult: result,
+                    lastError: failures.join(' | '),
+                    ...(doFull ? { backfillDone: true } : {}),
+                },
             });
             return counts;
         } catch (err) {
