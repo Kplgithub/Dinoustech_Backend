@@ -1,568 +1,186 @@
 <%- include("../partials/head") %>
 
-    <%- include("../partials/bodyStartWithNavBar/") %>
-        <%- include("../partials/sideNav") %>
-            <div id="layoutSidenav_content">
-                <main>
-                    <%- include("../partials/alertMsg") %>
-                        <div class="page-header pb-10 page-header-dark bg-info">
-                            <div class="container-fluid">
-                                <div class="row align-items-center">
-                                    <div class="col">
-                                        <div class="page-header-content">
-                                            <h1 class="page-header-title fs-md-35 fs-20">
+<%- include("../partials/bodyStartWithNavBar/") %>
+<%- include("../partials/sideNav") %>
+<%
+    const perms = userdata || {};
+    const can = (group, name) => Array.isArray(perms[group]) && perms[group].includes(name);
+    const isSuper = sessiondata?.role == 0;
+    const firstName = String(sessiondata?.name || 'Admin').trim().split(/\s+/)[0];
+    const hour = Number(new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata', hour: 'numeric', hour12: false }));
+    const greeting = hour < 12 ? 'Good morning' : (hour < 17 ? 'Good afternoon' : 'Good evening');
 
-                                                <div class="page-header-icon"><i class="fad fa-at text-white"></i></div>
-                                                <span class=" text-capitalize">
-                                                    Dashboard
-                                                </span>
-                                            </h1>
-                                            <div class="page-header-subtitle fs-md-19 fs-14 text-capitalize">
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-auto mb-md-0 mb-3">
-                                    </div>
-                                </div>
-                            </div>
+    // Quick links: shown only when the user has that permission
+    const quick = [];
+    if (can('form_manager', 'View All Request')) quick.push({ href: '/view_all_form_request', icon: 'fa-inbox', tone: 'blue', label: 'Form requests' });
+    if (can('career_manager', 'View All Career Requests')) quick.push({ href: '/view-all-career', icon: 'fa-briefcase', tone: 'orange', label: 'Career requests' });
+    if (isSuper) quick.push({ href: '/cold-email-manager', icon: 'fa-paper-plane', tone: 'violet', label: 'Cold emails' });
+    if (can('project_manager', 'View Project')) quick.push({ href: '/viewProjectPage', icon: 'fa-project-diagram', tone: 'green', label: 'Projects' });
+    if (can('project_manager', 'Create Invoice')) quick.push({ href: '/createInvoicePage', icon: 'fa-file-invoice', tone: 'blue', label: 'Create invoice' });
+    if (isSuper || can('employee_manager', 'View Employee')) quick.push({ href: '/employee-view', icon: 'fa-users', tone: 'violet', label: 'Employees' });
+    if (isSuper || can('employee_manager', 'View Today Attendance')) quick.push({ href: '/getTodayAttendancePage', icon: 'fa-user-clock', tone: 'green', label: "Today's attendance" });
+    if (isSuper || can('employee_manager', 'View All Tasks')) quick.push({ href: '/view-all-tasks', icon: 'fa-tasks', tone: 'orange', label: 'Tasks' });
+    if (can('blogs_manager', 'Add Blogs')) quick.push({ href: '/blog', icon: 'fa-pen-nib', tone: 'blue', label: 'Write a blog' });
+    if (can('blogs_manager', 'View Blogs')) quick.push({ href: '/view-blog-page', icon: 'fa-blog', tone: 'green', label: 'All blogs' });
+    if (can('portfolio_manager', 'View All Items')) quick.push({ href: '/view-all-portfolio', icon: 'fa-images', tone: 'violet', label: 'Portfolio' });
+    if (isSuper) quick.push({ href: '/festival-themes', icon: 'fa-sparkles', tone: 'orange', label: 'Festival themes' });
+%>
+<div id="layoutSidenav_content">
+    <main>
+        <%- include("../partials/alertMsg") %>
+        <div class="container-fluid pt-4">
+
+            <!-- Welcome -->
+            <div class="card dt-welcome mb-4">
+                <div class="card-body d-flex justify-content-between align-items-center flex-wrap py-4">
+                    <div>
+                        <h4 class="mb-1 font-weight-bold"><%= greeting %>, <%= firstName %> 👋</h4>
+                        <p class="mb-0 text-muted">Here is what needs your attention today.</p>
+                    </div>
+                    <% if (isSuper) { %>
+                    <a href="/cold-email-manager?status=Replied" class="btn btn-primary mt-3 mt-md-0">
+                        <i class="fad fa-reply-all mr-1"></i> Check email replies
+                    </a>
+                    <% } %>
+                </div>
+            </div>
+
+            <!-- Key numbers -->
+            <div class="row">
+                <% if (can('form_manager', 'View All Request')) { %>
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <a class="card dt-kpi" href="/view_all_form_request">
+                        <div class="dt-kpi-icon dt-tone-blue"><i class="fad fa-inbox"></i></div>
+                        <div>
+                            <div class="dt-kpi-label">Form requests (website)</div>
+                            <div class="dt-kpi-value"><%= data.form %></div>
+                            <div class="dt-kpi-link">Open list <i class="fas fa-arrow-right ml-1"></i></div>
                         </div>
-                        <div class="container-fluid mt-n10">
+                    </a>
+                </div>
+                <% } %>
+                <% if (can('career_manager', 'View All Career Requests')) { %>
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <a class="card dt-kpi" href="/view-all-career">
+                        <div class="dt-kpi-icon dt-tone-orange"><i class="fad fa-briefcase"></i></div>
+                        <div>
+                            <div class="dt-kpi-label">Career requests (jobs)</div>
+                            <div class="dt-kpi-value"><%= data.career %></div>
+                            <div class="dt-kpi-link">Open list <i class="fas fa-arrow-right ml-1"></i></div>
+                        </div>
+                    </a>
+                </div>
+                <% } %>
+                <% if (can('employee_manager', 'Employee Leave Request')) { %>
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <a class="card dt-kpi" href="/employee-leave-list?status=pending">
+                        <div class="dt-kpi-icon dt-tone-red"><i class="fad fa-calendar-times"></i></div>
+                        <div>
+                            <div class="dt-kpi-label">Pending leave requests</div>
+                            <div class="dt-kpi-value"><%= data.leave %></div>
+                            <div class="dt-kpi-link">Review <i class="fas fa-arrow-right ml-1"></i></div>
+                        </div>
+                    </a>
+                </div>
+                <% } %>
+                <% if (emailReplies) { %>
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <a class="card dt-kpi" href="#email-replies">
+                        <div class="dt-kpi-icon dt-tone-violet"><i class="fad fa-reply-all"></i></div>
+                        <div>
+                            <div class="dt-kpi-label">Email replies (last 7 days)</div>
+                            <div class="dt-kpi-value"><%= emailReplies.newCount %></div>
+                            <div class="dt-kpi-link"><%= emailReplies.meetings %> calls booked &middot; <%= emailReplies.total %> total</div>
+                        </div>
+                    </a>
+                </div>
+                <% } %>
+            </div>
 
-                            <div class="row mb-4">
-                                <div class="col-xl-12">
-                                    <div class="card shadow border-0" style="border-radius: 14px;">
-                                        <div
-                                            class="card-body d-flex justify-content-between align-items-center flex-wrap">
-
-                                            <!-- LEFT TEXT -->
-                                            <div>
-                                                <h4 class="mb-1 font-weight-bold">
-                                                    Welcome back, Admin 👋
-                                                </h4>
-                                                <p id="motivationText" class="mb-0 text-muted"
-                                                    style="font-style: italic;  font-weight: 700;">
-                                                    Success is the sum of small efforts, repeated daily.
-                                                </p>
-                                            </div>
-
-                                            <!-- RIGHT ICON -->
-                                            <div style="font-size: 40px; opacity: 0.2;">
-                                                <i class="fad fa-lightbulb"></i>
-                                            </div>
-
-                                        </div>
-                                    </div>
-                                </div>
+            <% if (emailReplies) { %>
+            <%
+              function replyDate(d) {
+                if (!d) return '';
+                var x = new Date(d);
+                return isNaN(x) ? '' : x.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+              }
+            %>
+            <!-- Cold email replies (super admin only) -->
+            <div class="row" id="email-replies">
+                <div class="col-xl-12 mb-4">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center flex-wrap">
+                            <div class="d-flex align-items-center flex-wrap">
+                                <span class="dt-kpi-icon dt-tone-violet mr-2" style="width:2rem;height:2rem;font-size:.85rem;border-radius:8px;"><i class="fad fa-reply"></i></span>
+                                Email Replies
+                                <span class="badge badge-warning ml-2"><%= emailReplies.newCount %> new (last 7 days)</span>
+                                <span class="badge badge-light ml-1"><%= emailReplies.total %> total</span>
+                                <span class="badge badge-success ml-1"><%= emailReplies.meetings %> calls booked</span>
                             </div>
-
-
-
-                            <div class="row">
-                                <div class="col-xl-6 col-md-6 mb-6">
-                                    <!-- Dashboard info widget 1-->
-                                    <%if(userdata.form_manager.includes("View All Request")) {%>
-                                        <div
-                                            class="card border-top-0 border-bottom-0 border-right-0 border-left-lg border-primary h-100">
-                                            <div class="card-body">
-                                                <div class="d-flex align-items-center">
-                                                    <div class="flex-grow-1">
-                                                        <div
-                                                            class="small font-weight-bold text-capitalize text-primary mb-1">
-                                                            Totel Form requests</div>
-                                                        <div class="h5">
-                                                            <%= data.form %>
-                                                        </div>
-
-                                                        <div
-                                                            class="text-xs font-weight-bold d-inline-flex align-items-center">
-                                                            <a href="/view_all_form_request"
-                                                                class="btn btn-primary text-uppercase btn-xs px-2">OPEN
-                                                                &nbsp; &nbsp; <i class="fad fa-chevron-right"></i></a>
-                                                        </div>
-
-                                                    </div>
-                                                    <div class="ml-2 fs-50 position-relative">
-                                                        <i class="fad fa-address-card"></i>
-                                                        <i
-                                                            class="fas fa-info-circle position-absolute fs-22 top-8px right-n8px rounded-pill bg-white text-primary"></i>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <% } else { %>
-
-                                            <% }%>
+                            <a href="/cold-email-manager?status=Replied" class="btn btn-outline-primary btn-sm mt-2 mt-md-0">Open all <i class="fas fa-arrow-right ml-1"></i></a>
+                        </div>
+                        <div class="card-body p-0">
+                            <% if (!emailReplies.latest.length) { %>
+                                <div class="text-center text-muted py-5 px-3">
+                                    <i class="fad fa-inbox fa-2x mb-2 d-block"></i>
+                                    No replies yet. When a company replies to a cold email, it shows up here with a link to the Gmail thread.
                                 </div>
-                                <div class="col-xl-6 col-md-6 mb-6">
-                                    <!-- Dashboard info widget 2-->
-                                    <%if(userdata.career_manager.includes("View All Career Requests")) {%>
-                                        <div
-                                            class="card border-top-0 border-bottom-0 border-right-0 border-left-lg border-orange h-100">
-                                            <div class="card-body">
-                                                <div class="d-flex align-items-center">
-                                                    <div class="flex-grow-1">
-                                                        <div
-                                                            class="small font-weight-bold text-capitalize text-orange mb-1">
-                                                            Totel Career Requests</div>
-                                                        <div class="h5">
-                                                            <%= data.career %>
-                                                        </div>
-
-                                                        <div
-                                                            class="text-xs font-weight-bold text-danger d-inline-flex align-items-center">
-                                                            <a href="/view-all-career"
-                                                                class="btn btn-orange text-uppercase btn-xs px-2">open
-                                                                &nbsp; &nbsp; <i class="fad fa-chevron-right"></i></a>
-                                                        </div>
-
-                                                    </div>
-                                                    <div class="ml-2 fs-50 position-relative">
-                                                        <i class="fad fa-address-card"></i>
-                                                        <i
-                                                            class="fas fa-question-circle position-absolute fs-22 top-8px right-n8px rounded-pill bg-white text-warning"></i>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <% } else { %>
-
-                                            <% }%>
-                                </div>
-                                <div class="col-xl-6 col-md-6 mb-6">
-                                    <!-- Dashboard info widget 2-->
-                                    <%if(userdata.employee_manager.includes("Employee Leave Request")) {%>
-                                        <div
-                                            class="card border-top-0 border-bottom-0 border-right-0 border-left-lg border-orange h-100">
-                                            <div class="card-body">
-                                                <div class="d-flex align-items-center">
-                                                    <div class="flex-grow-1">
-                                                        <div
-                                                            class="small font-weight-bold text-capitalize text-orange mb-1">
-                                                            Total Leave Requests</div>
-                                                        <div class="h5">
-                                                            <%= data.leave %>
-                                                        </div>
-
-                                                        <div
-                                                            class="text-xs font-weight-bold text-danger d-inline-flex align-items-center">
-                                                            <a href="/employee-leave-list?status=pending"
-                                                                class="btn btn-orange text-uppercase btn-xs px-2">open
-                                                                &nbsp; &nbsp; <i class="fad fa-chevron-right"></i></a>
-                                                        </div>
-
-                                                    </div>
-                                                    <div class="ml-2 fs-50 position-relative">
-                                                        <i class="fad fa-address-card"></i>
-                                                        <i
-                                                            class="fas fa-question-circle position-absolute fs-22 top-8px right-n8px rounded-pill bg-white text-warning"></i>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <% } else { %>
-
-                                            <% }%>
-                                </div>
-                            </div>
-
-
-
-
-
-                            <% if (emailReplies) { %>
-                            <%
-                              function replyDate(d) {
-                                if (!d) return '';
-                                var x = new Date(d);
-                                return isNaN(x) ? '' : x.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-                              }
-                            %>
-                            <!-- Cold email replies (super admin only) -->
-                            <div class="row mt-4" id="email-replies">
-                                <div class="col-xl-12">
-                                    <div class="card border-top-0 border-bottom-0 border-right-0 border-left-lg border-warning">
-                                        <div class="card-header d-flex justify-content-between align-items-center flex-wrap">
-                                            <div>
-                                                <i class="fad fa-reply mr-2 text-warning"></i>Email Replies
-                                                <span class="badge badge-warning ml-2"><%= emailReplies.newCount %> new (last 7 days)</span>
-                                                <span class="badge badge-light ml-1"><%= emailReplies.total %> total</span>
-                                                <span class="badge badge-success ml-1"><%= emailReplies.meetings %> calls booked</span>
-                                            </div>
-                                            <a href="/cold-email-manager?status=Replied" class="btn btn-warning text-uppercase btn-xs px-2">open all
-                                                &nbsp; &nbsp; <i class="fad fa-chevron-right"></i></a>
-                                        </div>
-                                        <div class="card-body p-0">
-                                            <% if (!emailReplies.latest.length) { %>
-                                                <p class="text-muted mb-0 p-3">No replies yet. When a company replies to a cold email, it shows up here with a link to the Gmail thread.</p>
-                                            <% } else { %>
-                                            <div class="table-responsive">
-                                                <table class="table table-hover mb-0">
-                                                    <thead>
-                                                        <tr>
-                                                            <th>Company</th>
-                                                            <th>Status</th>
-                                                            <th>Reply</th>
-                                                            <th>Date</th>
-                                                            <th class="text-right">Thread</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody>
-                                                        <% emailReplies.latest.forEach(function (r) {
-                                                             var isNew = r.lastTouch && new Date(r.lastTouch) >= emailReplies.since;
-                                                             var link = /^https?:\/\//i.test(r.gmailLink || '') ? r.gmailLink : '';
-                                                             var reply = r.lastReply || '';
-                                                        %>
-                                                        <tr>
-                                                            <td>
-                                                                <strong><%= r.company %></strong><% if (isNew) { %> <span class="badge badge-danger">New</span><% } %>
-                                                                <div class="small text-muted"><%= r.contactName ? r.contactName + ' · ' : '' %><%= r.email %></div>
-                                                            </td>
-                                                            <td><span class="badge badge-<%= r.status === 'Meeting Booked' ? 'success' : 'warning' %>"><%= r.status %></span></td>
-                                                            <td style="max-width: 420px; white-space: normal;"><%= reply.length > 220 ? reply.slice(0, 220) + '…' : reply %></td>
-                                                            <td class="text-nowrap"><%= replyDate(r.lastTouch) %></td>
-                                                            <td class="text-right text-nowrap">
-                                                                <% if (link) { %>
-                                                                    <a href="<%= link %>" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-xs">Open in Gmail</a>
-                                                                <% } else { %>
-                                                                    <span class="text-muted small">No link</span>
-                                                                <% } %>
-                                                            </td>
-                                                        </tr>
-                                                        <% }) %>
-                                                    </tbody>
-                                                </table>
-                                            </div>
-                                            <% } %>
-                                        </div>
-                                    </div>
-                                </div>
+                            <% } else { %>
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Company</th>
+                                            <th>Status</th>
+                                            <th>Reply</th>
+                                            <th>Date</th>
+                                            <th class="text-right">Thread</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <% emailReplies.latest.forEach(function (r) {
+                                             var isNew = r.lastTouch && new Date(r.lastTouch) >= emailReplies.since;
+                                             var link = /^https?:\/\//i.test(r.gmailLink || '') ? r.gmailLink : '';
+                                             var reply = r.lastReply || '';
+                                        %>
+                                        <tr>
+                                            <td>
+                                                <strong><%= r.company %></strong><% if (isNew) { %> <span class="badge badge-danger">New</span><% } %>
+                                                <div class="small text-muted"><%= r.contactName ? r.contactName + ' · ' : '' %><%= r.email %></div>
+                                            </td>
+                                            <td><span class="badge badge-<%= r.status === 'Meeting Booked' ? 'success' : 'warning' %>"><%= r.status %></span></td>
+                                            <td style="max-width: 420px; white-space: normal;"><%= reply.length > 220 ? reply.slice(0, 220) + '…' : reply %></td>
+                                            <td class="text-nowrap"><%= replyDate(r.lastTouch) %></td>
+                                            <td class="text-right text-nowrap">
+                                                <% if (link) { %>
+                                                    <a href="<%= link %>" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-xs"><i class="fas fa-external-link-alt mr-1"></i>Open in Gmail</a>
+                                                <% } else { %>
+                                                    <span class="text-muted small">No link</span>
+                                                <% } %>
+                                            </td>
+                                        </tr>
+                                        <% }) %>
+                                    </tbody>
+                                </table>
                             </div>
                             <% } %>
-
-                            <script>
-                                $(document).ready(function () {
-                                    showGraph();
-                                    showBar();
-                                });
-
-
-                                function showGraph() {
-
-
-                                    $.post("/total_amount_received_in_week",
-                                        function (data) {
-                                            var labels = data[0];
-                                            var amounts = data[1];
-                                            let totalAmount = data[2];
-                                            $('#tReceived').replaceWith(`<span id="tReceived" class="text-primary">₹${totalAmount}</span>`)
-
-                                            var ctx = document.getElementById("myAreaChart1");
-                                            var myLineChart = new Chart(ctx, {
-                                                type: "line",
-                                                data: {
-                                                    labels: labels,
-                                                    datasets: [{
-                                                        label: "Amount Received",
-                                                        lineTension: 0.3,
-                                                        backgroundColor: "rgba(0, 97, 22, 0.05)",
-                                                        borderColor: getComputedStyle(document.documentElement)
-                                                            .getPropertyValue('--color-primary'),
-                                                        pointRadius: 3,
-                                                        pointBackgroundColor: getComputedStyle(document.documentElement)
-                                                            .getPropertyValue('--color-primary'),
-                                                        pointBorderColor: getComputedStyle(document.documentElement)
-                                                            .getPropertyValue('--color-primary'),
-                                                        pointHoverRadius: 3,
-                                                        pointHoverBackgroundColor: "rgba(0, 97, 242, 1)",
-                                                        pointHoverBorderColor: "rgba(0, 97, 242, 1)",
-                                                        pointHitRadius: 10,
-                                                        pointBorderWidth: 2,
-                                                        data: amounts,
-                                                    },],
-                                                },
-                                                options: {
-                                                    maintainAspectRatio: false,
-                                                    layout: {
-                                                        padding: {
-                                                            left: 10,
-                                                            right: 25,
-                                                            top: 25,
-                                                            bottom: 0,
-                                                        },
-                                                    },
-                                                    scales: {
-                                                        xAxes: [{
-                                                            time: {
-                                                                unit: "date",
-                                                            },
-                                                            gridLines: {
-                                                                display: false,
-                                                                drawBorder: false,
-                                                            },
-                                                            ticks: {
-                                                                maxTicksLimit: 7,
-                                                            },
-                                                        },],
-                                                        yAxes: [{
-                                                            ticks: {
-                                                                maxTicksLimit: 5,
-                                                                padding: 10,
-                                                                // Include a dollar sign in the ticks
-                                                                callback: function (value, index, values) {
-                                                                    return "" + number_format(value);
-                                                                },
-                                                            },
-                                                            gridLines: {
-                                                                color: "rgb(234, 236, 244)",
-                                                                zeroLineColor: "rgb(234, 236, 244)",
-                                                                drawBorder: false,
-                                                                borderDash: [2],
-                                                                zeroLineBorderDash: [2],
-                                                            },
-                                                        },],
-                                                    },
-                                                    legend: {
-                                                        display: false,
-                                                    },
-                                                    tooltips: {
-                                                        backgroundColor: "rgb(255,255,255)",
-                                                        bodyFontColor: "#858796",
-                                                        titleMarginBottom: 10,
-                                                        titleFontColor: "#6e707e",
-                                                        titleFontSize: 14,
-                                                        borderColor: "#dddfeb",
-                                                        borderWidth: 1,
-                                                        xPadding: 15,
-                                                        yPadding: 15,
-                                                        displayColors: false,
-                                                        intersect: false,
-                                                        mode: "index",
-                                                        caretPadding: 10,
-                                                        callbacks: {
-                                                            label: function (tooltipItem, chart) {
-                                                                var datasetLabel =
-                                                                    chart.datasets[tooltipItem.datasetIndex].label || "";
-                                                                return (
-                                                                    datasetLabel + ":" + number_format(tooltipItem.yLabel)
-                                                                );
-                                                            },
-                                                        },
-                                                    },
-                                                },
-                                            });
-                                        });
-                                }
-                            </script>
-
-                            <script>
-                                function showBar() {
-                                    // var post_data = {
-                                    //     _token: 'rtTuDhsIGeaIxjfKTaO7Lm1L0K7RqzyzmD28hOES'
-                                    // }
-
-                                    $.post("/total_amount_withdraw_in_week",
-                                        // post_data,
-                                        function (data) {
-                                            console.log(data, "data///")
-                                            var labels = data[0];
-                                            var amounts = data[1];
-                                            let totalAmount = data[2];
-                                            $('#tWithdrawalAmount').replaceWith(`<span id="tWithdrawalAmount" class="text-primary">₹${totalAmount}</span>`)
-
-                                            // Bar Chart Example
-                                            var ctx = document.getElementById("myBarChart1");
-                                            var myBarChart = new Chart(ctx, {
-                                                type: "bar",
-                                                data: {
-                                                    labels: labels,
-                                                    datasets: [{
-                                                        label: "Withdraw Amount",
-                                                        backgroundColor: getComputedStyle(document.documentElement)
-                                                            .getPropertyValue('--color-primary'),
-                                                        hoverBackgroundColor: "rgba(0, 97, 242, 0.9)",
-                                                        borderColor: getComputedStyle(document.documentElement)
-                                                            .getPropertyValue('--color-primary'),
-                                                        data: amounts,
-                                                    }]
-                                                },
-                                                options: {
-                                                    maintainAspectRatio: false,
-                                                    layout: {
-                                                        padding: {
-                                                            left: 10,
-                                                            right: 25,
-                                                            top: 25,
-                                                            bottom: 0
-                                                        }
-                                                    },
-                                                    scales: {
-                                                        xAxes: [{
-                                                            time: {
-                                                                unit: "month"
-                                                            },
-                                                            gridLines: {
-                                                                display: false,
-                                                                drawBorder: false
-                                                            },
-                                                            ticks: {
-                                                                maxTicksLimit: 6
-                                                            },
-                                                            maxBarThickness: 25
-                                                        }],
-                                                        yAxes: [{
-                                                            ticks: {
-                                                                min: 0,
-                                                                max: totalAmount,
-                                                                maxTicksLimit: 5,
-                                                                padding: 10,
-                                                                // Include a dollar sign in the ticks
-                                                                callback: function (value, index, values) {
-                                                                    return "" + number_format(value);
-                                                                }
-                                                            },
-                                                            gridLines: {
-                                                                color: "rgb(234, 236, 244)",
-                                                                zeroLineColor: "rgb(234, 236, 244)",
-                                                                drawBorder: false,
-                                                                borderDash: [2],
-                                                                zeroLineBorderDash: [2]
-                                                            }
-                                                        }]
-                                                    },
-                                                    legend: {
-                                                        display: false
-                                                    },
-                                                    tooltips: {
-                                                        titleMarginBottom: 10,
-                                                        titleFontColor: "#6e707e",
-                                                        titleFontSize: 14,
-                                                        backgroundColor: "rgb(255,255,255)",
-                                                        bodyFontColor: "#858796",
-                                                        borderColor: "#dddfeb",
-                                                        borderWidth: 1,
-                                                        xPadding: 15,
-                                                        yPadding: 15,
-                                                        displayColors: false,
-                                                        caretPadding: 10,
-                                                        callbacks: {
-                                                            label: function (tooltipItem, chart) {
-                                                                var datasetLabel =
-                                                                    chart.datasets[tooltipItem.datasetIndex].label || "";
-                                                                return datasetLabel + ": " + number_format(tooltipItem.yLabel);
-                                                            }
-                                                        }
-                                                    }
-                                                }
-                                            });
-                                        });
-                                }
-                            </script>
                         </div>
+                    </div>
+                </div>
+            </div>
+            <% } %>
 
+            <% if (quick.length) { %>
+            <div class="dt-section-title">Quick links</div>
+            <div class="row">
+                <% quick.forEach(function (q) { %>
+                <div class="col-xl-3 col-lg-4 col-sm-6 mb-3">
+                    <a class="dt-quick" href="<%= q.href %>"><i class="fad <%= q.icon %> dt-tone-<%= q.tone %>"></i><%= q.label %></a>
+                </div>
+                <% }) %>
+            </div>
+            <% } %>
 
-                </main>
-                <%- include("../partials/footer") %>
-
-                    <script>
-                        $(window).on('load', function () {
-
-                            $('#preloader_admin').hide();
-
-                        })
-                    </script>
-
-
-                    <script>
-                        $(document).ready(function () {
-
-                            if ($('#accordionSidenavPages a').hasClass('active')) {
-                                $('#accordionSidenavPages a.active').parent().parent().prev('a').removeClass('collapsed');
-                                $('#accordionSidenavPages a.active').parent().parent().addClass('show');
-                                // console.log(id);
-                            } else {
-                                $('#takeonebar').addClass('slamdown');
-                            }
-                        });
-                    </script>
-
-
-
-                    <script type="text/javascript">
-
-
-
-                        // function isNumberKey(evt){
-                        //    <!--Function to accept only numeric values-->
-                        //     //var e = evt || window.event;
-
-                        //    var charCode = (evt.which) ? evt.which : evt.keyCode
-                        //     if (charCode != 46 && charCode > 31
-                        //    && (charCode < 48 || charCode > 57))
-
-                        //     return false;
-                        //   else {
-                        //        var itemdecimal = evt.srcElement.value.split('.');
-                        //        if (itemdecimal.length > 1 && charCode == 46)
-                        //            return false;
-
-                        //        return true;
-                        //   }
-                        // }
-                    </script>
-
-
-
-
-
-
-                    <script>
-                        function delete_sweet_alert(url, msg) {
-                            // sweet alert
-                            const swalWithBootstrapButtons = Swal.mixin({
-                                customClass: {
-                                    confirmButton: 'btn btn-sm btn-success ml-2',
-                                    cancelButton: 'btn btn-sm btn-danger'
-                                },
-                                buttonsStyling: false
-                            })
-
-                            swalWithBootstrapButtons.fire({
-                                title: msg,
-                                text: "You won't be able to revert this!",
-                                icon: 'success',
-                                showCancelButton: true,
-                                confirmButtonText: 'Yes',
-                                cancelButtonText: 'No',
-                                reverseButtons: true
-                            }).then((result) => {
-                                if (result.isConfirmed) {
-
-                                    swalWithBootstrapButtons.fire(
-                                        '',
-                                        'Successfully Done',
-                                        'success'
-                                    );
-
-                                    window.location.href = url;
-
-
-                                } else if (
-                                    /* Read more about handling dismissals below */
-                                    result.dismiss === Swal.DismissReason.cancel
-                                ) {
-                                    swalWithBootstrapButtons.fire(
-                                        'Cancelled',
-                                        'Cancelled successfully :)',
-                                        'error'
-                                    );
-                                    return false;
-                                }
-                            })
-                        }
-                    </script>
-                    <style>
-                        .card:hover {
-                            transform: translateY(-3px);
-                            transition: 0.3s ease;
-                        }
-                    </style>
+        </div>
+    </main>
+    <%- include("../partials/footer") %>

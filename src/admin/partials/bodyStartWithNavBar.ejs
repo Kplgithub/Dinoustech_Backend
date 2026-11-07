@@ -4,30 +4,27 @@
     </div> -->
 
 
-    <nav class="topnav navbar navbar-expand shadow navbar-light bg-white" id="sidenavAccordion">
-        <a class="navbar-brand" href="/showdashboard">
-
-
-            <span class="ml-1 d-none d-sm-inline-block">
-                Dinous Tech Pvt. Ltd
-          </span>
-            <span class="ml-1 d-inline-block d-sm-none">
-          DinousTech
-          
-          </span>
-
+    <nav class="topnav navbar navbar-expand navbar-light bg-white dt-topnav" id="sidenavAccordion">
+        <button class="btn btn-icon dt-burger order-0 mr-2" id="sidebarToggle" type="button" aria-label="Toggle menu">
+            <i class="fas fa-bars"></i>
+        </button>
+        <a class="navbar-brand dt-brand" href="/showdashboard">
+            <span class="dt-logo-full" role="img" aria-label="Dinoustech"></span>
+            <span class="dt-brand-text d-none d-sm-inline-block"><small>Admin Panel</small></span>
         </a>
-
-        <button class="btn btn-sm btn-icon order-1 order-lg-0 mr-lg-2" id="sidebarToggle">
-              <svg xmlns="http://www.w3.org/2000/svg" width="25" height="18" viewBox="0 0 27.623 18" class="injectable">
-                  <g transform="translate(-599 -99)">
-                      <path d="M624.811,134.423h-24A1.817,1.817,0,0,1,599,132.611h0a1.817,1.817,0,0,1,1.811-1.811h24a1.817,1.817,0,0,1,1.811,1.811h0A1.817,1.817,0,0,1,624.811,134.423Z" transform="translate(0 -24.6)" fill="#134ee6"></path>
-                      <path d="M618.019,166.123H600.811A1.817,1.817,0,0,1,599,164.311h0a1.817,1.817,0,0,1,1.811-1.811h17.208a1.817,1.817,0,0,1,1.811,1.811h0A1.817,1.817,0,0,1,618.019,166.123Z" transform="translate(0 -49.123)" fill="#134ee6"></path>
-                      <path d="M613.491,102.623H600.811A1.817,1.817,0,0,1,599,100.811h0A1.817,1.817,0,0,1,600.811,99h12.679a1.817,1.817,0,0,1,1.811,1.811h0A1.817,1.817,0,0,1,613.491,102.623Z" fill="#134ee6"></path>
-                  </g>
-              </svg>
-          </button>
-        <ul class="navbar-nav align-items-center ml-auto">
+        <div class="dt-topnav-actions d-none d-md-flex align-items-center ml-auto mr-3">
+            <span class="dt-today"><i class="far fa-calendar-alt mr-1"></i><span id="dtToday"></span></span>
+            <a class="btn btn-sm dt-btn-ghost ml-2" href="https://www.dinoustech.com/" target="_blank" rel="noopener">
+                <i class="fas fa-external-link-alt mr-1"></i> View website
+            </a>
+        </div>
+        <script>
+            (function () {
+                var el = document.getElementById('dtToday');
+                if (el) el.textContent = new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+            })();
+        </script>
+        <ul class="navbar-nav align-items-center ml-auto ml-md-0">
             <li class="nav-item dropdown no-caret mr-3 dropdown-user">
                 <a class="btn btn-sm btn-icon btn-transparent-dark dropdown-toggle" id="navbarDropdownUserImage" href="javascript:void(0);" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                     <img class="img-fluid" src="<%=sessiondata?.image %>" onerror="this.src='/avtar1.png'" /></a>
