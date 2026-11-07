@@ -130,16 +130,20 @@ jobs:
               fi
             fi
 
-            # Cold email API key: kept as a GitHub secret and written into .env on
-            # each deploy, so nobody has to edit the server by hand. Skipped if unset.
-            COLD_KEY='${{ secrets.COLD_EMAIL_API_KEY }}'
-            if [ -n "$COLD_KEY" ] && [ -f .env ]; then
-              grep -v '^COLD_EMAIL_API_KEY=' .env > .env.tmp || true
-              printf 'COLD_EMAIL_API_KEY=%s\n' "$COLD_KEY" >> .env.tmp
-              mv .env.tmp .env
-              chmod 600 .env
-              echo "🔑 COLD_EMAIL_API_KEY written to .env"
-            fi
+            # Secrets kept in GitHub and written into .env on each deploy, so
+            # nobody has to edit the server by hand. Each one is skipped if unset.
+            set_env() {
+              if [ -n "$2" ] && [ -f .env ]; then
+                grep -v "^$1=" .env > .env.tmp || true
+                printf '%s=%s\n' "$1" "$2" >> .env.tmp
+                mv .env.tmp .env
+                chmod 600 .env
+                echo "🔑 $1 written to .env"
+              fi
+            }
+            set_env COLD_EMAIL_API_KEY '${{ secrets.COLD_EMAIL_API_KEY }}'
+            set_env GMAIL_CLIENT_ID '${{ secrets.GMAIL_CLIENT_ID }}'
+            set_env GMAIL_CLIENT_SECRET '${{ secrets.GMAIL_CLIENT_SECRET }}'
 
             if [ "$NEEDS_NPM" = "true" ]; then
               echo "📦 Installing production dependencies..."

@@ -58,6 +58,14 @@ app.use((req, res) => res.status(404).json({ error: "Not found" }));
 const port = constant.PORT_api;
 connectDB();
 
+// Gmail -> Cold Email Manager: sent emails and replies, every hour (does
+// nothing until Gmail is connected from the admin panel).
+const { CronJob } = require("cron");
+const gmailColdSync = require("./src/utils/gmailColdSync");
+new CronJob("17 * * * *", () => {
+  gmailColdSync.sync().then((r) => r && !r.skipped && console.log("Gmail cold email sync:", JSON.stringify(r)));
+}, null, true, "Asia/Kolkata");
+
 app.listen(port, () => {
   console.log(`server started on port ${port}`);
 });

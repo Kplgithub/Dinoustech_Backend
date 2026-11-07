@@ -68,6 +68,42 @@
               <% }); %>
             </div>
 
+            <% var gs = gmail.state || {}; %>
+            <div class="card mb-4">
+              <div class="card-body py-3 d-flex flex-wrap align-items-center justify-content-between">
+                <div class="mr-3 mb-2 mb-md-0">
+                  <div class="font-weight-bold"><i class="fab fa-google mr-1"></i> Gmail sync
+                    <% if (gs.email) { %>
+                      <span class="badge badge-success ml-1">Connected: <%= gs.email %></span>
+                    <% } else { %>
+                      <span class="badge badge-secondary ml-1">Not connected</span>
+                    <% } %>
+                  </div>
+                  <div class="small text-muted">
+                    <% if (!gmail.configured) { %>
+                      Add GMAIL_CLIENT_ID and GMAIL_CLIENT_SECRET (GitHub secrets) and deploy, then connect <%= gmail.mailbox %>.
+                    <% } else if (!gs.email) { %>
+                      Connect <%= gmail.mailbox %> once (read-only). Every sent email and reply will then show here, updated every hour.
+                    <% } else { %>
+                      Sent emails and replies update every hour.
+                      <% if (gs.lastSyncAt) { %>Last sync <%= new Date(gs.lastSyncAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) %>: <%= gs.lastResult %><% } %>
+                      <% if (gs.lastError) { %><span class="text-danger d-block">Last error: <%= gs.lastError %></span><% } %>
+                    <% } %>
+                  </div>
+                </div>
+                <div>
+                  <% if (gmail.configured) { %>
+                    <% if (gs.email) { %>
+                      <form method="post" action="/gmail-sync-now" class="d-inline">
+                        <button class="btn btn-sm btn-primary" type="submit"><i class="fas fa-sync-alt mr-1"></i> Sync now</button>
+                      </form>
+                    <% } %>
+                    <a href="/gmail-connect" class="btn btn-sm btn-outline-primary"><%= gs.email ? 'Reconnect' : 'Connect Gmail' %></a>
+                  <% } %>
+                </div>
+              </div>
+            </div>
+
             <div class="card mb-4">
               <div class="card-header">Filter</div>
               <div class="card-body">

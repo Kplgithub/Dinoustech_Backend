@@ -1,6 +1,9 @@
 const mongoose = require('mongoose');
 const coldEmailModel = require('../../models/coldEmailModel');
+const crypto = require('crypto');
 const { pickColdEmailFields } = require('../../utils/coldEmailFields');
+const gmailSync = require('../../utils/gmailColdSync');
+const gmailSyncModel = require('../../models/gmailSyncModel');
 
 // Emails already sent on 2026-11-02 (before this page existed). Added only
 // when the collection is empty, so deleting a row later does not bring it back.
@@ -37,6 +40,9 @@ class coldEmailController {
       edit_cold_email: this.edit_cold_email.bind(this),
       save_cold_email_data: this.save_cold_email_data.bind(this),
       delete_cold_email: this.delete_cold_email.bind(this),
+      gmail_connect: this.gmail_connect.bind(this),
+      gmail_oauth_callback: this.gmail_oauth_callback.bind(this),
+      gmail_sync_now: this.gmail_sync_now.bind(this),
     };
   }
 
@@ -108,6 +114,11 @@ class coldEmailController {
         byStatus,
         statuses: coldEmailModel.STATUSES,
         openStatuses: OPEN_STATUSES,
+        gmail: {
+          configured: gmailSync.isConfigured(),
+          mailbox: gmailSync.MAILBOX,
+          state: await gmailSyncModel.findOne({ key: 'gmail' }).select('-refreshToken').lean(),
+        },
         filters: { status, due, search },
         today,
         tomorrow,
@@ -117,6 +128,41 @@ class coldEmailController {
       req.flash('error', 'Something went wrong please try again');
       res.redirect('/showdashboard');
     }
+  }
+
+  // Gmail sync: the super admin signs in with Google once (read-only access);
+  // after that api.js syncs sent emails and replies every hour.
+  async gmail_connect(req, res, next) {
+    if (!gmailSync.isConfigured()) {
+      req.flash('error', 'Add GMAIL_CLIENT_ID and GMAIL_CLIENT_SECRET to the server first');
+      return res.redirect('/cold-email-manager');
+    }
+    req.session.gmailState = crypto.randomBytes(16).toString('hex');
+    res.redirect(gmailSync.authUrl(req.session.gmailState));
+  }
+
+  async gmail_oauth_callback(req, res, next) {
+    try {
+      const expected = req.session.gmailState;
+      delete req.session.gmailState;
+      if (req.query.error) throw new Error(`Google said: ${req.query.error}`);
+      if (!expected || req.query.state !== expected || !req.query.code) throw new Error('Login expired, please click Connect Gmail again');
+      const email = await gmailSync.connect(String(req.query.code));
+      // First (full) sync runs in the background; the page shows its result
+      gmailSync.sync({ full: true }).catch((err) => console.log(err));
+      req.flash('success', `Gmail connected (${email}). Importing all sent emails, refresh in a few minutes.`);
+    } catch (error) {
+      const detail = error.response && error.response.data ? JSON.stringify(error.response.data).slice(0, 200) : error.message;
+      req.flash('error', `Gmail connect failed: ${detail}`);
+    }
+    res.redirect('/cold-email-manager');
+  }
+
+  async gmail_sync_now(req, res, next) {
+    const result = await gmailSync.sync({ full: req.body && req.body.full === '1' });
+    if (result.error || result.skipped) req.flash('error', `Gmail sync: ${result.error || result.skipped}`);
+    else req.flash('success', `Gmail sync done: ${result.threads} threads, ${result.created} new, ${result.updated} updated`);
+    res.redirect('/cold-email-manager');
   }
 
   async add_cold_email(req, res, next) {
