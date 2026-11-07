@@ -5,7 +5,7 @@
     const _showLeads = _sa || _has('form_manager') || _has('career_manager');
     const _showWork = _has('project_manager');
     const _showTeam = _sa || _has('employee_manager') || _has('subadmin_manager');
-    const _showContent = _sa || ['blogs_manager','portfolio_manager','service_manager','technology_manager','solution_manager','industries_manager','testimonial_manager','page_manager','category_manager'].some(_has);
+    const _showContent = _sa || ['blogs_manager','portfolio_manager','service_manager','technology_manager','solution_manager','industries_manager','testimonial_manager','category_manager'].some(_has);
 %>
 <div id="layoutSidenav_nav">
     <nav class="sidenav shadow-right sidenav-light dt-sidenav">
@@ -370,30 +370,6 @@
                                 <a class="nav-link" href="/testimonials">Add Testimonials</a>
                             <% } else if (permission === 'View Testimonial') { %>
                                 <a class="nav-link" href="/view-testimonials-page">View Testimonials</a>
-                            <% } %>
-                        <% }); %>
-                    </nav>
-                </div>
-                <% } %>
-
-                <!-- ------------------------Page Manager---------------- -->
-                <% if (sessiondata?.permissions?.page_manager && sessiondata.permissions.page_manager.length > 0) { %>
-                <a class="nav-link collapsed" href="javascript:void(0);" data-toggle="collapse" data-target="#collapse-page-manager"
-                    aria-expanded="false" aria-controls="collapse-page-manager">
-                    <div class="nav-link-icon"><i class="fad fa-file"></i></div>
-                    Page Manager
-                    <div class="sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-                </a>
-                <div class="collapse" id="collapse-page-manager" data-parent="#accordionSidenav">
-                    <!-- FIX: Unique id for nested accordion -->
-                    <nav class="sidenav-menu-nested nav accordion" id="accordionSidenav-page">
-                        <% sessiondata.permissions.page_manager.forEach(permission => { %>
-                            <% if (permission === 'Add Page') { %>
-                                <!-- FIX: Corrected href from /blog-manager to /add-page -->
-                                <a class="nav-link" href="/add-page">Add Page</a>
-                            <% } else if (permission === 'View Page') { %>
-                                <!-- FIX: Corrected href from /blog-manager to /view-page -->
-                                <a class="nav-link" href="/view-page">View Page</a>
                             <% } %>
                         <% }); %>
                     </nav>
