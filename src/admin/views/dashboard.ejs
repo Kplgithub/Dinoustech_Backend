@@ -169,6 +169,76 @@
 
 
 
+                            <% if (emailReplies) { %>
+                            <%
+                              function replyDate(d) {
+                                if (!d) return '';
+                                var x = new Date(d);
+                                return isNaN(x) ? '' : x.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+                              }
+                            %>
+                            <!-- Cold email replies (super admin only) -->
+                            <div class="row mt-4" id="email-replies">
+                                <div class="col-xl-12">
+                                    <div class="card border-top-0 border-bottom-0 border-right-0 border-left-lg border-warning">
+                                        <div class="card-header d-flex justify-content-between align-items-center flex-wrap">
+                                            <div>
+                                                <i class="fad fa-reply mr-2 text-warning"></i>Email Replies
+                                                <span class="badge badge-warning ml-2"><%= emailReplies.newCount %> new (last 7 days)</span>
+                                                <span class="badge badge-light ml-1"><%= emailReplies.total %> total</span>
+                                                <span class="badge badge-success ml-1"><%= emailReplies.meetings %> calls booked</span>
+                                            </div>
+                                            <a href="/cold-email-manager?status=Replied" class="btn btn-warning text-uppercase btn-xs px-2">open all
+                                                &nbsp; &nbsp; <i class="fad fa-chevron-right"></i></a>
+                                        </div>
+                                        <div class="card-body p-0">
+                                            <% if (!emailReplies.latest.length) { %>
+                                                <p class="text-muted mb-0 p-3">No replies yet. When a company replies to a cold email, it shows up here with a link to the Gmail thread.</p>
+                                            <% } else { %>
+                                            <div class="table-responsive">
+                                                <table class="table table-hover mb-0">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Company</th>
+                                                            <th>Status</th>
+                                                            <th>Reply</th>
+                                                            <th>Date</th>
+                                                            <th class="text-right">Thread</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <% emailReplies.latest.forEach(function (r) {
+                                                             var isNew = r.lastTouch && new Date(r.lastTouch) >= emailReplies.since;
+                                                             var link = /^https?:\/\//i.test(r.gmailLink || '') ? r.gmailLink : '';
+                                                             var reply = r.lastReply || '';
+                                                        %>
+                                                        <tr>
+                                                            <td>
+                                                                <strong><%= r.company %></strong><% if (isNew) { %> <span class="badge badge-danger">New</span><% } %>
+                                                                <div class="small text-muted"><%= r.contactName ? r.contactName + ' · ' : '' %><%= r.email %></div>
+                                                            </td>
+                                                            <td><span class="badge badge-<%= r.status === 'Meeting Booked' ? 'success' : 'warning' %>"><%= r.status %></span></td>
+                                                            <td style="max-width: 420px; white-space: normal;"><%= reply.length > 220 ? reply.slice(0, 220) + '…' : reply %></td>
+                                                            <td class="text-nowrap"><%= replyDate(r.lastTouch) %></td>
+                                                            <td class="text-right text-nowrap">
+                                                                <% if (link) { %>
+                                                                    <a href="<%= link %>" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-xs">Open in Gmail</a>
+                                                                <% } else { %>
+                                                                    <span class="text-muted small">No link</span>
+                                                                <% } %>
+                                                            </td>
+                                                        </tr>
+                                                        <% }) %>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                            <% } %>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <% } %>
+
                             <script>
                                 $(document).ready(function () {
                                     showGraph();
