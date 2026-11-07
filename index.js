@@ -6,7 +6,10 @@ const constant = require("./src/config/const_credential");
 const { connectDB } = require("./src/db/dbconnection");
 const mongoose = require("mongoose");
 const bodyParser = require("body-parser");
+const compression = require("compression");
 const app = express();
+// Gzip pages, CSS and JS (the admin pages and their files are 3-4x smaller this way)
+app.use(compression());
 // mongoose.set('debug', true);
 app.use(cookieParser());
 app.use(
@@ -21,7 +24,10 @@ app.use(
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-app.use(express.static(path.join(__dirname, "/public")));
+// Let the browser keep CSS/JS/images for a day instead of re-checking every
+// file on every click. CKEditor never changes, so it is kept longer.
+app.use("/ckeditor", express.static(path.join(__dirname, "/public/ckeditor"), { maxAge: "30d" }));
+app.use(express.static(path.join(__dirname, "/public"), { maxAge: "1d" }));
 
 const flash = require("connect-flash");
 app.use(flash());
