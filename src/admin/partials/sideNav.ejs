@@ -1,35 +1,27 @@
+<%
+    // Which sidebar sections have at least one visible item (hide empty headings)
+    const _sa = sessiondata?.role == 0;
+    const _has = (k) => !!(sessiondata?.permissions?.[k] && sessiondata.permissions[k].length > 0);
+    const _showLeads = _sa || _has('form_manager') || _has('career_manager');
+    const _showWork = _has('project_manager');
+    const _showTeam = _sa || _has('employee_manager') || _has('subadmin_manager');
+    const _showContent = _sa || ['blogs_manager','portfolio_manager','service_manager','technology_manager','solution_manager','industries_manager','testimonial_manager','page_manager','category_manager'].some(_has);
+%>
 <div id="layoutSidenav_nav">
-    <nav class="sidenav shadow-right sidenav-light">
+    <nav class="sidenav shadow-right sidenav-light dt-sidenav">
         <div class="sidenav-menu">
+            <div class="dt-nav-search">
+                <i class="fas fa-search"></i>
+                <input type="search" id="dtNavSearch" placeholder="Search menu..." autocomplete="off" aria-label="Search menu">
+            </div>
 
             <div class="nav accordion" id="accordionSidenav">
-                <div class="sidenav-menu-heading"></div>
+                <div class="sidenav-menu-heading">Overview</div>
                 <a class="nav-link" href="/showdashboard">
-                    <div class="nav-link-icon"><i class="fad fa-home-heart"></i></div> Dashboard
+                    <div class="nav-link-icon"><i class="fad fa-th-large"></i></div> Dashboard
                 </a>
 
-                <div class="sidenav-menu-heading">Modules</div>
-
-                <!-- ------------------------Career Manager---------------- -->
-                <% if (sessiondata?.permissions?.career_manager && sessiondata.permissions.career_manager.length > 0) { %>
-                <a class="nav-link collapsed" href="javascript:void(0);" data-toggle="collapse"
-                    data-target="#collapse-career-manager" aria-expanded="false"
-                    aria-controls="collapse-career-manager">
-                    <div class="nav-link-icon"><i class="fad fa-briefcase"></i></div>
-                    Career Manager
-                    <div class="sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-                </a>
-                <div class="collapse" id="collapse-career-manager" data-parent="#accordionSidenav">
-                    <!-- FIX: Unique id for nested accordion -->
-                    <nav class="sidenav-menu-nested nav accordion" id="accordionSidenav-career">
-                        <% sessiondata.permissions.career_manager.forEach(permission => { %>
-                            <% if (permission === 'View All Career Requests') { %>
-                                <a class="nav-link" href="/view-all-career">View All Career Requests</a>
-                            <% } %>
-                        <% }); %>
-                    </nav>
-                </div>
-                <% } %>
+                <% if (_showLeads) { %><div class="sidenav-menu-heading">Leads &amp; Sales</div><% } %>
 
                 <!-- ------------------------Form Manager---------------- -->
                 <% if (sessiondata?.permissions?.form_manager && sessiondata.permissions.form_manager.length > 0) { %>
@@ -54,194 +46,25 @@
                 </div>
                 <% } %>
 
-                <!-- ------------------------Category Manager---------------- -->
-                <% if (sessiondata?.permissions?.category_manager && sessiondata.permissions.category_manager.length > 0) { %>
+                <!-- ------------------------Career Manager---------------- -->
+                <% if (sessiondata?.permissions?.career_manager && sessiondata.permissions.career_manager.length > 0) { %>
                 <a class="nav-link collapsed" href="javascript:void(0);" data-toggle="collapse"
-                    data-target="#collapse-category-manager" aria-expanded="false"
-                    aria-controls="collapse-category-manager">
-                    <div class="nav-link-icon"><i class="fad fa-folder"></i></div>
-                    Category Manager
+                    data-target="#collapse-career-manager" aria-expanded="false"
+                    aria-controls="collapse-career-manager">
+                    <div class="nav-link-icon"><i class="fad fa-briefcase"></i></div>
+                    Career Manager
                     <div class="sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
                 </a>
-                <div class="collapse" id="collapse-category-manager" data-parent="#accordionSidenav">
+                <div class="collapse" id="collapse-career-manager" data-parent="#accordionSidenav">
                     <!-- FIX: Unique id for nested accordion -->
-                    <nav class="sidenav-menu-nested nav accordion" id="accordionSidenav-category">
-                        <% sessiondata.permissions.category_manager.forEach(permission => { %>
-                            <% if (permission === 'Add New Category') { %>
-                                <a class="nav-link" href="/add-Category">Add New Category</a>
-                            <% } else if (permission === 'View All Categories') { %>
-                                <a class="nav-link" href="/view-all-category">View All Category</a>
+                    <nav class="sidenav-menu-nested nav accordion" id="accordionSidenav-career">
+                        <% sessiondata.permissions.career_manager.forEach(permission => { %>
+                            <% if (permission === 'View All Career Requests') { %>
+                                <a class="nav-link" href="/view-all-career">View All Career Requests</a>
                             <% } %>
                         <% }); %>
                     </nav>
                 </div>
-                <% } %>
-
-                <!-- ------------------------Blogs Manager---------------- -->
-                <% if (sessiondata?.permissions?.blogs_manager && sessiondata.permissions.blogs_manager.length > 0) { %>
-                <a class="nav-link collapsed" href="javascript:void(0);" data-toggle="collapse"
-                    data-target="#collapse-blogs-manager" aria-expanded="false" aria-controls="collapse-blogs-manager">
-                    <div class="nav-link-icon"><i class="fad fa-blog"></i></div>
-                    Blogs
-                    <div class="sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-                </a>
-                <div class="collapse" id="collapse-blogs-manager" data-parent="#accordionSidenav">
-                    <!-- FIX: Unique id for nested accordion -->
-                    <nav class="sidenav-menu-nested nav accordion" id="accordionSidenav-blogs">
-                        <% sessiondata.permissions.blogs_manager.forEach(permission => { %>
-                            <% if (permission === 'Add Blogs') { %>
-                                <a class="nav-link" href="/blog">Add Blog</a>
-                            <% } else if (permission === 'View Blogs') { %>
-                                <a class="nav-link" href="/view-blog-page">View Blogs</a>
-                            <% } %>
-                        <% }); %>
-                    </nav>
-                </div>
-                <% } %>
-
-                <!-- ------------------------Portfolio Manager---------------- -->
-                <% if (sessiondata?.permissions?.portfolio_manager && sessiondata.permissions.portfolio_manager.length > 0) { %>
-                <a class="nav-link collapsed" href="javascript:void(0);" data-toggle="collapse"
-                    data-target="#collapse-portfolio-manager" aria-expanded="false" aria-controls="collapse-portfolio-manager">
-                    <div class="nav-link-icon"><i class="fad fa-images"></i></div>
-                    Portfolio Manager
-                    <div class="sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-                </a>
-                <div class="collapse" id="collapse-portfolio-manager" data-parent="#accordionSidenav">
-                    <!-- FIX: Unique id for nested accordion -->
-                    <nav class="sidenav-menu-nested nav accordion" id="accordionSidenav-portfolio">
-                        <% sessiondata.permissions.portfolio_manager.forEach(permission => { %>
-                            <% if (permission === 'Add New Item') { %>
-                                <a class="nav-link" href="/add-portfolio">Add New Item</a>
-                            <% } else if (permission === 'View All Items') { %>
-                                <a class="nav-link" href="/view-all-portfolio">View All Item</a>
-                            <% } else if (permission === 'Add Category') { %>
-                                <a class="nav-link" href="/add-portfolio-category">Add Category</a>
-                            <% } else if (permission === 'View Category') { %>
-                                <a class="nav-link" href="/view-all-portfolio-categories">View Categories</a>
-                            <% } %>
-                        <% }); %>
-                    </nav>
-                </div>
-                <% } %>
-
-                <!-- ------------------------Services Manager---------------- -->
-                <% if (sessiondata?.permissions?.service_manager && sessiondata.permissions.service_manager.length > 0) { %>
-                <a class="nav-link collapsed" href="javascript:void(0);" data-toggle="collapse"
-                    data-target="#collapse-service-manager" aria-expanded="false"
-                    aria-controls="collapse-service-manager">
-                    <div class="nav-link-icon"><i class="fad fa-concierge-bell"></i></div>
-                    Services Manager
-                    <div class="sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-                </a>
-                <div class="collapse" id="collapse-service-manager" data-parent="#accordionSidenav">
-                    <!-- FIX: Unique id for nested accordion -->
-                    <nav class="sidenav-menu-nested nav accordion" id="accordionSidenav-service">
-                        <% sessiondata.permissions.service_manager.forEach(permission => { %>
-                            <% if (permission === 'Add Service') { %>
-                                <a class="nav-link" href="/add_youtuber">Add Services</a>
-                            <% } else if (permission === 'View Service') { %>
-                                <a class="nav-link" href="/view_youtuber">View Services</a>
-                            <% } %>
-                        <% }); %>
-                    </nav>
-                </div>
-                <% } %>
-
-                <!-- ------------------------Technology Manager---------------- -->
-                <% if (sessiondata?.permissions?.technology_manager && sessiondata.permissions.technology_manager.length > 0) { %>
-                <a class="nav-link collapsed" href="javascript:void(0);" data-toggle="collapse"
-                    data-target="#collapse-technology-manager" aria-expanded="false"
-                    aria-controls="collapse-technology-manager">
-                    <div class="nav-link-icon"><i class="fad fa-microchip"></i></div>
-                    Technology Manager
-                    <div class="sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-                </a>
-                <div class="collapse" id="collapse-technology-manager" data-parent="#accordionSidenav">
-                    <!-- FIX: Unique id for nested accordion -->
-                    <nav class="sidenav-menu-nested nav accordion" id="accordionSidenav-technology">
-                        <% sessiondata.permissions.technology_manager.forEach(permission => { %>
-                            <% if (permission === 'Add Technology') { %>
-                                <a class="nav-link" href="/add_Technology_page">Add Technology</a>
-                            <% } else if (permission === 'View Technology') { %>
-                                <a class="nav-link" href="/view-Technology">View Technology</a>
-                            <% } %>
-                        <% }); %>
-                    </nav>
-                </div>
-                <% } %>
-
-                <!-- ------------------------Solution Manager---------------- -->
-                <% if (sessiondata?.permissions?.solution_manager && sessiondata.permissions.solution_manager.length > 0) { %>
-                <a class="nav-link collapsed" href="javascript:void(0);" data-toggle="collapse"
-                    data-target="#collapse-solution-manager" aria-expanded="false" aria-controls="collapse-solution-manager">
-                    <div class="nav-link-icon"><i class="fad fa-lightbulb"></i></div>
-                    Solution Manager
-                    <div class="sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-                </a>
-                <div class="collapse" id="collapse-solution-manager" data-parent="#accordionSidenav">
-                    <!-- FIX: Unique id for nested accordion -->
-                    <nav class="sidenav-menu-nested nav accordion" id="accordionSidenav-solution">
-                        <% sessiondata.permissions.solution_manager.forEach(permission => { %>
-                            <% if (permission === 'Add Solution') { %>
-                                <a class="nav-link" href="/solution">Add Solution</a>
-                            <% } else if (permission === 'View Solution') { %>
-                                <a class="nav-link" href="/view-solution-page">View Solution</a>
-                            <% } %>
-                        <% }); %>
-                    </nav>
-                </div>
-                <% } %>
-
-                <!-- ------------------------Industries Manager---------------- -->
-                <% if (sessiondata?.permissions?.industries_manager && sessiondata.permissions.industries_manager.length > 0) { %>
-                <a class="nav-link collapsed" href="javascript:void(0);" data-toggle="collapse"
-                    data-target="#collapse-industries-manager" aria-expanded="false" aria-controls="collapse-industries-manager">
-                    <div class="nav-link-icon"><i class="fad fa-comment-alt"></i></div>
-                    Industries Manager
-                    <div class="sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-                </a>
-                <div class="collapse" id="collapse-industries-manager" data-parent="#accordionSidenav">
-                    <!-- FIX: Unique id for nested accordion -->
-                    <nav class="sidenav-menu-nested nav accordion" id="accordionSidenav-industries">
-                        <% sessiondata.permissions.industries_manager.forEach(permission => { %>
-                            <% if (permission === 'Add Industries') { %>
-                                <a class="nav-link" href="/industries">Add Industries</a>
-                            <% } else if (permission === 'View Industries') { %>
-                                <a class="nav-link" href="/view-industries-page">View Industries</a>
-                            <% } %>
-                        <% }); %>
-                    </nav>
-                </div>
-                <% } %>
-
-                <!-- ------------------------Testimonials Manager---------------- -->
-                <% if (sessiondata?.permissions?.testimonial_manager && sessiondata.permissions.testimonial_manager.length > 0) { %>
-                <a class="nav-link collapsed" href="javascript:void(0);" data-toggle="collapse"
-                    data-target="#collapse-testimonial-manager" aria-expanded="false" aria-controls="collapse-testimonial-manager">
-                    <div class="nav-link-icon"><i class="fad fa-circle-notch"></i></div>
-                    Testimonials Manager
-                    <div class="sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-                </a>
-                <div class="collapse" id="collapse-testimonial-manager" data-parent="#accordionSidenav">
-                    <!-- FIX: Unique id for nested accordion -->
-                    <nav class="sidenav-menu-nested nav accordion" id="accordionSidenav-testimonial">
-                        <% sessiondata.permissions.testimonial_manager.forEach(permission => { %>
-                            <% if (permission === 'Add Testimonial') { %>
-                                <a class="nav-link" href="/testimonials">Add Testimonials</a>
-                            <% } else if (permission === 'View Testimonial') { %>
-                                <a class="nav-link" href="/view-testimonials-page">View Testimonials</a>
-                            <% } %>
-                        <% }); %>
-                    </nav>
-                </div>
-                <% } %>
-
-                <!-- ------------------------Festival Themes---------------- -->
-                <% if (sessiondata?.role == 0) { %>
-                <a class="nav-link" href="/festival-themes">
-                    <div class="nav-link-icon"><i class="fad fa-sparkles"></i></div> Festival Themes
-                </a>
                 <% } %>
 
                 <!-- ------------------------Cold Email Manager---------------- -->
@@ -251,29 +74,15 @@
                 </a>
                 <% } %>
 
-                <!-- ------------------------Page Manager---------------- -->
-                <% if (sessiondata?.permissions?.page_manager && sessiondata.permissions.page_manager.length > 0) { %>
-                <a class="nav-link collapsed" href="javascript:void(0);" data-toggle="collapse" data-target="#collapse-page-manager"
-                    aria-expanded="false" aria-controls="collapse-page-manager">
-                    <div class="nav-link-icon"><i class="fad fa-file"></i></div>
-                    Page Manager
-                    <div class="sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                <!-- ------------------------Email Replies---------------- -->
+                <% if (sessiondata?.role == 0) { %>
+                <a class="nav-link" href="/cold-email-manager?status=Replied">
+                    <div class="nav-link-icon"><i class="fad fa-reply-all"></i></div> Email Replies
                 </a>
-                <div class="collapse" id="collapse-page-manager" data-parent="#accordionSidenav">
-                    <!-- FIX: Unique id for nested accordion -->
-                    <nav class="sidenav-menu-nested nav accordion" id="accordionSidenav-page">
-                        <% sessiondata.permissions.page_manager.forEach(permission => { %>
-                            <% if (permission === 'Add Page') { %>
-                                <!-- FIX: Corrected href from /blog-manager to /add-page -->
-                                <a class="nav-link" href="/add-page">Add Page</a>
-                            <% } else if (permission === 'View Page') { %>
-                                <!-- FIX: Corrected href from /blog-manager to /view-page -->
-                                <a class="nav-link" href="/view-page">View Page</a>
-                            <% } %>
-                        <% }); %>
-                    </nav>
-                </div>
                 <% } %>
+
+
+                <% if (_showWork) { %><div class="sidenav-menu-heading">Projects &amp; Billing</div><% } %>
 
                 <!-- ------------------------Project Manager---------------- -->
                 <% if (sessiondata?.permissions?.project_manager && sessiondata.permissions.project_manager.length > 0) { %>
@@ -306,6 +115,9 @@
                     </nav>
                 </div>
                 <% } %>
+
+
+                <% if (_showTeam) { %><div class="sidenav-menu-heading">Team &amp; HR</div><% } %>
 
                 <!-- ------------------------Employee Manager---------------- -->
                 <% if (sessiondata?.role == 0 || (sessiondata?.permissions?.employee_manager && sessiondata.permissions.employee_manager.length > 0)) { %>
@@ -401,14 +213,232 @@
                 </div>
                 <% } %>
 
+
+                <% if (_showContent) { %><div class="sidenav-menu-heading">Website Content</div><% } %>
+
+                <!-- ------------------------Blogs Manager---------------- -->
+                <% if (sessiondata?.permissions?.blogs_manager && sessiondata.permissions.blogs_manager.length > 0) { %>
+                <a class="nav-link collapsed" href="javascript:void(0);" data-toggle="collapse"
+                    data-target="#collapse-blogs-manager" aria-expanded="false" aria-controls="collapse-blogs-manager">
+                    <div class="nav-link-icon"><i class="fad fa-blog"></i></div>
+                    Blogs
+                    <div class="sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                </a>
+                <div class="collapse" id="collapse-blogs-manager" data-parent="#accordionSidenav">
+                    <!-- FIX: Unique id for nested accordion -->
+                    <nav class="sidenav-menu-nested nav accordion" id="accordionSidenav-blogs">
+                        <% sessiondata.permissions.blogs_manager.forEach(permission => { %>
+                            <% if (permission === 'Add Blogs') { %>
+                                <a class="nav-link" href="/blog">Add Blog</a>
+                            <% } else if (permission === 'View Blogs') { %>
+                                <a class="nav-link" href="/view-blog-page">View Blogs</a>
+                            <% } %>
+                        <% }); %>
+                    </nav>
+                </div>
+                <% } %>
+
+                <!-- ------------------------Services Manager---------------- -->
+                <% if (sessiondata?.permissions?.service_manager && sessiondata.permissions.service_manager.length > 0) { %>
+                <a class="nav-link collapsed" href="javascript:void(0);" data-toggle="collapse"
+                    data-target="#collapse-service-manager" aria-expanded="false"
+                    aria-controls="collapse-service-manager">
+                    <div class="nav-link-icon"><i class="fad fa-concierge-bell"></i></div>
+                    Services Manager
+                    <div class="sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                </a>
+                <div class="collapse" id="collapse-service-manager" data-parent="#accordionSidenav">
+                    <!-- FIX: Unique id for nested accordion -->
+                    <nav class="sidenav-menu-nested nav accordion" id="accordionSidenav-service">
+                        <% sessiondata.permissions.service_manager.forEach(permission => { %>
+                            <% if (permission === 'Add Service') { %>
+                                <a class="nav-link" href="/add_youtuber">Add Services</a>
+                            <% } else if (permission === 'View Service') { %>
+                                <a class="nav-link" href="/view_youtuber">View Services</a>
+                            <% } %>
+                        <% }); %>
+                    </nav>
+                </div>
+                <% } %>
+
+                <!-- ------------------------Portfolio Manager---------------- -->
+                <% if (sessiondata?.permissions?.portfolio_manager && sessiondata.permissions.portfolio_manager.length > 0) { %>
+                <a class="nav-link collapsed" href="javascript:void(0);" data-toggle="collapse"
+                    data-target="#collapse-portfolio-manager" aria-expanded="false" aria-controls="collapse-portfolio-manager">
+                    <div class="nav-link-icon"><i class="fad fa-images"></i></div>
+                    Portfolio Manager
+                    <div class="sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                </a>
+                <div class="collapse" id="collapse-portfolio-manager" data-parent="#accordionSidenav">
+                    <!-- FIX: Unique id for nested accordion -->
+                    <nav class="sidenav-menu-nested nav accordion" id="accordionSidenav-portfolio">
+                        <% sessiondata.permissions.portfolio_manager.forEach(permission => { %>
+                            <% if (permission === 'Add New Item') { %>
+                                <a class="nav-link" href="/add-portfolio">Add New Item</a>
+                            <% } else if (permission === 'View All Items') { %>
+                                <a class="nav-link" href="/view-all-portfolio">View All Item</a>
+                            <% } else if (permission === 'Add Category') { %>
+                                <a class="nav-link" href="/add-portfolio-category">Add Category</a>
+                            <% } else if (permission === 'View Category') { %>
+                                <a class="nav-link" href="/view-all-portfolio-categories">View Categories</a>
+                            <% } %>
+                        <% }); %>
+                    </nav>
+                </div>
+                <% } %>
+
+                <!-- ------------------------Solution Manager---------------- -->
+                <% if (sessiondata?.permissions?.solution_manager && sessiondata.permissions.solution_manager.length > 0) { %>
+                <a class="nav-link collapsed" href="javascript:void(0);" data-toggle="collapse"
+                    data-target="#collapse-solution-manager" aria-expanded="false" aria-controls="collapse-solution-manager">
+                    <div class="nav-link-icon"><i class="fad fa-lightbulb"></i></div>
+                    Solution Manager
+                    <div class="sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                </a>
+                <div class="collapse" id="collapse-solution-manager" data-parent="#accordionSidenav">
+                    <!-- FIX: Unique id for nested accordion -->
+                    <nav class="sidenav-menu-nested nav accordion" id="accordionSidenav-solution">
+                        <% sessiondata.permissions.solution_manager.forEach(permission => { %>
+                            <% if (permission === 'Add Solution') { %>
+                                <a class="nav-link" href="/solution">Add Solution</a>
+                            <% } else if (permission === 'View Solution') { %>
+                                <a class="nav-link" href="/view-solution-page">View Solution</a>
+                            <% } %>
+                        <% }); %>
+                    </nav>
+                </div>
+                <% } %>
+
+                <!-- ------------------------Industries Manager---------------- -->
+                <% if (sessiondata?.permissions?.industries_manager && sessiondata.permissions.industries_manager.length > 0) { %>
+                <a class="nav-link collapsed" href="javascript:void(0);" data-toggle="collapse"
+                    data-target="#collapse-industries-manager" aria-expanded="false" aria-controls="collapse-industries-manager">
+                    <div class="nav-link-icon"><i class="fad fa-comment-alt"></i></div>
+                    Industries Manager
+                    <div class="sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                </a>
+                <div class="collapse" id="collapse-industries-manager" data-parent="#accordionSidenav">
+                    <!-- FIX: Unique id for nested accordion -->
+                    <nav class="sidenav-menu-nested nav accordion" id="accordionSidenav-industries">
+                        <% sessiondata.permissions.industries_manager.forEach(permission => { %>
+                            <% if (permission === 'Add Industries') { %>
+                                <a class="nav-link" href="/industries">Add Industries</a>
+                            <% } else if (permission === 'View Industries') { %>
+                                <a class="nav-link" href="/view-industries-page">View Industries</a>
+                            <% } %>
+                        <% }); %>
+                    </nav>
+                </div>
+                <% } %>
+
+                <!-- ------------------------Technology Manager---------------- -->
+                <% if (sessiondata?.permissions?.technology_manager && sessiondata.permissions.technology_manager.length > 0) { %>
+                <a class="nav-link collapsed" href="javascript:void(0);" data-toggle="collapse"
+                    data-target="#collapse-technology-manager" aria-expanded="false"
+                    aria-controls="collapse-technology-manager">
+                    <div class="nav-link-icon"><i class="fad fa-microchip"></i></div>
+                    Technology Manager
+                    <div class="sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                </a>
+                <div class="collapse" id="collapse-technology-manager" data-parent="#accordionSidenav">
+                    <!-- FIX: Unique id for nested accordion -->
+                    <nav class="sidenav-menu-nested nav accordion" id="accordionSidenav-technology">
+                        <% sessiondata.permissions.technology_manager.forEach(permission => { %>
+                            <% if (permission === 'Add Technology') { %>
+                                <a class="nav-link" href="/add_Technology_page">Add Technology</a>
+                            <% } else if (permission === 'View Technology') { %>
+                                <a class="nav-link" href="/view-Technology">View Technology</a>
+                            <% } %>
+                        <% }); %>
+                    </nav>
+                </div>
+                <% } %>
+
+                <!-- ------------------------Testimonials Manager---------------- -->
+                <% if (sessiondata?.permissions?.testimonial_manager && sessiondata.permissions.testimonial_manager.length > 0) { %>
+                <a class="nav-link collapsed" href="javascript:void(0);" data-toggle="collapse"
+                    data-target="#collapse-testimonial-manager" aria-expanded="false" aria-controls="collapse-testimonial-manager">
+                    <div class="nav-link-icon"><i class="fad fa-circle-notch"></i></div>
+                    Testimonials Manager
+                    <div class="sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                </a>
+                <div class="collapse" id="collapse-testimonial-manager" data-parent="#accordionSidenav">
+                    <!-- FIX: Unique id for nested accordion -->
+                    <nav class="sidenav-menu-nested nav accordion" id="accordionSidenav-testimonial">
+                        <% sessiondata.permissions.testimonial_manager.forEach(permission => { %>
+                            <% if (permission === 'Add Testimonial') { %>
+                                <a class="nav-link" href="/testimonials">Add Testimonials</a>
+                            <% } else if (permission === 'View Testimonial') { %>
+                                <a class="nav-link" href="/view-testimonials-page">View Testimonials</a>
+                            <% } %>
+                        <% }); %>
+                    </nav>
+                </div>
+                <% } %>
+
+                <!-- ------------------------Page Manager---------------- -->
+                <% if (sessiondata?.permissions?.page_manager && sessiondata.permissions.page_manager.length > 0) { %>
+                <a class="nav-link collapsed" href="javascript:void(0);" data-toggle="collapse" data-target="#collapse-page-manager"
+                    aria-expanded="false" aria-controls="collapse-page-manager">
+                    <div class="nav-link-icon"><i class="fad fa-file"></i></div>
+                    Page Manager
+                    <div class="sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                </a>
+                <div class="collapse" id="collapse-page-manager" data-parent="#accordionSidenav">
+                    <!-- FIX: Unique id for nested accordion -->
+                    <nav class="sidenav-menu-nested nav accordion" id="accordionSidenav-page">
+                        <% sessiondata.permissions.page_manager.forEach(permission => { %>
+                            <% if (permission === 'Add Page') { %>
+                                <!-- FIX: Corrected href from /blog-manager to /add-page -->
+                                <a class="nav-link" href="/add-page">Add Page</a>
+                            <% } else if (permission === 'View Page') { %>
+                                <!-- FIX: Corrected href from /blog-manager to /view-page -->
+                                <a class="nav-link" href="/view-page">View Page</a>
+                            <% } %>
+                        <% }); %>
+                    </nav>
+                </div>
+                <% } %>
+
+                <!-- ------------------------Category Manager---------------- -->
+                <% if (sessiondata?.permissions?.category_manager && sessiondata.permissions.category_manager.length > 0) { %>
+                <a class="nav-link collapsed" href="javascript:void(0);" data-toggle="collapse"
+                    data-target="#collapse-category-manager" aria-expanded="false"
+                    aria-controls="collapse-category-manager">
+                    <div class="nav-link-icon"><i class="fad fa-folder"></i></div>
+                    Category Manager
+                    <div class="sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                </a>
+                <div class="collapse" id="collapse-category-manager" data-parent="#accordionSidenav">
+                    <!-- FIX: Unique id for nested accordion -->
+                    <nav class="sidenav-menu-nested nav accordion" id="accordionSidenav-category">
+                        <% sessiondata.permissions.category_manager.forEach(permission => { %>
+                            <% if (permission === 'Add New Category') { %>
+                                <a class="nav-link" href="/add-Category">Add New Category</a>
+                            <% } else if (permission === 'View All Categories') { %>
+                                <a class="nav-link" href="/view-all-category">View All Category</a>
+                            <% } %>
+                        <% }); %>
+                    </nav>
+                </div>
+                <% } %>
+
+                <!-- ------------------------Festival Themes---------------- -->
+                <% if (sessiondata?.role == 0) { %>
+                <a class="nav-link" href="/festival-themes">
+                    <div class="nav-link-icon"><i class="fad fa-sparkles"></i></div> Festival Themes
+                </a>
+                <% } %>
+
             </div>
 
         </div>
         <div class="sidenav-footer">
-            <div class="sidenav-footer-content w-100">
-                <div class="sidenav-footer-subtitle">Logged in as:</div>
-                <div class="sidenav-footer-title">
-                    <%= sessiondata?.name %>
+            <div class="sidenav-footer-content w-100 d-flex align-items-center">
+                <div class="dt-avatar"><%= (sessiondata?.name || 'A').trim().charAt(0).toUpperCase() %></div>
+                <div class="ml-2 overflow-hidden">
+                    <div class="sidenav-footer-subtitle">Logged in as</div>
+                    <div class="sidenav-footer-title text-truncate"><%= sessiondata?.name %></div>
                 </div>
             </div>
         </div>
@@ -416,51 +446,78 @@
 </div>
 
 <script>
-    (function() {
-        const sidenavMenu = document.querySelector('.sidenav-menu');
-        const currentPath = window.location.pathname;
+    (function () {
+        var sidenavMenu = document.querySelector('.sidenav-menu');
+        var path = window.location.pathname;
+        var full = path + window.location.search;
+        var links = Array.prototype.slice.call(document.querySelectorAll('#accordionSidenav a.nav-link'));
 
-
-        // 2. Save Scroll Position on scroll
+        // Remember sidebar scroll position between pages
         if (sidenavMenu) {
-            sidenavMenu.addEventListener('scroll', () => {
-                sessionStorage.setItem('sidenavScroll', sidenavMenu.scrollTop);
-            });
-
-            // Save on click as well
-            document.querySelectorAll('.nav-link').forEach(link => {
-                link.addEventListener('click', () => {
-                    sessionStorage.setItem('sidenavScroll', sidenavMenu.scrollTop);
-                });
+            sidenavMenu.addEventListener('scroll', function () {
+                try { sessionStorage.setItem('sidenavScroll', sidenavMenu.scrollTop); } catch (e) {}
             });
         }
 
-        // 3. Highlight and Expand Active Menu
-        document.querySelectorAll('.nav-link').forEach(link => {
-            const href = link.getAttribute('href');
-            if (href && href !== 'javascript:void(0);' && currentPath === href) {
-                link.classList.add('active');
-
-                // Expand all parent collapses
-                let parent = link.closest('.collapse');
-                while (parent) {
-                    parent.classList.add('show');
-                    const toggleLink = document.querySelector(`[data-target="#${parent.id}"]`);
-                    if (toggleLink) {
-                        toggleLink.classList.remove('collapsed');
-                        toggleLink.setAttribute('aria-expanded', 'true');
-                    }
-                    parent = parent.parentElement.closest('.collapse');
+        // Highlight the current page. Exact match (with ?query) wins over a path-only match,
+        // so "Email Replies" and "Cold Email Manager" don't both light up.
+        function real(a) { var h = a.getAttribute('href'); return h && h.indexOf('javascript') !== 0 ? h : null; }
+        var match = links.filter(function (a) { return real(a) === full; });
+        if (!match.length) match = links.filter(function (a) { return real(a) === path; });
+        match.forEach(function (link) {
+            link.classList.add('active');
+            var parent = link.closest('.collapse');
+            while (parent) {
+                parent.classList.add('show');
+                var toggle = document.querySelector('[data-target="#' + parent.id + '"]');
+                if (toggle) {
+                    toggle.classList.remove('collapsed');
+                    toggle.classList.add('dt-open');
+                    toggle.setAttribute('aria-expanded', 'true');
                 }
+                parent = parent.parentElement.closest('.collapse');
             }
         });
 
-        // 3. Restore Scroll Position AFTER expansion
-        const savedScrollPos = sessionStorage.getItem('sidenavScroll');
-        if (savedScrollPos && sidenavMenu) {
-            requestAnimationFrame(() => {
-                sidenavMenu.scrollTop = savedScrollPos;
+        // Restore scroll position after expanding
+        try {
+            var saved = sessionStorage.getItem('sidenavScroll');
+            if (saved && sidenavMenu) requestAnimationFrame(function () { sidenavMenu.scrollTop = saved; });
+        } catch (e) {}
+
+        // Search menu: type to filter all sidebar links (sub-menus open automatically)
+        var search = document.getElementById('dtNavSearch');
+        if (!search) return;
+        var acc = document.getElementById('accordionSidenav');
+        search.addEventListener('input', function () {
+            var q = search.value.trim().toLowerCase();
+            acc.classList.toggle('dt-searching', !!q);
+            links.forEach(function (a) {
+                var isToggle = a.hasAttribute('data-toggle');
+                if (isToggle) return;
+                var inCollapse = a.closest('.collapse');
+                var group = inCollapse ? document.querySelector('[data-target="#' + inCollapse.id + '"]') : null;
+                var text = (a.textContent + ' ' + (group ? group.textContent : '')).toLowerCase();
+                a.classList.toggle('dt-hide', !!q && text.indexOf(q) === -1);
             });
-        }
+            acc.querySelectorAll('.collapse').forEach(function (c) {
+                var any = c.querySelectorAll('a.nav-link:not(.dt-hide)').length > 0;
+                var toggle = document.querySelector('[data-target="#' + c.id + '"]');
+                if (q) {
+                    c.classList.toggle('dt-force-open', any);
+                    if (toggle) toggle.classList.toggle('dt-hide', !any);
+                } else {
+                    c.classList.remove('dt-force-open');
+                    if (toggle) toggle.classList.remove('dt-hide');
+                }
+            });
+        });
+        search.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                var first = acc.querySelector('a.nav-link:not(.dt-hide):not([data-toggle])');
+                if (first) window.location.href = first.getAttribute('href');
+            }
+            if (e.key === 'Escape') { search.value = ''; search.dispatchEvent(new Event('input')); }
+        });
     })();
 </script>
