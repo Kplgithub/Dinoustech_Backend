@@ -57,6 +57,11 @@ const amountreceivedSchema = new mongoose.Schema({
         type:String,
         default:""
     },
+    invoice_id:{
+        type: mongoose.Types.ObjectId,
+        default:null,
+        ref:'Invoice'
+    },
     bank_id:{
         type: mongoose.Types.ObjectId,
         default:null,
@@ -69,9 +74,9 @@ const amountreceivedSchema = new mongoose.Schema({
 
 // Auto-calculate total before saving
 amountreceivedSchema.pre('save', function(next) {
-    if (this.isModified('amount') || this.isModified('gst')) {
-        const gstAmount = (this.amount * this.gst) / 100;
-        this.total = this.amount + gstAmount;
+    if (this.isModified('amount') || this.isModified('gst_percentage')) {
+        const gstAmount = (Number(this.amount) * (Number(this.gst_percentage) || 0)) / 100;
+        this.total = Math.round((Number(this.amount) + gstAmount) * 100) / 100;
     }
     next();
 });

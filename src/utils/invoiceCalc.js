@@ -61,6 +61,7 @@ function isIntraState(inv) {
 }
 
 function calcInvoice(inv) {
+  const currency = currencyOf(inv.currency);
   const quantity = Math.max(1, Number(inv.quantity) || 1);
   const taxable = round2(inv.invoice_amount);
   const rate = round2(taxable / quantity);
@@ -77,7 +78,7 @@ function calcInvoice(inv) {
   }
   const gstAmount = round2(cgst + sgst + igst);
   const total = round2(taxable + gstAmount);
-  return { quantity, rate, taxable, withGst, intra, gstRate: GST_RATE, cgst, sgst, igst, gstAmount, total };
+  return { currency, quantity, rate, taxable, withGst, intra, gstRate: GST_RATE, cgst, sgst, igst, gstAmount, total };
 }
 
 const ONES = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten",
@@ -110,17 +111,100 @@ function integerToWords(num) {
   return parts.join(" ");
 }
 
-function amountInWords(amount) {
+// Currencies for clients outside India. Amounts are always stored in the project's currency.
+const CURRENCIES = {
+  INR: { symbol: "₹", pdfSymbol: "Rs.", name: "Rupees", sub: "Paise" },
+  USD: { symbol: "$", pdfSymbol: "USD", name: "US Dollars", sub: "Cents" },
+  EUR: { symbol: "€", pdfSymbol: "EUR", name: "Euros", sub: "Cents" },
+  GBP: { symbol: "£", pdfSymbol: "GBP", name: "Pounds", sub: "Pence" },
+  AED: { symbol: "AED", pdfSymbol: "AED", name: "UAE Dirhams", sub: "Fils" },
+  AUD: { symbol: "A$", pdfSymbol: "AUD", name: "Australian Dollars", sub: "Cents" },
+  CAD: { symbol: "C$", pdfSymbol: "CAD", name: "Canadian Dollars", sub: "Cents" },
+  SGD: { symbol: "S$", pdfSymbol: "SGD", name: "Singapore Dollars", sub: "Cents" },
+};
+
+function currencyOf(code) {
+  const c = String(code || "INR").toUpperCase();
+  return CURRENCIES[c] ? c : "INR";
+}
+
+function amountInWords(amount, currency) {
+  const cur = CURRENCIES[currencyOf(currency)];
   const value = round2(amount);
-  const rupees = Math.floor(value);
-  const paise = Math.round((value - rupees) * 100);
-  let words = "Rupees " + integerToWords(rupees);
-  if (paise) words += " and " + twoDigits(paise) + " Paise";
+  const whole = Math.floor(value);
+  const fraction = Math.round((value - whole) * 100);
+  let words = cur.name + " " + integerToWords(whole);
+  if (fraction) words += " and " + twoDigits(fraction) + " " + cur.sub;
   return words + " Only";
 }
 
 function formatINR(n) {
   return round2(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+// "₹ 1,18,000.00" / "$ 5,000.00"
+function money(n, currency) {
+  return CURRENCIES[currencyOf(currency)].symbol + " " + formatINR(n);
+}
+
+function isTrue(v) {
+  return v === true || String(v).toLowerCase() === "true" || v === "on" || v === "1";
+}
+
+// Project money in one place: base amount, GST on top (if with GST), what the client
+// has paid and what is still pending. Works for old records too (computed, not trusted).
+function projectTotals(p) {
+  const base = round2(Math.max(0, Number(p.project_amount) || 0));
+  const withGst = isTrue(p.with_gst);
+  const gst = withGst ? round2((base * GST_RATE) / 100) : 0;
+  const total = round2(base + gst);
+  const received = round2(Number(p.deposited_amount) || 0);
+  const remaining = round2(total - received);
+  let status = "Unpaid";
+  if (total > 0 && remaining <= 0) status = "Paid";
+  else if (received > 0) status = "Partly paid";
+  return { currency: currencyOf(p.currency), base, withGst, gst, total, received, remaining, status };
+}
+
+// Invoice amount typed as "total incl. GST" -> taxable value (11800 -> 10000 at 18%)
+function taxableFromInclusive(total, withGst) {
+  const t = Math.max(0, Number(total) || 0);
+  return withGst ? round2((t * 100) / (100 + GST_RATE)) : round2(t);
+}
+
+// Sum a list of {currency, value} into "₹ 1,00,000.00 + $ 500.00"
+function sumByCurrency(rows) {
+  const by = {};
+  rows.forEach((r) => {
+    const c = currencyOf(r.currency);
+    by[c] = round2((by[c] || 0) + (Number(r.value) || 0));
+  });
+  return by;
+}
+function formatSums(by) {
+  // skip other currencies that are zero, so "₹ 1,000.00 + $ 0.00" reads "₹ 1,000.00"
+  const keys = Object.keys(by).filter((k) => k === "INR" || Math.abs(by[k]) >= 0.005);
+  if (!keys.length) return money(0, "INR");
+  if (keys.length > 1 && Math.abs(by.INR || 0) < 0.005) keys.splice(keys.indexOf("INR"), 1);
+  keys.sort((a, b) => (a === "INR" ? -1 : b === "INR" ? 1 : a.localeCompare(b)));
+  return keys.map((k) => money(by[k], k)).join(" + ");
+}
+
+// SAC suggestion from the service description (default: IT design & development)
+const SAC_CODES = [
+  { code: "998314", label: "IT design & development (apps, websites, software)" },
+  { code: "998313", label: "IT consulting & support / maintenance" },
+  { code: "998315", label: "Hosting & IT infrastructure provisioning" },
+  { code: "998316", label: "IT infrastructure & network management" },
+  { code: "998319", label: "Other IT services" },
+  { code: "998361", label: "Advertising / digital marketing services" },
+];
+function suggestSac(description) {
+  const d = String(description || "").toLowerCase();
+  if (/hosting|server|domain|cloud/.test(d)) return "998315";
+  if (/marketing|seo|advertis|social media|ads\b/.test(d)) return "998361";
+  if (/consult|support|maintenance|amc/.test(d)) return "998313";
+  return DEFAULT_SAC;
 }
 
 module.exports = {
@@ -134,4 +218,15 @@ module.exports = {
   calcInvoice,
   amountInWords,
   formatINR,
+  money,
+  isTrue,
+  round2,
+  CURRENCIES,
+  currencyOf,
+  projectTotals,
+  taxableFromInclusive,
+  sumByCurrency,
+  formatSums,
+  SAC_CODES,
+  suggestSac,
 };

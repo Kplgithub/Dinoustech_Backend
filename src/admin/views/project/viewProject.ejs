@@ -4,6 +4,7 @@
 
 <div id="layoutSidenav_content">
   <main>
+    <%- include("../../partials/alertMsg") %>
     <!-- PAGE HEADER -->
     <div class="page-header pb-10 page-header-dark bg-info">
       <div class="container-fluid">
@@ -30,6 +31,14 @@
 
     <!-- MAIN CONTAINER -->
     <div class="container-fluid mt-n10">
+      <% if (typeof summary !== 'undefined') { %>
+      <div class="row">
+        <div class="col-xl-3 col-md-6 mb-3"><div class="card dt-kpi"><div class="dt-kpi-icon dt-tone-blue"><i class="fad fa-briefcase"></i></div><div><div class="dt-kpi-label">Projects</div><div class="dt-kpi-value"><%= summary.count %></div></div></div></div>
+        <div class="col-xl-3 col-md-6 mb-3"><div class="card dt-kpi"><div class="dt-kpi-icon dt-tone-violet"><i class="fad fa-coins"></i></div><div><div class="dt-kpi-label">Total value (incl. GST)</div><div class="dt-kpi-value" style="font-size:1.15rem"><%= summary.total %></div></div></div></div>
+        <div class="col-xl-3 col-md-6 mb-3"><div class="card dt-kpi"><div class="dt-kpi-icon dt-tone-green"><i class="fad fa-hand-holding-usd"></i></div><div><div class="dt-kpi-label">Received</div><div class="dt-kpi-value" style="font-size:1.15rem"><%= summary.received %></div></div></div></div>
+        <div class="col-xl-3 col-md-6 mb-3"><a class="card dt-kpi" href="/client-payments?pending=1"><div class="dt-kpi-icon dt-tone-red"><i class="fad fa-hourglass-half"></i></div><div><div class="dt-kpi-label">Remaining</div><div class="dt-kpi-value" style="font-size:1.15rem"><%= summary.remaining %></div><div class="dt-kpi-link">Client-wise <i class="fas fa-arrow-right ml-1"></i></div></div></a></div>
+      </div>
+      <% } %>
 
       <!-- SEARCH FILTERS -->
       <div class="row">
@@ -150,6 +159,7 @@
         </div>
       </div>
 
+
       <!-- PROJECTS TABLE -->
       <div class="card mb-4">
         <div class="card-header">
@@ -164,21 +174,23 @@
               <thead>
                 <tr>
                   <th></th>
-                  <th>S.No</th>
-                  <th>Project Date</th>
-                  <th>Created Date</th>
-                  <th>Company Name</th>
+                  <th>#</th>
+                  <th>Project date</th>
+                  <th>Company</th>
                   <th>Owner</th>
                   <th>Mobile</th>
-                  <th>Company Email</th>
-                  <th>Owner Email</th>
-                  <th>GST No.</th>
-                  <th>State</th>
-                  <th>Total Amount</th>
-                  <th>Deposited</th>
+                  <th>State / Country</th>
+                  <th>Amount</th>
+                  <th>GST</th>
+                  <th>Total</th>
+                  <th>Received</th>
                   <th>Remaining</th>
-                  <th>GST Type</th>
+                  <th>Status</th>
                   <th>Action</th>
+                  <th>Company email</th>
+                  <th>Owner email</th>
+                  <th>Client GSTIN</th>
+                  <th>Added on</th>
                 </tr>
               </thead>
               <tbody>
@@ -221,18 +233,13 @@
     },
 
     columnDefs: [
-      {
-        className: 'control',
-        orderable: false,
-        targets: 0
-      },
-      {
-        orderable: false,
-        targets: 15 // Action column
-      }
+      { className: 'control', orderable: false, targets: 0 },
+      { className: 'none', targets: [14, 15, 16, 17] },
+      { orderable: false, targets: [1, 5, 8, 12, 13, 14, 15, 16, 17] },
+      { className: 'text-right', targets: [7, 8, 9, 10, 11] }
     ],
 
-    order: [[3, 'desc']], // Sort by created date descending
+    order: [[2, 'desc']],
 
     ajax: {
       url: '/view_projects_datatable',
@@ -251,33 +258,31 @@
     },
 
     columns: [
-      { data: null, defaultContent: '' },        // expand icon column
-      { data: 'count', orderable: false },
+      { data: null, defaultContent: '' },
+      { data: 'count' },
       { data: 'date' },
-      { data: 'createdAt_formatted' },
-      { data: 'company_name' },
+      { data: 'company_name', render: function (d, t, row) { return '<a class="font-weight-bold" href="/client-payments/view?client=' + encodeURIComponent(row.company_name) + '">' + $('<div>').text(d).html() + '</a>'; } },
       { data: 'owner_name' },
       { data: 'mobile_number' },
+      { data: 'state' },
+      { data: 'project_amount' },
+      { data: 'gst_amount' },
+      { data: 'total_amount', render: function (d) { return '<strong>' + d + '</strong>'; } },
+      { data: 'deposited_amount', render: function (d) { return '<span class="text-success">' + d + '</span>'; } },
+      { data: 'remaining_amount', render: function (d, t, row) { return '<span class="font-weight-bold ' + (row.pay_status === 'Paid' ? 'text-success' : 'text-danger') + '">' + d + '</span>'; } },
+      { data: 'pay_status', render: function (d) { var c = d === 'Paid' ? 'success' : (d === 'Partly paid' ? 'warning' : 'danger'); return '<span class="badge badge-' + c + '">' + d + '</span>'; } },
+      {
+        data: null,
+        render: function (data, type, row) {
+          return '<a href="/createInvoicePage?project=' + row._id + '" class="btn btn-sm btn-outline-primary" title="Create invoice"><i class="fad fa-file-invoice"></i></a> ' +
+            '<a href="/updateProjectDetails/' + row._id + '" class="btn btn-sm btn-warning">Edit</a> ' +
+            '<button class="btn btn-sm btn-danger" onclick="deleteProject(\'' + row._id + '\')">Delete</button>';
+        }
+      },
       { data: 'company_email' },
       { data: 'owner_email' },
       { data: 'gst_number' },
-      { data: 'state' },
-      { data: 'project_amount' },
-      { data: 'deposited_amount' },
-      { data: 'remaining_amount' },
-      { data: 'with_gst' },
-      {
-        data: null,
-        orderable: false,
-        render: function (data, type, row) {
-          return `
-            <a href="/updateProjectDetails/${row._id}"
-               class="btn btn-sm btn-warning">Edit</a>
-            <button class="btn btn-sm btn-danger"
-                    onclick="deleteProject('${row._id}')">Delete</button>
-          `;
-        }
-      }
+      { data: 'createdAt_formatted' }
     ]
   });
 </script>

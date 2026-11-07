@@ -95,23 +95,20 @@
                 <div class="collapse" id="collapse-project-manager" data-parent="#accordionSidenav">
                     <!-- FIX: Unique id for nested accordion -->
                     <nav class="sidenav-menu-nested nav accordion" id="accordionSidenav-project">
-                        <% sessiondata.permissions.project_manager.forEach(permission => { %>
-                            <% if (permission === 'Add Project') { %>
-                                <a class="nav-link" href="/addprojectPage">Add Project</a>
-                            <% } else if (permission === 'View Project') { %>
-                                <a class="nav-link" href="/viewProjectPage">View Project</a>
-                            <% } else if (permission === "Create Invoice") { %>
-                                <a class="nav-link" href="/createInvoicePage">Create Invoice</a>
-                            <% } else if (permission === "View All Invoice") { %>
-                                <a class="nav-link" href="/viewAllCreatedInvoices">View All Invoice</a>
-                            <% } else if (permission === "Amount Management") { %>
-                                <a class="nav-link" href="/manageReceivedAmountPage">Amount Management</a>
-                            <% } else if (permission === "Add Bank Details") { %>
-                                <a class="nav-link" href="/createBankDetailsPage">Add Bank Details</a>
-                            <% } else if (permission === "View Bank Details") { %>
-                                <a class="nav-link" href="/viewBankDetailsPage">View Bank Details</a>
-                            <% } %>
-                        <% }); %>
+                        <% const _pm = sessiondata.permissions.project_manager;
+                           const _pmLinks = [
+                             ['Add Project', '/addprojectPage', 'Add Project'],
+                             ['View Project', '/viewProjectPage', 'View All Projects'],
+                             ['Create Invoice', '/createInvoicePage', 'Create Invoice'],
+                             ['View All Invoice', '/viewAllCreatedInvoices', 'View All Invoices'],
+                             ['View All Invoice', '/client-payments', 'Client Payments'],
+                             ['Amount Management', '/manageReceivedAmountPage', 'Amount Management'],
+                             ['Add Bank Details', '/createBankDetailsPage', 'Add Bank Account'],
+                             ['View Bank Details', '/viewBankDetailsPage', 'Bank Accounts']
+                           ];
+                           _pmLinks.forEach(function (l) { if (_pm.includes(l[0]) || (l[1] === '/client-payments' && _pm.includes('Amount Management') && !_pm.includes('View All Invoice'))) { %>
+                                <a class="nav-link" href="<%= l[1] %>"><%= l[2] %></a>
+                        <% } }); %>
                     </nav>
                 </div>
                 <% } %>

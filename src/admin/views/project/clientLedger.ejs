@@ -1,0 +1,61 @@
+<%- include("../../partials/head") %>
+<%- include("../../partials/bodyStartWithNavBar") %>
+<%- include("../../partials/sideNav") %>
+<%
+  function d(x) { return x ? new Date(x).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' }) : '-'; }
+%>
+<div id="layoutSidenav_content">
+  <main>
+    <%- include("../../partials/alertMsg") %>
+    <%- include("_pageHead", { icon: 'fa-users', title: 'Client Payments', subtitle: 'How much each client has to pay, with every invoice and payment in one place.', actions: [{ href: '/viewAllCreatedInvoices', icon: 'fa-file-invoice', label: 'Invoices' }, { href: '/addprojectPage', icon: 'fa-plus', label: 'Add project' }] }) %>
+    <div class="container-fluid mt-n10">
+      <div class="row">
+        <div class="col-xl-3 col-md-6 mb-3"><div class="card dt-kpi"><div class="dt-kpi-icon dt-tone-blue"><i class="fad fa-users"></i></div><div><div class="dt-kpi-label">Clients</div><div class="dt-kpi-value"><%= totals.clients %></div><div class="dt-kpi-link"><%= totals.pendingClients %> with money pending</div></div></div></div>
+        <div class="col-xl-3 col-md-6 mb-3"><div class="card dt-kpi"><div class="dt-kpi-icon dt-tone-violet"><i class="fad fa-coins"></i></div><div><div class="dt-kpi-label">Total project value</div><div class="dt-kpi-value" style="font-size:1.15rem"><%= totals.total %></div></div></div></div>
+        <div class="col-xl-3 col-md-6 mb-3"><div class="card dt-kpi"><div class="dt-kpi-icon dt-tone-green"><i class="fad fa-hand-holding-usd"></i></div><div><div class="dt-kpi-label">Received</div><div class="dt-kpi-value" style="font-size:1.15rem"><%= totals.received %></div></div></div></div>
+        <div class="col-xl-3 col-md-6 mb-3"><div class="card dt-kpi"><div class="dt-kpi-icon dt-tone-red"><i class="fad fa-hourglass-half"></i></div><div><div class="dt-kpi-label">Pending</div><div class="dt-kpi-value" style="font-size:1.15rem"><%= totals.remaining %></div></div></div></div>
+      </div>
+
+      <div class="card mb-4">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center">
+          <form method="get" action="/client-payments" class="form-inline">
+            <input class="form-control form-control-sm mr-2 mb-1" name="search" value="<%= search %>" placeholder="Search client, owner or mobile" style="min-width:240px">
+            <div class="custom-control custom-checkbox mr-2 mb-1">
+              <input type="checkbox" class="custom-control-input" id="pendingOnly" name="pending" value="1" <%= pendingOnly ? 'checked' : '' %> onchange="this.form.submit()">
+              <label class="custom-control-label small" for="pendingOnly">Only clients with pending money</label>
+            </div>
+            <button class="btn btn-sm btn-primary mb-1">Search</button>
+            <% if (search || pendingOnly) { %><a href="/client-payments" class="btn btn-sm btn-light ml-1 mb-1">Reset</a><% } %>
+          </form>
+        </div>
+        <div class="card-body p-0">
+          <% if (!clients.length) { %>
+            <div class="text-center text-muted py-5"><i class="fad fa-users fa-2x d-block mb-2"></i>No clients found.</div>
+          <% } else { %>
+          <div class="table-responsive">
+            <table class="table table-hover mb-0 text-nowrap">
+              <thead><tr><th>Client</th><th class="text-center">Projects</th><th class="text-center">Invoices</th><th class="text-right">Total</th><th class="text-right">Received</th><th class="text-right">Pending</th><th>Last invoice</th><th>Last payment</th><th></th></tr></thead>
+              <tbody>
+              <% clients.forEach(function (c) { %>
+                <tr>
+                  <td><a class="font-weight-bold" href="/client-payments/view?client=<%= encodeURIComponent(c.name) %>"><%= c.name %></a><div class="small text-muted"><%= [c.owner, c.mobile].filter(Boolean).join(' · ') %></div></td>
+                  <td class="text-center"><%= c.projects %></td>
+                  <td class="text-center"><%= c.invoices %></td>
+                  <td class="text-right"><%= formatSums(c.total) %></td>
+                  <td class="text-right text-success"><%= formatSums(c.received) %></td>
+                  <td class="text-right font-weight-bold <%= c.hasPending ? 'text-danger' : 'text-success' %>"><%= c.hasPending ? formatSums(Object.fromEntries(Object.entries(c.remaining).map(function (e) { return [e[0], Math.max(0, e[1])]; }))) : 'Paid' %></td>
+                  <td><%= d(c.lastInvoice) %></td>
+                  <td><%= d(c.lastPayment) %></td>
+                  <td class="text-right"><a class="btn btn-sm btn-outline-primary" href="/client-payments/view?client=<%= encodeURIComponent(c.name) %>">Open record</a></td>
+                </tr>
+              <% }) %>
+              </tbody>
+            </table>
+          </div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </main>
+  <%- include("../../partials/footer") %>
+  <script>$(window).on('load', function () { $('#preloader_admin').hide(); });</script>

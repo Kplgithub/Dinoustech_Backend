@@ -1,0 +1,20 @@
+<div class="page-header pb-10 page-header-dark bg-info">
+  <div class="container-fluid">
+    <div class="row align-items-center">
+      <div class="col">
+        <div class="page-header-content">
+          <h1 class="page-header-title fs-md-35 fs-20">
+            <div class="page-header-icon"><i class="fad <%= icon %> text-white"></i></div>
+            <span><%= title %></span>
+          </h1>
+          <div class="page-header-subtitle fs-md-19 fs-14"><%= subtitle %></div>
+        </div>
+      </div>
+      <div class="col-auto mb-md-0 mb-3">
+        <% (actions || []).forEach(function (a) { %>
+          <a href="<%= a.href %>" class="btn btn-sm btn-light font-weight-bold text-primary ml-1"><i class="fad <%= a.icon %> mr-1"></i> <%= a.label %></a>
+        <% }) %>
+      </div>
+    </div>
+  </div>
+</div>

@@ -66,6 +66,19 @@ const projectSchema = new mongoose.Schema(
     with_gst: {
       type: Boolean,
     },
+    currency: {
+      type: String,
+      default: "INR",
+    },
+    // Saved for reports; always recalculated from project_amount + with_gst
+    gst_amount: {
+      type: Number,
+      default: 0,
+    },
+    total_amount: {
+      type: Number,
+      default: 0,
+    },
     productOrService :{
       type:String
     },

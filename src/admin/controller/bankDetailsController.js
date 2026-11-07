@@ -1,4 +1,5 @@
 const BankDetails = require('../../models/BankDetails');
+const amountReceivedModel = require('../../models/amountReceivedModel');
 
 exports.createBankDetailsPage = async (req, res) => {
     try {
@@ -34,7 +35,6 @@ exports.createBankDetailsPage = async (req, res) => {
 // Add Bank Details
 exports.addBankDetails = async (req, res) => {
     try {
-        console.log(req.body,"kkkkkkkkkkkkkk")
         // Create new bank details record
         const bankDetails = new BankDetails({
             account_type: req.body.account_type,
@@ -42,13 +42,13 @@ exports.addBankDetails = async (req, res) => {
             account_number: req.body.accountNumber,
             bank_name: req.body.bankName,
             branch_name: req.body.branchName,
-            ifsc_code: req.body.ifscCode
+            ifsc_code: String(req.body.ifscCode || '').trim().toUpperCase()
         });
         
         await bankDetails.save();
         
-        req.flash('success', 'Bank details added successfully!');
-        res.redirect('/createBankDetailsPage');
+        req.flash('success', 'Bank account added');
+        res.redirect('/viewBankDetailsPage');
         
     } catch (error) {
         console.error('Error adding bank details:', error);
@@ -67,31 +67,55 @@ exports.addBankDetails = async (req, res) => {
 // View page
 exports.viewBankDetailsPage = async (req, res) => {
   try {
-    res.locals.message = req.flash();
-
-    const filters = {
-      account_holder_name: req.query.account_holder_name || '',
-      account_number: req.query.account_number || '',
-      bank_name: req.query.bank_name || '',
-      account_type: req.query.account_type || '',
-      status: req.query.status || '',
-      ifsc_code: req.query.ifsc_code || '',
-      start_date: req.query.start_date || '',
-      end_date: req.query.end_date || '',
-      branch_name: req.query.branch_name || ''
-    };
+    const message = req.flash();
+    const q = String(req.query.search || '').trim();
+    const query = {};
+    if (q) {
+      const rx = { $regex: q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' };
+      query.$or = [{ account_holder_name: rx }, { account_number: rx }, { bank_name: rx }, { branch_name: rx }, { ifsc_code: rx }];
+    }
+    if (req.query.account_type) query.account_type = req.query.account_type;
+    const banks = await BankDetails.find(query).sort({ created_at: 1 }).lean();
+    // How much money came into each account (from recorded payments)
+    const usage = await amountReceivedModel.aggregate([
+      { $match: { bank_id: { $ne: null } } },
+      { $group: { _id: '$bank_id', count: { $sum: 1 }, sum: { $sum: '$amount' } } }
+    ]);
+    const used = {};
+    usage.forEach((u) => { used[String(u._id)] = u; });
 
     res.render('project/viewBankDetails', {
-      title: 'Bank Details',
-      filters,
+      title: 'Bank Accounts',
+      banks,
+      used,
+      search: q,
+      account_type: req.query.account_type || '',
       sessiondata: req.session.data,
-      msg: res.locals.message
+      message,
+      msg: message
     });
   } catch (error) {
     console.error(error);
     req.flash('error', 'Error loading bank details');
-    res.redirect('/');
+    res.redirect('/showdashboard');
   }
+};
+
+exports.toggleBankStatus = async (req, res) => {
+  try {
+    const bank = await BankDetails.findById(req.params.id);
+    if (!bank) {
+      req.flash('error', 'Bank account not found');
+    } else {
+      bank.status = bank.status === 'active' ? 'inactive' : 'active';
+      await bank.save();
+      req.flash('success', `Account marked ${bank.status}`);
+    }
+  } catch (e) {
+    console.error(e);
+    req.flash('error', 'Could not update the account');
+  }
+  res.redirect('/viewBankDetailsPage');
 };
 
 

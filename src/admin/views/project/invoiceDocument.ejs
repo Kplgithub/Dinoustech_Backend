@@ -70,7 +70,13 @@
   .sign .for { font-weight: 700; }
   .sign .line { border-top: 1px solid var(--ink); padding-top: 4px; margin: 0 20px; }
   .bottom { margin-top: 14px; padding-top: 8px; border-top: 1px solid var(--line); text-align: center; color: var(--muted); font-size: 10.5px; }
+  .flash { max-width: 210mm; margin: 12px auto 0; padding: 10px 14px; border-radius: 8px; font-weight: 600; }
+  .flash.success { background: #e7f6ec; color: #13693a; border: 1px solid #b7e1c6; }
+  .flash.error { background: #fdecec; color: #a12020; border: 1px solid #f3c0c0; }
+  .pay { font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 20px; }
+  .pay.ok { background: #e7f6ec; color: #13693a; } .pay.part { background: #fff4e0; color: #9a5b00; } .pay.due { background: #fdecec; color: #a12020; }
   @media print {
+    .flash { display: none !important; }
     body { background: #fff; }
     .toolbar { display: none !important; }
     .page { margin: 0; box-shadow: none; }
@@ -79,8 +85,15 @@
 </head>
 <body class="<%= showActions ? '' : 'pdf' %>">
 <% if (showActions) { %>
+<% const flash = (typeof msg !== 'undefined' && msg) || {}; %>
+<% ['success','error'].forEach(function (k) { (flash[k] || []).forEach(function (t) { %>
+<div class="flash <%= k %>"><%= t %></div>
+<% }) }) %>
 <div class="toolbar">
-  <a href="/viewAllCreatedInvoices">&larr; Back to invoices</a>
+  <div style="display:flex;gap:8px;align-items:center;">
+    <a href="/viewAllCreatedInvoices">&larr; Back to invoices</a>
+    <span class="pay <%= payment.payStatus === 'Paid' ? 'ok' : (payment.payStatus === 'Partly paid' ? 'part' : 'due') %>"><%= payment.payStatus %><% if (payment.payStatus !== 'Paid') { %> &middot; pending <%= sym %> <%= fmt(Math.max(0, payment.pending)) %><% } %></span>
+  </div>
   <div style="display:flex;gap:8px;">
     <a href="/editInvoice/<%= invoice._id %>">Edit</a>
     <button type="button" onclick="window.print()">Print</button>
@@ -110,7 +123,7 @@
     <div class="meta">
       <div><span class="label">Invoice No.</span><span class="val"><%= invoice.invoice_no || '-' %></span></div>
       <div><span class="label">Invoice Date</span><span class="val"><%= dateStr %></span></div>
-      <div><span class="label">Place of Supply</span><span class="val"><%= placeOfSupply %></span></div>
+      <div><% if (isExport) { %><span class="label">Country</span><span class="val"><%= invoice.country %></span><% } else { %><span class="label">Place of Supply</span><span class="val"><%= placeOfSupply %></span><% } %></div>
     </div>
 
     <div class="parties">
@@ -137,8 +150,8 @@
           <th style="width:46%">Description of Service</th>
           <th style="width:12%" class="center">SAC</th>
           <th style="width:8%" class="center">Qty</th>
-          <th style="width:14%" class="num">Rate (₹)</th>
-          <th style="width:14%" class="num">Amount (₹)</th>
+          <th style="width:14%" class="num">Rate (<%= sym %>)</th>
+          <th style="width:14%" class="num">Amount (<%= sym %>)</th>
         </tr>
       </thead>
       <tbody>
@@ -158,14 +171,14 @@
         <div class="words"><span class="label">Amount in words</span><span class="val"><%= words %></span></div>
       </div>
       <div class="totals">
-        <div class="row"><span>Taxable value</span><span>₹ <%= fmt(c.taxable) %></span></div>
+        <div class="row"><span>Taxable value</span><span><%= sym %> <%= fmt(c.taxable) %></span></div>
         <% if (c.withGst && c.intra) { %>
-          <div class="row"><span>CGST @ <%= c.gstRate / 2 %>%</span><span>₹ <%= fmt(c.cgst) %></span></div>
-          <div class="row"><span>SGST @ <%= c.gstRate / 2 %>%</span><span>₹ <%= fmt(c.sgst) %></span></div>
+          <div class="row"><span>CGST @ <%= c.gstRate / 2 %>%</span><span><%= sym %> <%= fmt(c.cgst) %></span></div>
+          <div class="row"><span>SGST @ <%= c.gstRate / 2 %>%</span><span><%= sym %> <%= fmt(c.sgst) %></span></div>
         <% } else if (c.withGst) { %>
-          <div class="row"><span>IGST @ <%= c.gstRate %>%</span><span>₹ <%= fmt(c.igst) %></span></div>
+          <div class="row"><span>IGST @ <%= c.gstRate %>%</span><span><%= sym %> <%= fmt(c.igst) %></span></div>
         <% } %>
-        <div class="row grand"><span>Grand Total</span><span>₹ <%= fmt(c.total) %></span></div>
+        <div class="row grand"><span>Grand Total</span><span><%= sym %> <%= fmt(c.total) %></span></div>
       </div>
     </div>
 
@@ -177,6 +190,7 @@
           <li>All rights reserved to <%= S.name %>.</li>
           <li>Any dispute is subject to Jaipur jurisdiction only.</li>
           <% if (!isTax) { %><li>This is a proforma invoice and not a tax invoice.</li><% } %>
+          <% if (isExport && !c.withGst) { %><li>Export of services without payment of IGST.</li><% } %>
         </ol>
       </div>
       <div class="box sign">
