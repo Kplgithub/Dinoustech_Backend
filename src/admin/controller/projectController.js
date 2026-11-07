@@ -874,7 +874,11 @@ exports.receivedAmountDataTable = async (req, res) => {
     if (start_date || end_date) {
       match.date = {};
       if (start_date) match.date.$gte = new Date(start_date);
-      if (end_date) match.date.$lte = new Date(end_date);
+      if (end_date) {
+        const end = new Date(end_date);
+        end.setHours(23, 59, 59, 999);
+        match.date.$lte = end;
+      }
     }
     const basePipeline = [
       {
@@ -1105,9 +1109,25 @@ exports.addPaymentData = async (req, res) => {
         }
 
         // ❗ Correct validation
-        if (Number(amount) > Number(remaining_amount)) {
-            req.flash("error", "Amount cannot be greater than remaining amount!");
-            return res.redirect(id ? `/addReceivedAmountPage?id=${id}` : `/manageReceivedAmountPage`);
+        if (!(Number(amount) > 0)) {
+            req.flash("error", "Amount must be more than 0");
+            return res.redirect(id ? `/addReceivedAmountPage?id=${id}` : `/addReceivedAmountPage`);
+        }
+
+        // Check against the project's real remaining amount (not the value sent by the form)
+        const project = await projectModel.findById(company_name).lean();
+        if (!project) {
+            req.flash("error", "Project not found");
+            return res.redirect(id ? `/addReceivedAmountPage?id=${id}` : `/addReceivedAmountPage`);
+        }
+        let allowed = Number(project.remaining_amount) || 0;
+        if (id) {
+            const old = await amountReceivedModel.findById(id).lean();
+            if (old && String(old.company_name) === String(company_name)) allowed += Number(old.amount) || 0;
+        }
+        if (Number(amount) > allowed + 0.001) {
+            req.flash("error", `Amount cannot be more than the remaining amount (₹${allowed.toLocaleString("en-IN")})`);
+            return res.redirect(id ? `/addReceivedAmountPage?id=${id}` : `/addReceivedAmountPage`);
         }
 
 
@@ -1133,7 +1153,7 @@ exports.addPaymentData = async (req, res) => {
                 payment_mode,
                 transaction_id,
                 notes,
-                total: Number(total),
+                total: Number(total) || Number(amount) + (Number(amount) * (Number(gst_percentage) || 0)) / 100,
                 bank_id: req.body.bank_id || null
             });
 
@@ -1173,7 +1193,7 @@ exports.addPaymentData = async (req, res) => {
             payment_mode: payment_mode || 'Bank Transfer',
             transaction_id,
             notes,
-            total: Number(total) || Number(amount) + (Number(amount) * Number(gst_percentage)) / 100,
+            total: Number(total) || Number(amount) + (Number(amount) * (Number(gst_percentage) || 0)) / 100,
             bank_id: req.body.bank_id || null
         });
 
@@ -1234,6 +1254,16 @@ exports.deletePayment = async (req, res) => {
 
         if (!payment) {
             return res.status(404).json({ error: 'Payment not found' });
+        }
+
+        // Put the amount back on the project so deposited / remaining stay correct
+        if (payment.company_name) {
+            await projectModel.findByIdAndUpdate(payment.company_name, {
+                $inc: {
+                    deposited_amount: -(Number(payment.amount) || 0),
+                    remaining_amount: Number(payment.amount) || 0
+                }
+            });
         }
 
         res.json({

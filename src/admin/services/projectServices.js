@@ -11,6 +11,12 @@ exports.getAllProjectsService = async (query = {}) => {
 
 exports.addProjectData = async (req, res) => {
   try {
+    // Remaining is always project amount minus deposit (not trusted from the form)
+    const projectAmount = Math.max(0, Number(req.body.project_amount) || 0);
+    const deposited = Math.min(projectAmount, Math.max(0, Number(req.body.deposited_amount) || 0));
+    req.body.project_amount = projectAmount;
+    req.body.deposited_amount = deposited;
+    req.body.remaining_amount = projectAmount - deposited;
 
     const project = await projectModel.create({
       date: req.body.date,
@@ -64,9 +70,24 @@ exports.addProjectData = async (req, res) => {
 exports.updateProjectDetails = async (req, res) => {
   try {
 
+    const existing = await projectModel.findById(req.params.id).lean();
+    if (!existing) {
+      return { success: false, message: "Project not found" };
+    }
+    // Deposited amount only changes through payments (Amount Management), so it is not
+    // taken from the form; remaining is recalculated from the project amount.
+    const allowed = ['date', 'company_name', 'owner_name', 'mobile_number', 'company_email', 'owner_email',
+      'company_address', 'gst_number', 'state', 'state_code', 'country', 'productOrService', 'productname', 'with_gst'];
+    const set = {};
+    allowed.forEach((k) => { if (req.body[k] !== undefined) set[k] = req.body[k]; });
+    if (req.body.project_amount !== undefined && req.body.project_amount !== '') {
+      set.project_amount = Math.max(0, Number(req.body.project_amount) || 0);
+    }
+    const projectAmount = set.project_amount !== undefined ? set.project_amount : (Number(existing.project_amount) || 0);
+    set.remaining_amount = projectAmount - (Number(existing.deposited_amount) || 0);
     const updateData = await projectModel.findByIdAndUpdate(
       { _id: req.params.id },
-      { $set: req.body },
+      { $set: set },
       { new: true }
     );
 

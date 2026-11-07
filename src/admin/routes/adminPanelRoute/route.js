@@ -666,7 +666,7 @@ router.post(
   auth,
   projectController.updateProjectDetails,
 );
-router.get("/delete-project/:id", projectController.deleteProject);
+router.get("/delete-project/:id", auth, projectController.deleteProject);
 
 // -------------INVOICE ROUTES--------------------
 
@@ -686,8 +686,8 @@ router.post("/received_amount_datatable",auth,projectController.receivedAmountDa
 
 router.get("/addReceivedAmountPage",auth,projectController.addReceivedAmountPage);
 router.post("/addPaymentData", auth, projectController.addPaymentData);
-router.get("/view-payments/:id", projectController.getPaymentDetails);
-router.delete("/delete-payments/:id", projectController.deletePayment);
+router.get("/view-payments/:id", auth, projectController.getPaymentDetails);
+router.delete("/delete-payments/:id", auth, projectController.deletePayment);
 
 router.get("/createBankDetailsPage",auth,bankdetailsController.createBankDetailsPage);
 router.post("/add_bank_details", auth, bankdetailsController.addBankDetails);

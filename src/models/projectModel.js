@@ -80,6 +80,7 @@ const projectSchema = new mongoose.Schema(
 
 projectSchema.pre("findOneAndDelete", async function (next) {
     const deletedProject = await this.model.findOne(this.getQuery());
+    if (!deletedProject) return next();
     
     await mongoose.model("amountReceived").deleteMany({
         company_name: deletedProject._id
