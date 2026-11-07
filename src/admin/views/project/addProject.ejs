@@ -4,27 +4,22 @@
 
 <div id="layoutSidenav_content">
   <main>
+    <%- include("../../partials/alertMsg") %>
     <div class="page-header pb-10 page-header-dark bg-info">
       <div class="container-fluid">
         <div class="row align-items-center">
           <div class="col">
             <div class="page-header-content">
               <h1 class="page-header-title fs-md-35 fs-20">
-                <div class="page-header-icon">
-                  <i class="fad fa-briefcase text-white"></i>
-                </div>
-                <span class="text-capitalize"> Project Manager </span>
+                <div class="page-header-icon"><i class="fad fa-briefcase text-white"></i></div>
+                <span>Add New Project</span>
               </h1>
-              <div class="page-header-subtitle fs-md-19 fs-14 text-capitalize">
-                Add New Project
-              </div>
+              <div class="page-header-subtitle fs-md-19 fs-14">Client, location and amount. GST, total and remaining are calculated for you.</div>
             </div>
           </div>
-
           <div class="col-auto mb-md-0 mb-3">
-            <a href="/viewProjectPage"
-              class="btn btn-sm btn-light font-weight-bold text-uppercase text-primary float-right">
-              <i class="fad fa-eye"></i>&nbsp; View All Projects
+            <a href="/viewProjectPage" class="btn btn-sm btn-light font-weight-bold text-primary">
+              <i class="fad fa-list mr-1"></i> All projects
             </a>
           </div>
         </div>
@@ -32,230 +27,12 @@
     </div>
 
     <div class="container-fluid mt-n10">
-      <div class="card">
-        <div class="card-header">Add Project</div>
-
-        <form action="/addprojectData" method="post" class="card-body" autocomplete="off">
-
-          <div class="sbp-preview">
-            <div class="sbp-preview-content">
-              <div class="row mx-0">
-
-                <!-- Date -->
-                <div class="col-md-6">
-                  <div class="form-group my-3">
-                    <label for="date">Date*</label>
-                    <input class="form-control form-control-solid" id="date"
-                      type="date" name="date" required />
-                  </div>
-                </div>
-
-                <!-- Company Name -->
-                <div class="col-md-6">
-                  <div class="form-group my-3">
-                    <label for="company_name">Company Name*</label>
-                    <input class="form-control form-control-solid" id="company_name"
-                      type="text" name="company_name" placeholder="Enter Company Name" required />
-                  </div>
-                </div>
-
-                <!-- Owner Name -->
-                <div class="col-md-6">
-                  <div class="form-group my-3">
-                    <label for="owner_name">Owner Name*</label>
-                    <input class="form-control form-control-solid" id="owner_name"
-                      type="text" name="owner_name" placeholder="Enter Owner Name" required />
-                  </div>
-                </div>
-
-                <!-- Mobile Number -->
-                <div class="col-md-6">
-                  <div class="form-group my-3">
-                    <label for="mobile_number">Mobile Number*</label>
-                    <input class="form-control form-control-solid" id="mobile_number"
-                      type="text" name="mobile_number" placeholder="Enter Mobile Number" required />
-                  </div>
-                </div>
-
-                <!-- Company Email -->
-                <div class="col-md-6">
-                  <div class="form-group my-3">
-                    <label for="company_email">Company Email</label>
-                    <input class="form-control form-control-solid" id="company_email"
-                      type="email" name="company_email" placeholder="Company Email" />
-                  </div>
-                </div>
-
-                <!-- Product/Service -->
-                <div class="col-md-6">
-                  <div class="form-group my-3">
-                    <label for="productOrService">Product Or Service</label>
-                    <input class="form-control form-control-solid" id="productOrService"
-                      type="text" name="productOrService" placeholder="Product Or Service" />
-                  </div>
-                </div>
-
-                
-                <!-- Product/Service -->
-                <div class="col-md-6">
-                  <div class="form-group my-3">
-                    <label for="productname">Product Name</label>
-                    <input class="form-control form-control-solid" id="productname"
-                      type="text" name="productname" placeholder="Product Name" />
-                  </div>
-                </div>
-
-
-                <!-- Owner Email -->
-                <div class="col-md-6">
-                  <div class="form-group my-3">
-                    <label for="owner_email">Owner Email</label>
-                    <input class="form-control form-control-solid" id="owner_email"
-                      type="email" name="owner_email" placeholder="Owner Email" />
-                  </div>
-                </div>
-
-                <!-- Company Address -->
-                <div class="col-md-6">
-                  <div class="form-group my-3">
-                    <label for="company_address">Company Address*</label>
-                    <textarea class="form-control form-control-solid" id="company_address"
-                      name="company_address" placeholder="Enter Company Address" rows="2" required></textarea>
-                  </div>
-                </div>
-
-                <!-- GST Number -->
-                <div class="col-md-6">
-                  <div class="form-group my-3">
-                    <label for="gst_number">GST Number*</label>
-                    <input class="form-control form-control-solid" id="gst_number"
-                      type="text" name="gst_number" placeholder="Enter GST Number" required />
-                  </div>
-                </div>
-
-                <!-- State -->
-                <div class="col-md-6">
-                  <div class="form-group my-3">
-                    <label for="state">State</label>
-                    <input class="form-control form-control-solid" id="state"
-                      type="text" name="state" placeholder="Enter State"  />
-                  </div>
-                </div>
-
-                <!-- State Code -->
-                <div class="col-md-6">
-                  <div class="form-group my-3">
-                    <label for="state_code">State Code</label>
-                    <input class="form-control form-control-solid" id="state_code"
-                      type="text" name="state_code" placeholder="Enter State Code"  />
-                  </div>
-                </div>
-
-                <!-- Country -->
-                <div class="col-md-6">
-                  <div class="form-group my-3">
-                    <label for="country">Country</label>
-                    <input class="form-control form-control-solid" id="country"
-                      type="text" name="country"  placeholder="Enter Country" />
-                  </div>
-                </div>
-
-                <!-- Project Amount -->
-                <div class="col-md-6">
-                  <div class="form-group my-3">
-                    <label for="project_amount">Project Amount*</label>
-                    <input class="form-control form-control-solid" id="project_amount"
-                      type="number" name="project_amount" placeholder="Enter Amount" required />
-                  </div>
-                </div>
-                  <!-- Deposited Amount -->
-                  <div class="col-md-6">
-                    <div class="form-group my-3">
-                      <label for="deposited_amount">Deposited Amount</label>
-                      <input class="form-control form-control-solid" id="deposited_amount" type="number" name="deposited_amount"
-                        placeholder="Enter Amount" />
-
-                      <div class="text-danger mt-1 d-none" id="amountError">
-                        Deposited amount cannot be greater than project amount.
-                      </div>
-
-
-                    </div>
-                  </div>
-
-                <!-- Remaining Amount -->
-                <div class="col-md-6">
-                  <div class="form-group my-3">
-                    <label for="remaining_amount">Remaining Amount</label>
-                    <input class="form-control form-control-solid" id="remaining_amount"
-                      type="number" name="remaining_amount" placeholder="Enter Amount" />
-
-                  </div>
-                </div>
-
-                <!-- GST Type -->
-                <div class="col-md-6">
-                  <div class="form-group my-3">
-                    <label for="with_gst">GST Type*</label>
-                    <select class="form-control form-control-solid" id="with_gst" name="with_gst" required>
-                      <option value="true">With GST</option>
-                      <option value="false">Without GST</option>
-                    </select>
-                  </div>
-                </div>
-
-                <!-- Submit Button -->
-                <div class="col-md-12 text-right mt-4 mb-2">
-                  <button class="btn btn-sm btn-success text-uppercase" type="submit">
-                    <i class="far fa-check-circle"></i>&nbsp;Submit
-                  </button>
-                </div>
-
-              </div>
-            </div>
-          </div>
-
+      <div class="card mb-4">
+        <form action="/addprojectData" method="post" class="card-body p-4" autocomplete="off">
+          <%- include("_projectForm") %>
         </form>
       </div>
     </div>
   </main>
-
   <%- include("../../partials/footer") %>
-  <script>
-    $(window).on("load", function () {
-      $("#preloader_admin").hide();
-    });
-  </script>
-
-<script>
-  $(document).ready(function () {
-
-    function calculateRemainingAmount() {
-      let projectAmount = parseFloat($("#project_amount").val()) || 0;
-      let depositedAmount = parseFloat($("#deposited_amount").val()) || 0;
-      let submitBtn = $("button[type='submit']");
-
-      if (depositedAmount > projectAmount) {
-        $("#amountError").removeClass("d-none");
-        $("#remaining_amount").val("");
-        submitBtn.prop("disabled", true);
-        return;
-      } else {
-        $("#amountError").addClass("d-none");
-        submitBtn.prop("disabled", false);
-      }
-
-      let remainingAmount = projectAmount - depositedAmount;
-      $("#remaining_amount").val(remainingAmount.toFixed(2));
-    }
-
-    $("#project_amount, #deposited_amount").on("input", function () {
-      calculateRemainingAmount();
-    });
-
-  });
-</script>
-
-
-
-</div>
+  <script>$(window).on("load", function () { $("#preloader_admin").hide(); });</script>

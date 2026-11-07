@@ -13,37 +13,76 @@ const bankDetailsModel = require("../../models/BankDetails");
 const invoiceCalc = require("../../utils/invoiceCalc");
 const brandAssets = require("../../utils/brandAssets");
 
+const ledger = require("../services/ledgerService");
+const geo = require("../../utils/geo");
+const pdfFallback = require("../../utils/invoicePdfFallback");
+
+// Bank shown on an invoice: the one picked on the invoice, else the first active account, else the default
+async function invoiceBank(invoice) {
+    let bank = null;
+    if (invoice.bank_id) bank = await bankDetailsModel.findById(invoice.bank_id).lean().catch(() => null);
+    if (!bank) bank = await bankDetailsModel.findOne({ status: { $ne: "inactive" } }).sort({ created_at: 1 }).lean().catch(() => null);
+    if (!bank) return invoiceCalc.SELLER.bank;
+    return {
+        accountName: bank.account_holder_name,
+        accountNo: bank.account_number,
+        ifsc: bank.ifsc_code,
+        bankName: bank.bank_name + (bank.branch_name ? `, ${bank.branch_name}` : ""),
+    };
+}
+
 // Everything the invoice template needs (same for preview and PDF)
-function invoiceViewData(invoice, showActions) {
+async function invoiceViewData(invoice, showActions) {
     const calc = invoiceCalc.calcInvoice(invoice);
+    const cur = invoiceCalc.CURRENCIES[calc.currency];
+    const bank = await invoiceBank(invoice);
     return {
         invoice,
         calc,
-        seller: invoiceCalc.SELLER,
+        seller: { ...invoiceCalc.SELLER, bank },
         defaultSac: invoiceCalc.DEFAULT_SAC,
-        words: invoiceCalc.amountInWords(calc.total),
+        words: invoiceCalc.amountInWords(calc.total, calc.currency),
         fmt: invoiceCalc.formatINR,
+        sym: cur.symbol,
+        isExport: !geo.isIndia(invoice.country),
+        payment: ledger.invoiceTotals(invoice),
         logoFull: brandAssets.logoFull,
         logoSquare: brandAssets.logoSquare,
         showActions,
     };
 }
 
-
+// Data for the add / edit project form
+async function projectFormData(req, project) {
+    const banks = await bankDetailsModel.find({ status: { $ne: "inactive" } }).lean();
+    return {
+        sessiondata: req.session.data,
+        ...flashVars(req),
+        project,
+        totals: project ? invoiceCalc.projectTotals(project) : null,
+        states: geo.INDIA_STATES,
+        countries: geo.COUNTRIES,
+        currencies: Object.keys(invoiceCalc.CURRENCIES),
+        banks,
+        gstRate: invoiceCalc.GST_RATE,
+        sellerStateCode: invoiceCalc.SELLER.stateCode,
+    };
+}
+// Flash messages for the toast partial (alertMsg uses `message`, older pages use `msg`)
+function flashVars(req) {
+    const message = req.flash();
+    return { message, msg: message };
+}
 
 // ------------------PROJECT CONTROLLER---------------
 
 exports.addprojectPage = async (req, res) => {
     try {
-
-        res.locals.message = req.flash();
-        res.render("project/addProject", {
-            sessiondata: req.session.data,
-            msg: res.locals.message
-        });
-
+        res.render("project/addProject", await projectFormData(req, null));
     } catch (error) {
         console.log(error);
+        req.flash("error", "Could not open the Add Project page");
+        res.redirect("/viewProjectPage");
     }
 };
 
@@ -62,11 +101,16 @@ exports.viewProjectPage = async (req, res) => {
         } = req.query;
         
         res.locals.message = req.flash();
-        
+        const all = await projectModel.find({}).lean();
+        const tt = all.map((p) => invoiceCalc.projectTotals(p));
+        const sumOf = (f) => invoiceCalc.formatSums(invoiceCalc.sumByCurrency(tt.map((t) => ({ currency: t.currency, value: f === 'remaining' ? Math.max(0, t[f]) : t[f] }))));
+        const summary = { count: all.length, total: sumOf('total'), received: sumOf('received'), remaining: sumOf('remaining') };
+
         // Pass filter values to template
         res.render("project/viewProject", {
             sessiondata: req.session.data,
             msg: res.locals.message,
+            summary,
             company: company || '',
             owner: owner || '',
             mobile: mobile || '',
@@ -112,7 +156,8 @@ exports.viewProjectsDataTable = async (req, res) => {
         if (order && order.length && columns && columns.length) {
             const colIndex = order[0].column;
             if (columns[colIndex] && columns[colIndex].data) {
-                orderColumn = columns[colIndex].data === 'count' ? 'createdAt' : columns[colIndex].data;
+                const sortable = { date: 'date', createdAt_formatted: 'createdAt', company_name: 'company_name', owner_name: 'owner_name', state: 'state', project_amount: 'project_amount', total_amount: 'project_amount', deposited_amount: 'deposited_amount', remaining_amount: 'remaining_amount' };
+                orderColumn = sortable[columns[colIndex].data] || 'createdAt';
                 orderDirection = order[0].dir === 'asc' ? 'asc' : 'desc';
             }
         }
@@ -193,37 +238,33 @@ exports.viewProjectsDataTable = async (req, res) => {
             .lean();
 
         // Format data for DataTable
-        const data = projects.map((project, index) => ({
-            _id: project._id,
-            count: Number(start) + index + 1,
-            date: project.date
-                ? new Date(project.date).toLocaleDateString('en-IN', {
-                    day: '2-digit',
-                    month: 'short',
-                    year: 'numeric'
-                })
-                : '-',
-            createdAt_formatted: project.createdAt
-                ? new Date(project.createdAt).toLocaleDateString('en-IN', {
-                    day: '2-digit',
-                    month: 'short',
-                    year: 'numeric'
-                })
-                : '-',
-            company_name: project.company_name || '-',
-            owner_name: project.owner_name || '-',
-            mobile_number: project.mobile_number || '-',
-            company_email: project.company_email || '-',
-            owner_email: project.owner_email || '-',
-            gst_number: project.gst_number || '-',
-            state: project.state || '-',
-            project_amount: project.project_amount || 0,
-            deposited_amount: project.deposited_amount || 0,
-            remaining_amount: project.remaining_amount || 0,
-            with_gst: project.with_gst ? 'With GST' : 'Without GST',
-            createdAt: project.createdAt,
-            updatedAt: project.updatedAt
-        }));
+        const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' }) : '-';
+        const data = projects.map((project, index) => {
+            const t = invoiceCalc.projectTotals(project);
+            const m = (v) => invoiceCalc.money(v, t.currency);
+            return {
+                _id: project._id,
+                count: Number(start) + index + 1,
+                date: fmtDate(project.date),
+                createdAt_formatted: fmtDate(project.createdAt),
+                company_name: project.company_name || '-',
+                owner_name: project.owner_name || '-',
+                mobile_number: project.mobile_number || '-',
+                company_email: project.company_email || '-',
+                owner_email: project.owner_email || '-',
+                gst_number: project.gst_number || '-',
+                state: [project.state, project.country && project.country !== 'India' ? project.country : ''].filter(Boolean).join(', ') || '-',
+                project_amount: m(t.base),
+                gst_amount: t.withGst ? m(t.gst) : '-',
+                total_amount: m(t.total),
+                deposited_amount: m(t.received),
+                remaining_amount: m(Math.max(0, t.remaining)),
+                pay_status: t.status,
+                with_gst: t.withGst ? 'With GST' : 'Without GST',
+                createdAt: project.createdAt,
+                updatedAt: project.updatedAt
+            };
+        });
 
         res.json({
             draw: parseInt(draw),
@@ -247,56 +288,40 @@ exports.viewProjectsDataTable = async (req, res) => {
 exports.addprojectData = async (req, res) => {
     try {
         const data = await projectServices.addProjectData(req, res);
-        if (data.success === true) {
-            return res.redirect('/viewProjectPage')
-        }
-
-        // if success is false
-        return res.redirect('/viewProjectPage')
-
+        req.flash(data.success ? "success" : "error", data.message);
+        return res.redirect(data.success ? '/viewProjectPage' : '/addprojectPage');
     } catch (error) {
         console.log("Add Project Error:", error);
-        return res.redirect('/showdashboard')
-
+        req.flash("error", "Something went wrong");
+        return res.redirect('/addprojectPage');
     }
 }
 
 exports.updateProjectDetailsPage = async (req, res) => {
     try {
-
-        res.locals.message = req.flash();
-
-        const id = req.params.id;
-        const project = await projectModel.findById({ _id: new mongoose.Types.ObjectId(id) });
-
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) throw new Error("bad id");
+        const project = await projectModel.findById(req.params.id).lean();
         if (!project) {
-            return res.status(404).send("Project not found");
+            req.flash("error", "Project not found");
+            return res.redirect("/viewProjectPage");
         }
-        res.render("project/updateProject", {
-            sessiondata: req.session.data,
-            msg: res.locals.message,
-            project
-        });
-
-
+        res.render("project/updateProject", await projectFormData(req, project));
     } catch (error) {
-        console.log(error)
+        console.log(error);
+        req.flash("error", "Project not found");
+        return res.redirect("/viewProjectPage");
     }
 }
 
 exports.updateProjectDetails = async (req, res) => {
     try {
-
         const data = await projectServices.updateProjectDetails(req, res);
-        if (data.success == true) {
-            return res.redirect('/viewProjectPage')
-        }
-        return res.redirect('/showdashboard')
-
-
+        req.flash(data.success ? "success" : "error", data.message);
+        return res.redirect(data.success ? '/viewProjectPage' : `/updateProjectDetails/${req.params.id}`);
     } catch (error) {
         console.log(error)
-        return res.redirect('/showdashboard')
+        req.flash("error", "Something went wrong");
+        return res.redirect('/viewProjectPage')
     }
 }
 
@@ -316,61 +341,62 @@ exports.deleteProject = async (req, res) => {
 
 // ---------------INVOICE CONTROLLER------------------
 
+// Data for the create / edit invoice form
+async function invoiceFormData(req, invoice, invoice_no) {
+    const projects = await projectModel.find({}).sort({ createdAt: -1 }).lean();
+    const clients = projects.map((p) => ({
+        _id: String(p._id),
+        company_name: p.company_name,
+        productname: p.productname || p.productOrService || "",
+        company_address: p.company_address || "",
+        gst_number: p.gst_number || "",
+        state: p.state || "",
+        state_code: p.state_code || "",
+        country: p.country || "India",
+        currency: invoiceCalc.currencyOf(p.currency),
+        with_gst: invoiceCalc.isTrue(p.with_gst),
+        totals: invoiceCalc.projectTotals(p),
+    }));
+    const banks = await bankDetailsModel.find({ status: { $ne: "inactive" } }).lean();
+    return {
+        sessiondata: req.session.data,
+        ...flashVars(req),
+        clients,
+        invoice,
+        invoice_no,
+        banks,
+        preselect: req.query.project || "",
+        states: geo.INDIA_STATES,
+        countries: geo.COUNTRIES,
+        currencies: Object.keys(invoiceCalc.CURRENCIES),
+        sacCodes: invoiceCalc.SAC_CODES,
+        defaultSac: invoiceCalc.DEFAULT_SAC,
+        gstRate: invoiceCalc.GST_RATE,
+        sellerStateCode: invoiceCalc.SELLER.stateCode,
+        defaultBank: invoiceCalc.SELLER.bank,
+    };
+}
+
 exports.createInvoicePage = async (req, res) => {
     try {
-        res.locals.message = req.flash();
-
-        const clients = await projectModel.find({});
         // Next number like DT/26-27/86 (financial year from today; works with zero invoices)
         const { invoiceNo: invoice_no } = await invoiceCalc.nextInvoiceNumber(invoiceModel);
-
-        let invoice = null;
-
-        // Check if there is an invoice ID in query (for editing)
-        if (req.params.id) {
-            invoice = await invoiceModel.findById(req.params.id);
-            if (!invoice) {
-                req.flash("error", "Invoice not found");
-                return res.redirect("/viewAllCreatedInvoices");
-            }
-        }
-
-        res.render("project/createInvoice", {
-            sessiondata: req.session.data,
-            msg: res.locals.message,
-            clients: clients,
-            invoice: invoice,
-            invoice_no: invoice_no
-        });
-
+        res.render("project/createInvoice", await invoiceFormData(req, null, invoice_no));
     } catch (error) {
         console.log(error);
         req.flash("error", "Something went wrong");
-        res.redirect("/showdashboard");
+        res.redirect("/viewAllCreatedInvoices");
     }
 };
 
 exports.editInvoicePage = async (req, res) => {
     try {
-        res.locals.message = req.flash();
-
-        const invoiceId = req.params.id;
-        const invoice = await invoiceModel.findById(invoiceId);
-        const clients = await projectModel.find({});
-
+        const invoice = mongoose.Types.ObjectId.isValid(req.params.id) ? await invoiceModel.findById(req.params.id).lean() : null;
         if (!invoice) {
             req.flash("error", "Invoice not found");
             return res.redirect("/viewAllCreatedInvoices");
         }
-
-        res.render("project/createInvoice", {
-            sessiondata: req.session.data,
-            msg: res.locals.message,
-            clients: clients,
-            invoice: invoice,
-            invoice_no: invoice.invoice_no
-        });
-
+        res.render("project/createInvoice", await invoiceFormData(req, invoice, invoice.invoice_no));
     } catch (error) {
         console.log(error);
         req.flash("error", "Something went wrong");
@@ -380,49 +406,48 @@ exports.editInvoicePage = async (req, res) => {
 
 exports.creatInvoiceData = async (req, res) => {
     try {
-
         const data = await projectServices.creatInvoiceData(req, res);
-        if (data.success === true) {
-            req.flash("success", data.message);
-            return res.redirect('/viewAllCreatedInvoices')
-        }
-
-        // if success is false
-        req.flash("error", data.message);
-        return res.redirect('/viewAllCreatedInvoices')
-
+        req.flash(data.success ? "success" : "error", data.message);
+        if (data.success) return res.redirect(`/invoice-preview/${data.data._id}`);
+        return res.redirect('/createInvoicePage');
     } catch (error) {
-        console.log(error)
+        console.log(error);
+        req.flash("error", "Could not save the invoice");
+        return res.redirect('/createInvoicePage');
     }
 }
 
 exports.updateInvoice = async (req, res) => {
     try {
         const invoiceId = req.params.id;
-        const b = req.body;
-        const updateData = {
-            type: b.type,
-            billing_name: b.billing_name,
-            company_address: b.company_address,
-            gst_number: b.gst_number,
-            state: b.state,
-            state_code: b.state_code,
-            country: b.country,
-            description_of_service: b.description_of_service,
-            hsn_sac: (b.hsn_sac || '').trim() || invoiceCalc.DEFAULT_SAC,
-            quantity: Math.max(1, Number(b.quantity) || 1),
-            invoice_amount: Number(b.invoice_amount) || 0,
-            with_gst: String(b.with_gst).toLowerCase() !== 'false',
-        };
-        const calc = invoiceCalc.calcInvoice(updateData);
-        updateData.gst_amount = calc.gstAmount;
-        updateData.total_amount = calc.total;
-
+        const old = await invoiceModel.findById(invoiceId).lean();
+        if (!old) {
+            req.flash("error", "Invoice not found");
+            return res.redirect("/viewAllCreatedInvoices");
+        }
+        const updateData = await projectServices.invoiceFieldsFromForm(req.body);
+        // Invoice number stays as issued
+        delete updateData.invoice_no;
+        if (updateData.total_amount + 0.01 < (Number(old.received_amount) || 0)) {
+            req.flash("error", `Invoice total cannot be less than the payment already received on it (${invoiceCalc.money(old.received_amount, old.currency)})`);
+            return res.redirect(`/editInvoice/${invoiceId}`);
+        }
         await invoiceModel.findByIdAndUpdate(invoiceId, updateData, { runValidators: true });
+        // Payments already recorded on this invoice move with it if the project link changed
+        if (updateData.project_id && String(updateData.project_id) !== String(old.project_id || "")) {
+            const moved = await amountReceivedModel.find({ invoice_id: old._id }).lean();
+            for (const pay of moved) {
+                if (String(pay.company_name) === String(updateData.project_id)) continue;
+                await ledger.reversePayment(pay);
+                await amountReceivedModel.updateOne({ _id: pay._id }, { $set: { company_name: updateData.project_id } });
+                await projectModel.updateOne({ _id: updateData.project_id }, { $inc: { deposited_amount: Number(pay.amount) || 0 } });
+            }
+            await ledger.syncProject(updateData.project_id);
+        }
+        await ledger.syncInvoice(invoiceId);
 
-        req.flash("success", "Invoice updated successfully");
-        res.redirect("/viewAllCreatedInvoices"); // redirect to invoice list
-
+        req.flash("success", "Invoice updated");
+        res.redirect(`/invoice-preview/${invoiceId}`);
     } catch (error) {
         console.log(error);
         req.flash("error", "Failed to update invoice");
@@ -430,180 +455,108 @@ exports.updateInvoice = async (req, res) => {
     }
 };
 
+// All invoices with totals, received, pending and a "Receive payment" action
 exports.viewAllCreatedInvoices = async (req, res) => {
     try {
-        console.log(req.query,"fffffffffffffffff")
-        res.locals.message = req.flash();
-        const projectdata = await projectModel.find({})
-
-            // Pass the current filter values to the view
-        const filterValues = {
-            billing_name: req.query.billing_name || '',
-            status: req.query.status || '',
-            gst_number: req.query.gst_number || '',
-            amount: req.query.amount || '',
-            gst_status: req.query.gst_status || '',
+        const f = {
+            client: String(req.query.client || req.query.billing_name || '').trim(),
+            type: req.query.type || '',
+            pay: req.query.pay || '',
             start_date: req.query.start_date || '',
-            end_date: req.query.end_date || ''
+            end_date: req.query.end_date || '',
         };
+        const q = {};
+        if (f.client) q.billing_name = { $regex: f.client.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" };
+        if (f.type === 'TAX' || f.type === 'PERFORMA') q.type = f.type;
+        if (f.start_date || f.end_date) {
+            q.createdAt = {};
+            if (f.start_date) q.createdAt.$gte = new Date(`${f.start_date}T00:00:00+05:30`);
+            if (f.end_date) q.createdAt.$lte = new Date(`${f.end_date}T23:59:59.999+05:30`);
+        }
+        let rows = (await invoiceModel.find(q).sort({ createdAt: -1 }).lean()).map((inv) => ({ inv, t: ledger.invoiceTotals(inv) }));
+        if (f.pay) rows = rows.filter((r) => r.t.payStatus === f.pay);
+
+        const sums = (field) => invoiceCalc.formatSums(invoiceCalc.sumByCurrency(rows.map((r) => ({ currency: r.t.currency, value: r.t[field] }))));
+        const summary = {
+            count: rows.length,
+            total: sums("total"),
+            received: sums("received"),
+            pending: invoiceCalc.formatSums(invoiceCalc.sumByCurrency(rows.map((r) => ({ currency: r.t.currency, value: Math.max(0, r.t.pending) })))),
+            unpaid: rows.filter((r) => r.t.payStatus !== "Paid").length,
+        };
+        const banks = await bankDetailsModel.find({ status: { $ne: "inactive" } }).lean();
 
         res.render("project/viewAllCreatedInvoices", {
             sessiondata: req.session.data,
-            msg: res.locals.message,
-            clients: projectdata,
-              filters: filterValues 
+            ...flashVars(req),
+            rows,
+            summary,
+            filters: f,
+            banks,
+            money: invoiceCalc.money,
+            today: new Date().toISOString().slice(0, 10),
         });
-
     } catch (error) {
-        console.log(error)
+        console.log(error);
+        req.flash("error", "Could not load invoices");
+        res.redirect("/showdashboard");
     }
 }
 
-exports.viewAllInvoicesDT = async (req, res) => {
+// "Received" on an invoice: records the payment, adds it to the project and the client's record
+exports.receiveInvoicePayment = async (req, res) => {
+    const back = req.body.back && String(req.body.back).startsWith("/") && !String(req.body.back).startsWith("//") ? req.body.back : "/viewAllCreatedInvoices";
     try {
-        console.log(req.query, "DataTables filter parameters");
-        
-        // Get filter parameters from query (since it's GET request)
-        const { 
-            billing_name, 
-            status, 
-            gst_number, 
-            amount,
-            gst_status,
-            start_date,
-            end_date
-        } = req.query;
-
-        // Build filter object
-        let filter = {};
-
-        if (billing_name && billing_name.trim() !== '') {
-            filter.billing_name = { $regex: billing_name.trim(), $options: "i" };
-        }
-
-        if (status && status.trim() !== '') {
-            filter.status = status.trim(); // "PENDING" or "SUCCESS"
-        }
-
-        if (gst_number && gst_number.trim() !== '') {
-            filter.gst_number = { $regex: gst_number.trim(), $options: "i" };
-        }
-
-        if (amount && amount.trim() !== '') {
-            filter.invoice_amount = parseFloat(amount);
-        }
-
-        if (gst_status && gst_status.trim() !== '') {
-            // Map form values to database values
-            if (gst_status === 'WITH_GST') {
-                filter.with_gst = true;
-            } else if (gst_status === 'WITHOUT_GST') {
-                filter.with_gst = false;
-            }
-        }
-
-        // Date range filter
-        if (start_date && end_date) {
-            const startDate = new Date(start_date);
-            const endDate = new Date(end_date);
-            endDate.setHours(23, 59, 59, 999); // End of the day
-            
-            filter.createdAt = {
-                $gte: startDate,
-                $lte: endDate
-            };
-        } else if (start_date) {
-            const startDate = new Date(start_date);
-            filter.createdAt = { $gte: startDate };
-        } else if (end_date) {
-            const endDate = new Date(end_date);
-            endDate.setHours(23, 59, 59, 999);
-            filter.createdAt = { $lte: endDate };
-        }
-
-        console.log("Filter object:", filter);
-
-        // Fetch invoices with filter and sorting
-        const invoices = await invoiceModel.find(filter)
-            .sort({ createdAt: -1 })
-            .lean(); // Use lean() for better performance
-
-        // Prepare data for DataTables
-        let count = 1;
-        const data = invoices.map(inv => ({
-            count: count++,
-            invoice_no: inv.invoice_no,
-            type: inv.type,
-            billing_name: inv.billing_name,
-            company_address: inv.company_address,
-            gst_number: inv.gst_number,
-            state: inv.state,
-            state_code: inv.state_code,
-            country: inv.country,
-            description_of_service: inv.description_of_service,
-            hsn_sac: inv.hsn_sac,
-            quantity: inv.quantity,
-            invoice_amount: inv.invoice_amount,
-            status: inv.status,
-            with_gst:inv.with_gst ? "With Gst" : "Without Gst",
-            createdAt: inv.createdAt ? inv.createdAt.toLocaleDateString("en-IN") : '',
-            updatedAt:inv.updatedAt ? inv.createdAt.toLocaleDateString("en-IN") : '',
-          action: `
-    <div class="dropdown">
-        <button class="btn btn-sm btn-primary dropdown-toggle" type="button" data-toggle="dropdown">
-            Actions
-        </button>
-        <div class="dropdown-menu">
-            <a class="dropdown-item" href="/invoice-preview/${inv._id}">
-                <i class="fa fa-eye"></i> View
-            </a>
-            <a class="dropdown-item" href="/editInvoice/${inv._id}">
-                <i class="fa fa-edit"></i> Edit
-            </a>
-            <a class="dropdown-item" href="/download-invoice-pdf/${inv._id}">
-                <i class="fa fa-file-pdf"></i> Download PDF
-            </a>
-            <a class="dropdown-item" href="/changeStatusOfInvoice/${inv._id}">
-                <i class="fa fa-sync-alt"></i> Invoice ${inv.status === 'SUCCESS' ? 'Approved' : 'Approve'} (${inv.status})
-            </a>
-            <a class="dropdown-item text-danger" href="javascript:void(0)" 
-               onclick="delete_sweet_alert('/deleteInvoice/${inv._id}', 'Delete this invoice?')">
-                <i class="fa fa-trash"></i> Delete
-            </a>
-        </div>
-    </div>`
-        }));
-
-        // <a class="dropdown-item" href="javascript:void(0)" 
-        //                onclick="changeStatus_sweet_alert('/changeStatusOfInvoice/${inv._id}', 'Update invoice status?')">
-        //                 <i class="fa fa-sync-alt"></i> Invoice Status (${inv.status})
-        //             </a>
-        res.json({
-            success: true,
-            data,
-            recordsTotal: invoices.length,
-            recordsFiltered: invoices.length
+        const b = req.body;
+        const r = await ledger.recordPayment({
+            invoiceId: req.params.id,
+            amount: b.amount,
+            date: b.date,
+            paymentMode: b.payment_mode,
+            bankId: b.bank_id,
+            transactionId: b.transaction_id,
+            notes: b.notes,
         });
-
-    } catch (err) {
-        console.error('Error in viewAllInvoicesDT:', err);
-        res.status(500).json({
-            success: false,
-            error: 'Server error occurred',
-            data: []
-        });
+        if (r.success) {
+            const inv = await invoiceModel.findById(req.params.id).lean();
+            req.flash("success", `Payment of ${invoiceCalc.money(r.payment.amount, inv && inv.currency)} recorded for ${inv ? inv.invoice_no : "invoice"}. Project and client balance updated.`);
+        } else {
+            req.flash("error", r.message);
+        }
+        return res.redirect(back);
+    } catch (error) {
+        console.log(error);
+        req.flash("error", "Could not record the payment");
+        return res.redirect(back);
     }
 };
 
+// Old invoice already paid (money recorded before invoices tracked payments): mark it paid
+// without adding money to the project again. Clicking again undoes it.
+exports.toggleInvoicePaid = async (req, res) => {
+    try {
+        const inv = await invoiceModel.findById(req.params.id).lean();
+        if (!inv) {
+            req.flash("error", "Invoice not found");
+        } else {
+            await invoiceModel.updateOne({ _id: inv._id }, { $set: { marked_paid: !inv.marked_paid } });
+            req.flash("success", inv.marked_paid ? `${inv.invoice_no} is back to its real payment status` : `${inv.invoice_no} marked as paid (no new payment added)`);
+        }
+    } catch (e) {
+        console.log(e);
+        req.flash("error", "Could not update the invoice");
+    }
+    res.redirect("/viewAllCreatedInvoices");
+};
 
 exports.invoicePreview = async (req, res) => {
     try {
-        const invoice = await invoiceModel.findById(req.params.id).lean();
+        const invoice = mongoose.Types.ObjectId.isValid(req.params.id) ? await invoiceModel.findById(req.params.id).lean() : null;
         if (!invoice) {
             req.flash("error", "Invoice not found");
             return res.redirect("/viewAllCreatedInvoices");
         }
-        res.render("project/invoiceDocument", invoiceViewData(invoice, true));
+        res.render("project/invoiceDocument", { ...(await invoiceViewData(invoice, true)), ...flashVars(req) });
     } catch (error) {
         console.log("Invoice Preview Error:", error);
         req.flash("error", "Error loading invoice preview");
@@ -611,26 +564,60 @@ exports.invoicePreview = async (req, res) => {
     }
 };
 
-exports.downloadInvoicePdf = async (req, res) => {
-    let browser;
-    try {
-        const invoice = await invoiceModel.findById(req.params.id).lean();
-        if (!invoice) {
-            return res.status(404).send("Invoice not found");
-        }
-        const templatePath = path.join(__dirname, "../views/project/invoiceDocument.ejs");
-        const html = await ejs.renderFile(templatePath, invoiceViewData(invoice, false));
+// Chrome for the PDF: puppeteer's own download, else a Chrome/Chromium installed on the server
+function chromeCandidates() {
+    const list = [process.env.PUPPETEER_EXECUTABLE_PATH, process.env.CHROME_PATH,
+        "/usr/bin/chromium-browser", "/usr/bin/chromium", "/usr/bin/google-chrome-stable", "/usr/bin/google-chrome", "/snap/bin/chromium"];
+    const seen = new Set();
+    return list.filter((p) => {
+        if (!p || !fs.existsSync(p)) return false;
+        let real = p;
+        try { real = fs.realpathSync(p); } catch (e) { /* keep p */ }
+        if (seen.has(real)) return false;
+        seen.add(real);
+        return true;
+    });
+}
 
-        const isProd = process.env.NODE_ENV === "prod";
-        browser = await puppeteer.launch({
-            headless: isProd ? "new" : true,
-            args: isProd
-                ? ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage", "--disable-gpu"]
-                : []
-        });
-        const page = await browser.newPage();
-        await page.setContent(html, { waitUntil: "networkidle0", timeout: 60000 });
-        const pdfBuffer = await page.pdf({ format: "A4", printBackground: true, preferCSSPageSize: true });
+async function htmlToPdf(html) {
+    const args = ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage", "--disable-gpu", "--no-zygote"];
+    const tries = [undefined, ...chromeCandidates()];
+    let lastError;
+    for (const executablePath of tries) {
+        let browser;
+        try {
+            browser = await puppeteer.launch({ headless: true, args, executablePath, timeout: 30000 });
+            const page = await browser.newPage();
+            await page.setContent(html, { waitUntil: "load", timeout: 30000 });
+            return Buffer.from(await page.pdf({ format: "A4", printBackground: true, preferCSSPageSize: true }));
+        } catch (e) {
+            lastError = e;
+            console.error("PDF via Chrome failed" + (executablePath ? ` (${executablePath})` : "") + ":", e.message);
+        } finally {
+            if (browser) await browser.close().catch(() => {});
+        }
+    }
+    throw lastError || new Error("No Chrome available");
+}
+
+exports.downloadInvoicePdf = async (req, res) => {
+    try {
+        const invoice = mongoose.Types.ObjectId.isValid(req.params.id) ? await invoiceModel.findById(req.params.id).lean() : null;
+        if (!invoice) {
+            req.flash("error", "Invoice not found");
+            return res.redirect("/viewAllCreatedInvoices");
+        }
+        const data = await invoiceViewData(invoice, false);
+        let pdfBuffer;
+        try {
+            const templatePath = path.join(__dirname, "../views/project/invoiceDocument.ejs");
+            const html = await ejs.renderFile(templatePath, data);
+            pdfBuffer = await htmlToPdf(html);
+        } catch (chromeError) {
+            // Server without a working Chrome: build the same invoice with the built-in PDF writer
+            console.error("PDF: using built-in generator:", chromeError.message);
+            pdfBuffer = await pdfFallback.buildInvoicePdf(data);
+        }
 
         const safeName = String(invoice.invoice_no || "invoice").replace(/[^A-Za-z0-9-]+/g, "-");
         res.setHeader("Content-Type", "application/pdf");
@@ -639,31 +626,81 @@ exports.downloadInvoicePdf = async (req, res) => {
         return res.end(pdfBuffer);
     } catch (error) {
         console.error("PDF Generation Error:", error);
-        return res.status(500).send("Failed to generate PDF");
-    } finally {
-        if (browser) await browser.close().catch(() => {});
+        req.flash("error", "Failed to generate PDF: " + (error.message || "unknown error"));
+        return res.redirect(`/invoice-preview/${req.params.id}`);
     }
 };
 
 exports.deleteInvoice = async (req, res) => {
     try {
-        const invoiceId = req.params.id;
-
-        // Find and delete the invoice
-        const deleted = await invoiceModel.findByIdAndDelete(invoiceId);
-
+        const deleted = await invoiceModel.findByIdAndDelete(req.params.id);
         if (!deleted) {
             req.flash("error", "Invoice not found");
             return res.redirect("/viewAllCreatedInvoices");
         }
-
-        req.flash("success", "Invoice deleted successfully");
+        // Money already received stays on the project; it is just no longer tied to this invoice
+        await amountReceivedModel.updateMany({ invoice_id: deleted._id }, { $set: { invoice_id: null } });
+        req.flash("success", "Invoice deleted. Payments recorded on it stay on the project.");
         res.redirect("/viewAllCreatedInvoices");
-
     } catch (error) {
         console.log(error);
         req.flash("error", "Failed to delete invoice");
         res.redirect("/viewAllCreatedInvoices");
+    }
+};
+
+// ---------------CLIENT PAYMENTS (ledger)------------------
+
+exports.clientLedgerPage = async (req, res) => {
+    try {
+        const search = String(req.query.search || "").trim().toLowerCase();
+        let clients = await ledger.clientSummaries();
+        if (search) clients = clients.filter((c) => [c.name, c.owner, c.mobile].some((v) => String(v || "").toLowerCase().includes(search)));
+        if (req.query.pending === "1") clients = clients.filter((c) => c.hasPending);
+        const all = await ledger.clientSummaries();
+        const sum = (f) => {
+            const by = {};
+            all.forEach((c) => Object.entries(c[f]).forEach(([k, v]) => { by[k] = invoiceCalc.round2((by[k] || 0) + v); }));
+            return invoiceCalc.formatSums(by);
+        };
+        res.render("project/clientLedger", {
+            sessiondata: req.session.data,
+            ...flashVars(req),
+            clients,
+            totals: { clients: all.length, pendingClients: all.filter((c) => c.hasPending).length, total: sum("total"), received: sum("received"), remaining: sum("remaining") },
+            search: req.query.search || "",
+            pendingOnly: req.query.pending === "1",
+            formatSums: invoiceCalc.formatSums,
+        });
+    } catch (error) {
+        console.log(error);
+        req.flash("error", "Could not load client payments");
+        res.redirect("/showdashboard");
+    }
+};
+
+exports.clientLedgerDetail = async (req, res) => {
+    try {
+        const name = String(req.query.client || "").trim();
+        if (!name) return res.redirect("/client-payments");
+        const data = await ledger.clientLedger(name);
+        if (!data.projects.length) {
+            req.flash("error", "No project found for this client");
+            return res.redirect("/client-payments");
+        }
+        const banks = await bankDetailsModel.find({ status: { $ne: "inactive" } }).lean();
+        res.render("project/clientLedgerDetail", {
+            sessiondata: req.session.data,
+            ...flashVars(req),
+            data,
+            banks,
+            money: invoiceCalc.money,
+            today: new Date().toISOString().slice(0, 10),
+        });
+    } catch (error) {
+        console.log(error);
+        req.flash("error", "Could not load client record");
+        res.redirect("/client-payments");
     }
 };
 
@@ -1080,143 +1117,67 @@ exports.addReceivedAmountPage = async (req, res) => {
 
 
 
-// Handle Adding & Editing Payment
+// Handle Adding & Editing Payment (Amount Management page)
 exports.addPaymentData = async (req, res) => {
+    const id = req.query.id;
+    const backUrl = id ? `/addReceivedAmountPage?id=${encodeURIComponent(id)}` : `/addReceivedAmountPage`;
     try {
-        console.log(req.body, "llllllllllllllllll")
-        const {
-            date,
-            company_name,
-            client_name,
-            amount,
-            account_type,
-            gst_percentage,
-            product,
-            payment_mode,
-            transaction_id,
-            notes,
-            total,
-            remaining_amount
-        } = req.body;
+        const { date, company_name, client_name, amount, account_type, product, payment_mode, transaction_id, notes } = req.body;
 
-        const id = req.query.id;
-
-
-        // Validate required fields
-        if (!date || !company_name || !client_name || !amount || !account_type || !product) {
-            req.flash("error", "Please fill all required fields");
-            return res.redirect(id ? `/addReceivedAmountPage?id=${id}` : `/addReceivedAmountPage`);
+        if (!date || !company_name || !(Number(amount) > 0)) {
+            req.flash("error", "Please fill date, project and an amount more than 0");
+            return res.redirect(backUrl);
         }
-
-        // ❗ Correct validation
-        if (!(Number(amount) > 0)) {
-            req.flash("error", "Amount must be more than 0");
-            return res.redirect(id ? `/addReceivedAmountPage?id=${id}` : `/addReceivedAmountPage`);
-        }
-
-        // Check against the project's real remaining amount (not the value sent by the form)
-        const project = await projectModel.findById(company_name).lean();
+        const project = mongoose.Types.ObjectId.isValid(company_name) ? await projectModel.findById(company_name).lean() : null;
         if (!project) {
             req.flash("error", "Project not found");
-            return res.redirect(id ? `/addReceivedAmountPage?id=${id}` : `/addReceivedAmountPage`);
-        }
-        let allowed = Number(project.remaining_amount) || 0;
-        if (id) {
-            const old = await amountReceivedModel.findById(id).lean();
-            if (old && String(old.company_name) === String(company_name)) allowed += Number(old.amount) || 0;
-        }
-        if (Number(amount) > allowed + 0.001) {
-            req.flash("error", `Amount cannot be more than the remaining amount (₹${allowed.toLocaleString("en-IN")})`);
-            return res.redirect(id ? `/addReceivedAmountPage?id=${id}` : `/addReceivedAmountPage`);
+            return res.redirect(backUrl);
         }
 
-
-        if (id) {
-            const oldPayment = await amountReceivedModel.findById(id);
-
-            if (!oldPayment) {
-                req.flash("error", "Invalid payment record");
-                return res.redirect("/manageReceivedAmountPage");
-            }
-
-            const amountDiff = Number(amount) - Number(oldPayment.amount);
-
-            // Update payment entry
-            await amountReceivedModel.findByIdAndUpdate(id, {
-                date,
-                company_name,
-                client_name,
-                amount: Number(amount),
-                account_type,
-                gst_percentage: Number(gst_percentage),
-                product,
-                payment_mode,
-                transaction_id,
-                notes,
-                total: Number(total) || Number(amount) + (Number(amount) * (Number(gst_percentage) || 0)) / 100,
-                bank_id: req.body.bank_id || null
+        if (!id) {
+            const r = await ledger.recordPayment({
+                projectId: project._id, amount, date, paymentMode: payment_mode, bankId: req.body.bank_id,
+                transactionId: transaction_id, notes, clientName: client_name, product, accountType: account_type,
             });
+            req.flash(r.success ? "success" : "error", r.success ? "Payment recorded successfully!" : r.message);
+            return res.redirect(r.success ? "/manageReceivedAmountPage" : backUrl);
+        }
 
-            // Update project amounts (reverse old + apply new)
-            await projectModel.findByIdAndUpdate(
-                oldPayment.company_name,
-                {
-                    $inc: {
-                        deposited_amount: -Number(oldPayment.amount),
-                        remaining_amount: Number(oldPayment.amount)
-                    }
-                }
-            );
-
-            await projectModel.findByIdAndUpdate(
-                company_name,
-                {
-                    $inc: {
-                        deposited_amount: Number(amount),
-                        remaining_amount: -Number(amount)
-                    }
-                }
-            );
-
-            req.flash("success", "Payment updated successfully!");
+        // Edit: allowed = what is pending now + this payment's old amount (same project)
+        const old = mongoose.Types.ObjectId.isValid(id) ? await amountReceivedModel.findById(id).lean() : null;
+        if (!old) {
+            req.flash("error", "Invalid payment record");
             return res.redirect("/manageReceivedAmountPage");
         }
-
-        const newPayment = new amountReceivedModel({
-            date,
-            company_name,
-            client_name,
-            amount: Number(amount),
-            account_type,
-            gst_percentage: Number(gst_percentage),
-            product,
-            payment_mode: payment_mode || 'Bank Transfer',
-            transaction_id,
-            notes,
-            total: Number(total) || Number(amount) + (Number(amount) * (Number(gst_percentage) || 0)) / 100,
-            bank_id: req.body.bank_id || null
+        const pt = invoiceCalc.projectTotals(project);
+        const allowed = pt.remaining + (String(old.company_name) === String(project._id) ? Number(old.amount) || 0 : 0);
+        if (Number(amount) > allowed + 0.01) {
+            req.flash("error", `Amount cannot be more than the remaining amount (${invoiceCalc.money(allowed, pt.currency)})`);
+            return res.redirect(backUrl);
+        }
+        const amt = invoiceCalc.round2(Number(amount));
+        await amountReceivedModel.updateOne({ _id: id }, {
+            $set: {
+                date, company_name: project._id, client_name: client_name || old.client_name, amount: amt, total: amt,
+                account_type: account_type || "", product: product || "", payment_mode: payment_mode || old.payment_mode,
+                transaction_id: transaction_id || "", notes: notes || "",
+                bank_id: mongoose.Types.ObjectId.isValid(req.body.bank_id || "") ? req.body.bank_id : null,
+                // moving the payment to another project unlinks it from the old invoice
+                invoice_id: String(old.company_name) === String(project._id) ? old.invoice_id : null,
+            },
         });
+        await projectModel.updateOne({ _id: old.company_name }, { $inc: { deposited_amount: -(Number(old.amount) || 0) } });
+        await projectModel.updateOne({ _id: project._id }, { $inc: { deposited_amount: amt } });
+        await ledger.syncProject(old.company_name);
+        await ledger.syncProject(project._id);
+        if (old.invoice_id) await ledger.syncInvoice(old.invoice_id);
 
-        await newPayment.save();
-
-        // Update project ledger
-        await projectModel.findByIdAndUpdate(
-            company_name,
-            {
-                $inc: {
-                    deposited_amount: Number(amount),
-                    remaining_amount: -Number(amount)
-                }
-            }
-        );
-
-        req.flash("success", "Payment recorded successfully!");
-        return res.redirect('/manageReceivedAmountPage');
-
+        req.flash("success", "Payment updated successfully!");
+        return res.redirect("/manageReceivedAmountPage");
     } catch (error) {
         console.log(error);
         req.flash("error", "Error processing payment. Please try again.");
-        return res.redirect('/addReceivedAmountPage');
+        return res.redirect(backUrl);
     }
 };
 
@@ -1245,38 +1206,20 @@ exports.getPaymentDetails = async (req, res) => {
     }
 };
 
-// Add this delete function to your controller
 exports.deletePayment = async (req, res) => {
     try {
-        const paymentId = req.params.id;
-
-        const payment = await amountReceivedModel.findByIdAndDelete(paymentId);
-
+        const payment = await amountReceivedModel.findByIdAndDelete(req.params.id).lean();
         if (!payment) {
             return res.status(404).json({ error: 'Payment not found' });
         }
-
-        // Put the amount back on the project so deposited / remaining stay correct
-        if (payment.company_name) {
-            await projectModel.findByIdAndUpdate(payment.company_name, {
-                $inc: {
-                    deposited_amount: -(Number(payment.amount) || 0),
-                    remaining_amount: Number(payment.amount) || 0
-                }
-            });
-        }
-
-        res.json({
-            success: true,
-            message: 'Payment deleted successfully'
-        });
+        // Take the amount off the project (and the invoice it was recorded on)
+        await ledger.reversePayment(payment);
+        res.json({ success: true, message: 'Payment deleted successfully' });
     } catch (error) {
         console.error('Error deleting payment:', error);
         res.status(500).json({ error: 'Server error' });
     }
 };
-
-
 const { PDFDocument, rgb } = require("pdf-lib");
 
 

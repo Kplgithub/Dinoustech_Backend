@@ -1,0 +1,301 @@
+<%
+  // Shared Add / Edit project form. project = null on Add.
+  const p = project || {};
+  const isEdit = !!project;
+  const country = p.country || 'India';
+  const isIndia = String(country).toLowerCase() === 'india';
+  const withGst = isEdit ? (p.with_gst === true || String(p.with_gst) === 'true') : true;
+  const received = totals ? totals.received : 0;
+  const dateVal = p.date ? new Date(p.date).toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10);
+  const cur = p.currency || 'INR';
+%>
+<style>
+  .pf-section { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--dt-muted, #64748b); margin: 1.4rem 0 .75rem; display: flex; align-items: center; gap: .5rem; }
+  .pf-section:first-child { margin-top: 0; }
+  .pf-section::after { content: ""; flex: 1; height: 1px; background: var(--dt-border, #e5e7eb); }
+  .pf-sum { border: 1px solid var(--dt-border, #e5e7eb); border-radius: 12px; background: #f8fafc; padding: 1rem 1.1rem; }
+  .side-sticky { position: sticky; top: 5rem; }
+  .pf-sum .row-l { display: flex; justify-content: space-between; padding: .38rem 0; font-size: .92rem; }
+  .pf-sum .row-l + .row-l { border-top: 1px dashed #e2e8f0; }
+  .pf-sum .big { font-size: 1.05rem; font-weight: 700; }
+  .pf-sum .due { color: #b42318; font-weight: 700; }
+  .pf-sum .ok { color: #067647; font-weight: 700; }
+  .pf-toggle { display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--dt-border, #e5e7eb); border-radius: 10px; padding: .7rem .9rem; background: #fff; }
+  .pf-toggle .custom-switch { padding-left: 2.6rem; }
+  .pf-toggle .custom-control-label::before { left: -2.6rem; width: 2.1rem; height: 1.2rem; border-radius: 1rem; top: .1rem; }
+  .pf-toggle .custom-control-label::after { left: calc(-2.6rem + 2px); top: calc(.1rem + 2px); width: calc(1.2rem - 4px); height: calc(1.2rem - 4px); }
+  .pf-toggle .custom-control-input:checked ~ .custom-control-label::after { transform: translateX(.9rem); }
+  .pf-hint { font-size: .78rem; color: var(--dt-muted, #64748b); margin-top: .25rem; }
+</style>
+
+<div class="row">
+  <div class="col-lg-8">
+
+    <div class="pf-section"><i class="fad fa-user-tie"></i> Client</div>
+    <div class="form-row">
+      <div class="form-group col-md-4">
+        <label for="date">Project date *</label>
+        <input class="form-control" id="date" type="date" name="date" value="<%= dateVal %>" required />
+      </div>
+      <div class="form-group col-md-8">
+        <label for="company_name">Company name *</label>
+        <input class="form-control" id="company_name" type="text" name="company_name" value="<%= p.company_name || '' %>" placeholder="e.g. Rungta Jewels Pvt Ltd" required />
+      </div>
+      <div class="form-group col-md-4">
+        <label for="owner_name">Owner / contact name *</label>
+        <input class="form-control" id="owner_name" type="text" name="owner_name" value="<%= p.owner_name || '' %>" required />
+      </div>
+      <div class="form-group col-md-4">
+        <label for="mobile_number">Mobile *</label>
+        <input class="form-control" id="mobile_number" type="tel" name="mobile_number" value="<%= p.mobile_number || '' %>" placeholder="+91 98xxxxxxx" required />
+      </div>
+      <div class="form-group col-md-4">
+        <label for="gst_number">Client GSTIN</label>
+        <input class="form-control text-uppercase" id="gst_number" type="text" name="gst_number" value="<%= p.gst_number || '' %>" maxlength="15" placeholder="Optional" />
+        <div class="pf-hint" id="gstinHint"></div>
+      </div>
+      <div class="form-group col-md-6">
+        <label for="company_email">Company email</label>
+        <input class="form-control" id="company_email" type="email" name="company_email" value="<%= p.company_email || '' %>" />
+      </div>
+      <div class="form-group col-md-6">
+        <label for="owner_email">Owner email</label>
+        <input class="form-control" id="owner_email" type="email" name="owner_email" value="<%= p.owner_email || '' %>" />
+      </div>
+      <div class="form-group col-md-12">
+        <label for="company_address">Address *</label>
+        <textarea class="form-control" id="company_address" name="company_address" rows="2" required><%= p.company_address || '' %></textarea>
+      </div>
+    </div>
+
+    <div class="pf-section"><i class="fad fa-globe-asia"></i> Location</div>
+    <div class="form-row">
+      <div class="form-group col-md-4">
+        <label for="country">Country *</label>
+        <select class="form-control" id="country" name="country">
+          <% countries.forEach(function (c) { %>
+            <option value="<%= c.name %>" data-currency="<%= c.currency %>" <%= c.name === country ? 'selected' : '' %>><%= c.name %></option>
+          <% }) %>
+          <% if (!countries.some(function (c) { return c.name === country; })) { %><option value="<%= country %>" selected><%= country %></option><% } %>
+        </select>
+      </div>
+      <div class="form-group col-md-5 india-only">
+        <label for="stateSelect">State *</label>
+        <select class="form-control" id="stateSelect">
+          <option value="">Select state</option>
+          <% states.forEach(function (s) { %>
+            <option value="<%= s.name %>" data-code="<%= s.code %>" <%= isIndia && s.name === p.state ? 'selected' : '' %>><%= s.name %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="form-group col-md-3 india-only">
+        <label for="state_code">State code</label>
+        <input class="form-control" id="state_code" name="state_code" value="<%= p.state_code || '' %>" readonly />
+      </div>
+      <div class="form-group col-md-5 abroad-only">
+        <label for="stateText">State / region</label>
+        <input class="form-control" id="stateText" type="text" value="<%= !isIndia ? (p.state || '') : '' %>" placeholder="e.g. California" />
+      </div>
+      <div class="form-group col-md-3 abroad-only">
+        <label for="currency">Currency</label>
+        <select class="form-control" id="currency" name="currency">
+          <% currencies.forEach(function (c) { %><option value="<%= c %>" <%= c === cur ? 'selected' : '' %>><%= c %></option><% }) %>
+        </select>
+      </div>
+      <input type="hidden" name="state" id="state" value="<%= p.state || '' %>" />
+    </div>
+
+    <div class="pf-section"><i class="fad fa-box-open"></i> Project</div>
+    <div class="form-row">
+      <div class="form-group col-md-4">
+        <label for="productOrService">Type</label>
+        <select class="form-control" id="productOrService" name="productOrService">
+          <% ['Service', 'Product'].forEach(function (t) { %><option <%= (p.productOrService || 'Service') === t ? 'selected' : '' %>><%= t %></option><% }) %>
+          <% if (p.productOrService && !['Service', 'Product'].includes(p.productOrService)) { %><option selected><%= p.productOrService %></option><% } %>
+        </select>
+      </div>
+      <div class="form-group col-md-8">
+        <label for="productname">Project / product name</label>
+        <input class="form-control" id="productname" type="text" name="productname" value="<%= p.productname || '' %>" placeholder="e.g. E-commerce app (Android + iOS)" />
+      </div>
+    </div>
+
+    <div class="pf-section"><i class="fad fa-rupee-sign"></i> Amount</div>
+    <div class="form-row">
+      <div class="form-group col-md-6">
+        <label for="project_amount">Project amount (before GST) *</label>
+        <div class="input-group">
+          <div class="input-group-prepend"><span class="input-group-text cur-sym">₹</span></div>
+          <input class="form-control" id="project_amount" type="number" step="0.01" min="0" name="project_amount" value="<%= p.project_amount != null ? p.project_amount : '' %>" required />
+        </div>
+      </div>
+      <div class="form-group col-md-6">
+        <label>&nbsp;</label>
+        <div class="pf-toggle">
+          <div>
+            <div class="font-weight-bold">With GST (<%= gstRate %>%)</div>
+            <div class="pf-hint mt-0" id="gstKind">GST is added on top of the amount</div>
+          </div>
+          <div class="custom-control custom-switch">
+            <input type="checkbox" class="custom-control-input" id="gstSwitch" <%= withGst ? 'checked' : '' %>>
+            <label class="custom-control-label" for="gstSwitch"></label>
+          </div>
+        </div>
+        <input type="hidden" name="with_gst" id="with_gst" value="<%= withGst ? 'true' : 'false' %>" />
+      </div>
+    </div>
+
+    <% if (!isEdit) { %>
+    <div class="pf-toggle mb-3">
+      <div>
+        <div class="font-weight-bold">Advance received?</div>
+        <div class="pf-hint mt-0">Turn on if the client already paid something</div>
+      </div>
+      <div class="custom-control custom-switch">
+        <input type="checkbox" class="custom-control-input" id="advanceSwitch" name="advance_received" value="true">
+        <label class="custom-control-label" for="advanceSwitch"></label>
+      </div>
+    </div>
+    <div class="form-row" id="advanceBox" style="display:none;">
+      <div class="form-group col-md-4">
+        <label for="advance_amount">Advance amount *</label>
+        <div class="input-group">
+          <div class="input-group-prepend"><span class="input-group-text cur-sym">₹</span></div>
+          <input class="form-control" id="advance_amount" type="number" step="0.01" min="0" name="advance_amount" />
+        </div>
+        <div class="text-danger small mt-1 d-none" id="advanceError">Advance can't be more than the total.</div>
+      </div>
+      <div class="form-group col-md-4">
+        <label for="advance_date">Received on</label>
+        <input class="form-control" id="advance_date" type="date" name="advance_date" value="<%= dateVal %>" />
+      </div>
+      <div class="form-group col-md-4">
+        <label for="advance_mode">Mode</label>
+        <select class="form-control" id="advance_mode" name="advance_mode">
+          <% ['Bank Transfer', 'UPI', 'Cheque', 'Cash', 'Card', 'PayPal / Wise'].forEach(function (m) { %><option><%= m %></option><% }) %>
+        </select>
+      </div>
+      <div class="form-group col-md-6">
+        <label for="advance_bank_id">Received in account</label>
+        <select class="form-control" id="advance_bank_id" name="advance_bank_id">
+          <option value="">Not set</option>
+          <% banks.forEach(function (b) { %><option value="<%= b._id %>"><%= b.bank_name %> &middot; <%= String(b.account_number).slice(-4) %></option><% }) %>
+        </select>
+      </div>
+      <div class="form-group col-md-6">
+        <label for="advance_txn">Transaction / UTR no.</label>
+        <input class="form-control" id="advance_txn" type="text" name="advance_txn" placeholder="Optional" />
+      </div>
+    </div>
+    <% } else { %>
+    <div class="alert alert-light border small mb-0">
+      <i class="fad fa-info-circle mr-1"></i> Payments are added from <strong>View All Invoices &rarr; Received</strong> or <strong>Amount Management</strong>, so received and remaining always match the transactions.
+      <a href="/client-payments/view?client=<%= encodeURIComponent(p.company_name || '') %>" class="ml-1">See this client's record</a>
+    </div>
+    <% } %>
+  </div>
+
+  <div class="col-lg-4 mt-4 mt-lg-0">
+    <div class="side-sticky">
+    <div class="pf-sum">
+      <div class="font-weight-bold mb-2"><i class="fad fa-calculator mr-1"></i> Summary</div>
+      <div class="row-l"><span>Project amount</span><span id="sBase">₹ 0.00</span></div>
+      <div class="row-l" id="sGstRow"><span id="sGstLabel">GST 18%</span><span id="sGst">₹ 0.00</span></div>
+      <div class="row-l big"><span>Total payable</span><span id="sTotal">₹ 0.00</span></div>
+      <div class="row-l"><span>Received</span><span id="sReceived" class="ok">₹ 0.00</span></div>
+      <div class="row-l big"><span>Remaining</span><span id="sRemaining" class="due">₹ 0.00</span></div>
+      <div class="text-danger small mt-2 d-none" id="lessError">Total can't be less than the money already received.</div>
+    </div>
+    <button class="btn btn-primary btn-block mt-3" type="submit" id="pfSubmit">
+      <i class="far fa-check-circle mr-1"></i> <%= isEdit ? 'Save changes' : 'Add project' %>
+    </button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var GST = <%= gstRate %>, SELLER_CODE = '<%= sellerStateCode %>', RECEIVED = <%= received %>, IS_EDIT = <%= isEdit ? 'true' : 'false' %>;
+  var SYM = { INR: '₹', USD: '$', EUR: '€', GBP: '£', AED: 'AED', AUD: 'A$', CAD: 'C$', SGD: 'S$' };
+  function $(id) { return document.getElementById(id); }
+  function show(sel, on) { document.querySelectorAll(sel).forEach(function (el) { el.style.display = on ? '' : 'none'; }); }
+  function india() { return $('country').value === 'India'; }
+  function currency() { return india() ? 'INR' : $('currency').value; }
+  function fmt(n) { return (SYM[currency()] || '') + ' ' + (Math.round(n * 100) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+  function syncState() {
+    if (india()) {
+      var opt = $('stateSelect').selectedOptions[0];
+      $('state_code').value = opt && opt.dataset.code ? opt.dataset.code : '';
+      $('state').value = $('stateSelect').value;
+    } else {
+      $('state_code').value = '';
+      $('state').value = $('stateText').value;
+    }
+  }
+  function syncCountry(first) {
+    var on = india();
+    show('.india-only', on); show('.abroad-only', !on);
+    $('stateSelect').required = on;
+    if (!on && !first) {
+      var c = $('country').selectedOptions[0];
+      if (c && c.dataset.currency) $('currency').value = c.dataset.currency;
+      // Clients outside India: usually no GST (export of services)
+      if (!IS_EDIT) { $('gstSwitch').checked = false; }
+    }
+    if (on && !first && !IS_EDIT) $('gstSwitch').checked = true;
+    document.querySelectorAll('.cur-sym').forEach(function (el) { el.textContent = SYM[currency()] || currency(); });
+    syncState(); calc();
+  }
+  // GSTIN starts with the state code: pick the state from it
+  $('gst_number').addEventListener('input', function () {
+    var v = this.value.toUpperCase().trim(), hint = '';
+    if (/^\d{2}/.test(v) && india()) {
+      var code = v.slice(0, 2), opt = Array.prototype.find.call($('stateSelect').options, function (o) { return o.dataset.code === code; });
+      if (opt) { $('stateSelect').value = opt.value; syncState(); calc(); hint = 'State picked from GSTIN: ' + opt.value; }
+    }
+    if (v && v.length !== 15) hint = 'GSTIN has 15 characters (' + v.length + ' now)';
+    $('gstinHint').textContent = hint;
+  });
+
+  function calc() {
+    var base = Math.max(0, parseFloat($('project_amount').value) || 0);
+    var withGst = $('gstSwitch').checked;
+    $('with_gst').value = withGst ? 'true' : 'false';
+    var gst = withGst ? Math.round(base * GST) / 100 : 0;
+    var total = base + gst;
+    var intra = india() && $('state_code').value === SELLER_CODE;
+    var label = withGst ? (india() ? (intra ? 'CGST 9% + SGST 9%' : 'IGST 18%') : 'IGST 18%') : 'No GST';
+    $('gstKind').textContent = withGst ? (label + ' added on top') : 'Amount is final, no GST';
+    $('sGstLabel').textContent = withGst ? 'GST (' + label + ')' : 'GST';
+    var adv = 0;
+    if (!IS_EDIT && $('advanceSwitch').checked) adv = Math.max(0, parseFloat($('advance_amount').value) || 0);
+    var rec = IS_EDIT ? RECEIVED : adv;
+    $('sBase').textContent = fmt(base);
+    $('sGst').textContent = withGst ? fmt(gst) : '-';
+    $('sTotal').textContent = fmt(total);
+    $('sReceived').textContent = fmt(rec);
+    $('sRemaining').textContent = fmt(Math.max(0, total - rec));
+    var bad = rec > total + 0.001 && total >= 0;
+    if (!IS_EDIT) $('advanceError').classList.toggle('d-none', !bad);
+    $('lessError').classList.toggle('d-none', !(IS_EDIT && bad));
+    $('pfSubmit').disabled = bad;
+  }
+
+  $('country').addEventListener('change', function () { syncCountry(false); });
+  $('currency').addEventListener('change', function () { syncCountry(true); });
+  $('stateSelect').addEventListener('change', function () { syncState(); calc(); });
+  $('stateText').addEventListener('input', syncState);
+  ['project_amount'].forEach(function (id) { $(id).addEventListener('input', calc); });
+  $('gstSwitch').addEventListener('change', calc);
+  if (!IS_EDIT) {
+    $('advanceSwitch').addEventListener('change', function () {
+      $('advanceBox').style.display = this.checked ? '' : 'none';
+      $('advance_amount').required = this.checked;
+      calc();
+    });
+    $('advance_amount').addEventListener('input', calc);
+  }
+  syncCountry(true);
+})();
+</script>

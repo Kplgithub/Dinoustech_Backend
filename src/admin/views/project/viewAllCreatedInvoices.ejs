@@ -1,334 +1,182 @@
 <%- include("../../partials/head") %>
 <%- include("../../partials/bodyStartWithNavBar") %>
 <%- include("../../partials/sideNav") %>
-
+<%
+  function d(x) { return x ? new Date(x).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' }) : '-'; }
+  const tone = { 'Paid': 'success', 'Partly paid': 'warning', 'Unpaid': 'danger' };
+%>
 <div id="layoutSidenav_content">
-<main>
-
-<%- include("../../partials/alertMsg") %>
-
-<!-- ================= HEADER ================= -->
-<div class="page-header pb-10 page-header-dark bg-info">
-  <div class="container-fluid d-flex justify-content-between align-items-center">
-    <div>
-      <h1 class="text-white">
-        <i class="fad fa-file-invoice me-2"></i> Invoice Manager
-      </h1>
-      <p class="text-white-75 mb-0">View All Invoices</p>
-    </div>
-    <a href="/createInvoicePage" class="btn btn-light btn-sm fw-bold text-primary">
-      <i class="fa fa-plus"></i> Add Invoice
-    </a>
-  </div>
-</div>
-
-<!-- ================= FILTERS ================= -->
-<div class="container-fluid mt-n10">
-<div class="card mb-4">
-<div class="card-body">
-<form class="row g-3" id="filterForm" method="get">
-
-  <!-- Billing Name -->
-  <div class="col-md-4">
-    <label class="fw-semibold">Billing Name</label>
-    <input
-      type="text"
-      id="filterBillingName"
-      name="billing_name"
-      class="form-control"
-      placeholder="Enter Billing Name"
-      value="<%= filters.billing_name %>"
-    >
-  </div>
-
-  <!-- Invoice Status -->
-  <div class="col-md-4">
-    <label class="fw-semibold">Invoice Status</label>
-    <select
-      id="filterStatus"
-      name="status"
-      class="form-control"
-    >
-      <option value="">All</option>
-      <option value="PENDING" <%= filters.status === 'PENDING' ? 'selected' : '' %>>PENDING</option>
-      <option value="SUCCESS" <%= filters.status === 'SUCCESS' ? 'selected' : '' %>>SUCCESS</option>
-    </select>
-  </div>
-
-  <!-- Type  -->
-  <div class="col-md-4">
-    <label class="fw-semibold">Invoice Type</label>
-    <select
-      id="filterType"
-      name="type"
-      class="form-control"
-    >
-      <option value="">All</option>
-      <option value="PERFORMA" <%= filters.status === 'PERFORMA' ? 'selected' : '' %>>PERFORMA</option>
-      <option value="TAX" <%= filters.status === 'TAX' ? 'selected' : '' %>>TAX</option>
-    </select>
-  </div>
-
-  <!-- GST Number -->
-  <div class="col-md-4">
-    <label class="fw-semibold">GST No.</label>
-    <input
-      type="text"
-      id="filterGstNo"
-      name="gst_number"
-      class="form-control"
-      placeholder="Enter GST Number"
-      value="<%= filters.gst_number %>"
-    >
-  </div>
-
-  <!-- Amount -->
-  <div class="col-md-4">
-    <label class="fw-semibold">Amount</label>
-    <input
-      type="number"
-      id="filterAmount"
-      name="amount"
-      class="form-control"
-      placeholder="Enter Amount"
-      min="0"
-      value="<%= filters.amount %>"
-    >
-  </div>
-
-  <!-- GST Status -->
-  <div class="col-md-4">
-    <label class="fw-semibold">GST Status</label>
-    <select
-      id="filterGstStatus"
-      name="gst_status"
-      class="form-control"
-    >
-      <option value="">All</option>
-      <option value="WITH_GST" <%= filters.gst_status === 'WITH_GST' ? 'selected' : '' %>>With GST</option>
-      <option value="WITHOUT_GST" <%= filters.gst_status === 'WITHOUT_GST' ? 'selected' : '' %>>Without GST</option>
-    </select>
-  </div>
-
-  <!-- Start Date -->
-  <div class="col-md-4">
-    <label class="fw-semibold">Start Date</label>
-    <input
-      type="date"
-      id="filterStartDate"
-      name="start_date"
-      class="form-control"
-      value="<%= filters.start_date %>"
-    >
-  </div>
-
-  <!-- End Date -->
-  <div class="col-md-4">
-    <label class="fw-semibold">End Date</label>
-    <input
-      type="date"
-      id="filterEndDate"
-      name="end_date"
-      class="form-control"
-      value="<%= filters.end_date %>"
-    >
-  </div>
-
-  <!-- Buttons -->
-  <div class="col-md-4 d-flex align-items-end gap-2">
-    <button type="submit" class="btn btn-primary btn-sm">
-      <i class="fa fa-search"></i> Apply
-    </button>
-
-    <a href="/viewAllCreatedInvoices" class="btn btn-secondary btn-sm text-white">
-      <i class="fa fa-times"></i> Reset
-    </a>
-  </div>
-
-</form>
-
-</div>
-</div>
-
-<!-- ================= TABLE ================= -->
-<div class="card">
-<div class="card-body table-responsive">
-
-<table id="viewAllInvoices" class="table table-bordered table-hover align-middle w-100">
-<thead>
-<tr>
-  <th>Sno.</th>
-  <th>Invoice No</th>
-  <th>Type</th>
-  <th>Billing Name</th>
-  <th>Company Address</th>
-  <th>GST No</th>
-  <th>State</th>
-  <th>State Code</th>
-  <th>Country</th>
-  <th>Description</th>
-  <th>Action</th>
-</tr>
-</thead>
-<tbody></tbody>
-</table>
-
-</div>
-</div>
-</div>
-
-</main>
-<%- include("../../partials/footer") %>
-
-<!-- ================= DATATABLE ================= -->
-<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
-<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
-
-<!-- ================= STYLES ================= -->
-<style>
-.expand-cell {
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 600;
-}
-
-.expand-icon {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: #28a745; /* GREEN */
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  font-weight: bold;
-}
-
-tr.shown .expand-icon {
-  background: #dc3545; /* RED */
-}
-
-.child-box {
-  background: #ffffff;
-  padding: 15px;
-  border-radius: 10px;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.08);
-}
-.child-row {
-  display: flex;
-  justify-content: space-between;
-  padding: 6px 0;
-  border-bottom: 1px dashed #dee2e6;
-}
-.child-row:last-child {
-  border-bottom: none;
-}
-.child-label {
-  font-weight: 600;
-  color: #6c757d;
-}
-</style>
-
-<!-- ================= SCRIPT ================= -->
-<script>
-let invoiceTable;
-
-// CHILD VIEW
-function formatChild(d) {
-  return `
-    <div class="child-box">
-      <div class="child-row"><span class="child-label">HSN / SAC</span><span>${d.hsn_sac}</span></div>
-      <div class="child-row"><span class="child-label">Quantity</span><span>${d.quantity}</span></div>
-      <div class="child-row"><span class="child-label">Invoice Amount</span><span>₹ ${d.invoice_amount}</span></div>
-      <div class="child-row"><span class="child-label">Gst Status</span><span>${d.with_gst}</span></div>
-      <div class="child-row">
-        <span class="child-label">Invoice Status</span>
-        <span class="badge ${d.status === 'SUCCESS' ? 'bg-success' : 'bg-warning'}">${d.status}</span>
+  <main>
+    <%- include("../../partials/alertMsg") %>
+    <div class="page-header pb-10 page-header-dark bg-info">
+      <div class="container-fluid">
+        <div class="row align-items-center">
+          <div class="col">
+            <div class="page-header-content">
+              <h1 class="page-header-title fs-md-35 fs-20">
+                <div class="page-header-icon"><i class="fad fa-file-invoice-dollar text-white"></i></div>
+                <span>All Invoices</span>
+              </h1>
+              <div class="page-header-subtitle fs-md-19 fs-14">Invoice value, money received and what is still pending. Use “Received” when a client pays.</div>
+            </div>
+          </div>
+          <div class="col-auto mb-md-0 mb-3">
+            <a href="/client-payments" class="btn btn-sm btn-light font-weight-bold text-primary mr-1"><i class="fad fa-users mr-1"></i> Client payments</a>
+            <a href="/createInvoicePage" class="btn btn-sm btn-light font-weight-bold text-primary"><i class="fa fa-plus mr-1"></i> New invoice</a>
+          </div>
+        </div>
       </div>
-      <div class="child-row"><span class="child-label">Created Date</span><span>${d.createdAt}</span></div>
-      <div class="child-row"><span class="child-label">Updated Date</span><span>${d.updatedAt}</span></div>
     </div>
-  `;
-}
 
-$(document).ready(function () {
-  const billing_name = $('#filterBillingName').val();
-  const invoicestatus =  $('#filterStatus').val();
-  const gstno =  $('#filterGstNo').val();
-  const amount =  $('#filterAmount').val();
-  const gst_status =  $('#filterGstStatus').val();
-  const start_date =  $('#filterStartDate').val();
-  const end_date =  $('#filterEndDate').val();
-  const filterType = $('#filterType').val()
+    <div class="container-fluid mt-n10">
+      <div class="row">
+        <div class="col-xl-3 col-md-6 mb-3"><div class="card dt-kpi"><div class="dt-kpi-icon dt-tone-blue"><i class="fad fa-file-invoice"></i></div><div><div class="dt-kpi-label">Invoices</div><div class="dt-kpi-value"><%= summary.count %></div><div class="dt-kpi-link"><%= summary.unpaid %> not fully paid</div></div></div></div>
+        <div class="col-xl-3 col-md-6 mb-3"><div class="card dt-kpi"><div class="dt-kpi-icon dt-tone-violet"><i class="fad fa-coins"></i></div><div><div class="dt-kpi-label">Invoice value</div><div class="dt-kpi-value" style="font-size:1.15rem"><%= summary.total %></div></div></div></div>
+        <div class="col-xl-3 col-md-6 mb-3"><div class="card dt-kpi"><div class="dt-kpi-icon dt-tone-green"><i class="fad fa-hand-holding-usd"></i></div><div><div class="dt-kpi-label">Received</div><div class="dt-kpi-value" style="font-size:1.15rem"><%= summary.received %></div></div></div></div>
+        <div class="col-xl-3 col-md-6 mb-3"><div class="card dt-kpi"><div class="dt-kpi-icon dt-tone-red"><i class="fad fa-hourglass-half"></i></div><div><div class="dt-kpi-label">Pending</div><div class="dt-kpi-value" style="font-size:1.15rem"><%= summary.pending %></div></div></div></div>
+      </div>
 
-invoiceTable = $('#viewAllInvoices').DataTable({
-  searching: false,
-  order: [[1, 'desc']],
-  ajax: {
-    url: `/viewAllInvoicesDT?billing_name=${billing_name}&invoicestatus=${invoicestatus}&gst_number=${gstno}&amount=${amount}&gst_status=${gst_status}&start_date=${start_date}&end_date=${end_date}`,
-    type: 'POST'
-  },
-  columns: [
+      <div class="card mb-3">
+        <div class="card-body py-3">
+          <form method="get" action="/viewAllCreatedInvoices" class="form-row align-items-end">
+            <div class="col-md-3 mb-2"><label class="small font-weight-bold">Client</label><input class="form-control" name="client" value="<%= filters.client %>" placeholder="Company name"></div>
+            <div class="col-md-2 mb-2"><label class="small font-weight-bold">Type</label>
+              <select class="form-control" name="type"><option value="">All</option><option value="TAX" <%= filters.type === 'TAX' ? 'selected' : '' %>>Tax</option><option value="PERFORMA" <%= filters.type === 'PERFORMA' ? 'selected' : '' %>>Proforma</option></select></div>
+            <div class="col-md-2 mb-2"><label class="small font-weight-bold">Payment</label>
+              <select class="form-control" name="pay"><option value="">All</option><% ['Unpaid', 'Partly paid', 'Paid'].forEach(function (s) { %><option <%= filters.pay === s ? 'selected' : '' %>><%= s %></option><% }) %></select></div>
+            <div class="col-md-2 mb-2"><label class="small font-weight-bold">From</label><input type="date" class="form-control" name="start_date" value="<%= filters.start_date %>"></div>
+            <div class="col-md-2 mb-2"><label class="small font-weight-bold">To</label><input type="date" class="form-control" name="end_date" value="<%= filters.end_date %>"></div>
+            <div class="col-md-1 mb-2 d-flex">
+              <button class="btn btn-primary btn-block" title="Filter"><i class="fa fa-filter"></i></button>
+              <a href="/viewAllCreatedInvoices" class="btn btn-light ml-1" title="Reset"><i class="fa fa-undo"></i></a>
+            </div>
+          </form>
+        </div>
+      </div>
 
-    // ✅ GREEN ICON + SERIAL NUMBER
-    {
-      data: null,
-      orderable: false,
-      className: 'expand-cell',
-      render: function (data, type, row, meta) {
-        let sno = meta.row + meta.settings._iDisplayStart + 1;
-        return `
-          <div class="expand-cell">
-            <div class="expand-icon">+</div>
-            <span>${sno}</span>
-          </div>`;
-      }
-    },
+      <div class="card mb-4">
+        <div class="card-body">
+          <% if (!rows.length) { %>
+            <div class="text-center text-muted py-5"><i class="fad fa-file-invoice fa-2x d-block mb-2"></i>No invoices yet. <a href="/createInvoicePage">Create the first one</a>.</div>
+          <% } else { %>
+          <div class="table-responsive">
+            <table class="table table-hover text-nowrap mb-0" id="invoiceTable" width="100%">
+              <thead>
+                <tr>
+                  <th>Invoice</th><th>Date</th><th>Client</th><th>Type</th>
+                  <th class="text-right">Total</th><th class="text-right">Received</th><th class="text-right">Pending</th><th>Payment</th><th class="text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+              <% rows.forEach(function (r) { const i = r.inv, t = r.t; %>
+                <tr>
+                  <td data-order="<%= i.serial_no || 0 %>"><a class="font-weight-bold" href="/invoice-preview/<%= i._id %>"><%= i.invoice_no || '-' %></a></td>
+                  <td data-order="<%= new Date(i.createdAt).getTime() %>"><%= d(i.createdAt) %></td>
+                  <td><a href="/client-payments/view?client=<%= encodeURIComponent(i.billing_name || '') %>"><%= i.billing_name || '-' %></a><% if (!i.project_id) { %> <span class="badge badge-light" title="Not linked to a project yet">no project</span><% } %></td>
+                  <td><span class="badge badge-<%= i.type === 'TAX' ? 'primary' : 'secondary' %>"><%= i.type === 'TAX' ? 'Tax' : 'Proforma' %></span><%= t.calc.withGst ? '' : ' · no GST' %></td>
+                  <td class="text-right font-weight-bold" data-order="<%= t.total %>"><%= money(t.total, t.currency) %></td>
+                  <td class="text-right text-success" data-order="<%= t.received %>"><%= money(t.received, t.currency) %></td>
+                  <td class="text-right font-weight-bold <%= t.pending > 0 ? 'text-danger' : 'text-success' %>" data-order="<%= t.pending %>"><%= money(Math.max(0, t.pending), t.currency) %></td>
+                  <td><span class="badge badge-<%= tone[t.payStatus] %>"><%= t.payStatus %></span><% if (i.marked_paid) { %> <span class="small text-muted" title="Marked paid by hand">(marked)</span><% } %></td>
+                  <td class="text-right">
+                    <% if (t.pending > 0) { %>
+                      <button type="button" class="btn btn-sm btn-success js-receive" data-id="<%= i._id %>" data-no="<%= i.invoice_no %>" data-client="<%= i.billing_name %>" data-pending="<%= t.pending %>" data-sym="<%= money(0, t.currency).split(' ')[0] %>"><i class="fad fa-hand-holding-usd mr-1"></i>Received</button>
+                    <% } %>
+                    <div class="btn-group">
+                      <button type="button" class="btn btn-sm btn-light dropdown-toggle" data-toggle="dropdown" aria-expanded="false">More</button>
+                      <div class="dropdown-menu dropdown-menu-right">
+                        <a class="dropdown-item" href="/invoice-preview/<%= i._id %>"><i class="fa fa-eye mr-2"></i>View</a>
+                        <a class="dropdown-item" href="/download-invoice-pdf/<%= i._id %>"><i class="fa fa-file-pdf mr-2"></i>Download PDF</a>
+                        <a class="dropdown-item" href="/editInvoice/<%= i._id %>"><i class="fa fa-edit mr-2"></i>Edit</a>
+                        <% if (i.marked_paid) { %>
+                          <a class="dropdown-item" href="/invoice-mark-paid/<%= i._id %>"><i class="fa fa-undo mr-2"></i>Undo “marked paid”</a>
+                        <% } else if (t.pending > 0) { %>
+                          <a class="dropdown-item" href="/invoice-mark-paid/<%= i._id %>" title="For old invoices whose payment is already in Amount Management"><i class="fa fa-check mr-2"></i>Mark paid (already recorded)</a>
+                        <% } %>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item text-danger" href="javascript:void(0)" onclick="delete_sweet_alert('/deleteInvoice/<%= i._id %>', 'Delete invoice <%= i.invoice_no %>?')"><i class="fa fa-trash mr-2"></i>Delete</a>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              <% }) %>
+              </tbody>
+            </table>
+          </div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </main>
 
-    { data: 'invoice_no' },
-    { data: 'type' },
-    { data: 'billing_name' },
-    { data: 'company_address' },
-    { data: 'gst_number' },
-    { data: 'state' },
-    { data: 'state_code' },
-    { data: 'country' },
-    { data: 'description_of_service' },
-    { data: 'action', orderable: false }
-  ]
-});
+  <!-- Receive payment -->
+  <div class="modal fade" id="receiveModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+      <form class="modal-content" method="post" id="receiveForm">
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="fad fa-hand-holding-usd mr-2 text-success"></i>Payment received</h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+        </div>
+        <div class="modal-body">
+          <div class="alert alert-light border mb-3" id="rInfo"></div>
+          <div class="form-row">
+            <div class="form-group col-md-6">
+              <label>Amount received *</label>
+              <input type="number" step="0.01" min="0.01" class="form-control" name="amount" id="rAmount" required>
+              <div class="small text-muted mt-1"><a href="javascript:void(0)" id="rFull">Full pending amount</a></div>
+            </div>
+            <div class="form-group col-md-6">
+              <label>Date *</label>
+              <input type="date" class="form-control" name="date" value="<%= today %>" required>
+            </div>
+            <div class="form-group col-md-6">
+              <label>Mode</label>
+              <select class="form-control" name="payment_mode"><% ['Bank Transfer', 'UPI', 'Cheque', 'Cash', 'Card', 'PayPal / Wise'].forEach(function (m) { %><option><%= m %></option><% }) %></select>
+            </div>
+            <div class="form-group col-md-6">
+              <label>Received in</label>
+              <select class="form-control" name="bank_id"><option value="">Not set</option><% banks.forEach(function (b, n) { %><option value="<%= b._id %>" <%= n === 0 ? 'selected' : '' %>><%= b.bank_name %> · <%= String(b.account_number).slice(-4) %></option><% }) %></select>
+            </div>
+            <div class="form-group col-md-12">
+              <label>Transaction / UTR no.</label>
+              <input class="form-control" name="transaction_id" placeholder="Optional">
+            </div>
+            <div class="form-group col-md-12 mb-0">
+              <label>Note</label>
+              <input class="form-control" name="notes" placeholder="Optional, e.g. milestone 2">
+            </div>
+          </div>
+          <input type="hidden" name="back" value="/viewAllCreatedInvoices">
+          <div class="small text-muted mt-3">This adds the payment to the invoice, the project (received / remaining) and the client's payment record.</div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-success">Save payment</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
-// CLICK HANDLER
-$('#viewAllInvoices tbody').on('click', 'td.expand-cell', function () {
-  const tr = $(this).closest('tr');
-  const row = invoiceTable.row(tr);
-  const icon = $(this).find('.expand-icon');
-
-  if (row.child.isShown()) {
-    row.child.hide();
-    tr.removeClass('shown');
-    icon.text('+');
-  } else {
-    row.child(formatChild(row.data())).show();
-    tr.addClass('shown');
-    icon.text('−');
+  <%- include("../../partials/footer") %>
+<script>
+  $(window).on('load', function () { $('#preloader_admin').hide(); });
+  $(function () {
+    if ($('#invoiceTable').length && $.fn.DataTable) {
+      $('#invoiceTable').DataTable({ order: [[1, 'desc']], pageLength: 25, columnDefs: [{ orderable: false, targets: [8] }], language: { search: '', searchPlaceholder: 'Search invoices' } });
+    }
+    var pending = 0;
+    $(document).on('click', '.js-receive', function () {
+      var b = $(this);
+      pending = Number(b.data('pending')) || 0;
+      $('#receiveForm').attr('action', '/invoice-receive-payment/' + b.data('id'));
+      $('#rInfo').html('<strong>' + $('<div>').text(b.data('no')).html() + '</strong> &middot; ' + $('<div>').text(b.data('client')).html() + '<br>Pending: <strong class="text-danger">' + b.data('sym') + ' ' + pending.toLocaleString('en-IN', { minimumFractionDigits: 2 }) + '</strong>');
+      $('#rAmount').attr('max', pending).val(pending);
+      $('#receiveModal').modal('show');
+    });
+    $('#rFull').on('click', function () { $('#rAmount').val(pending); });
+  });
+  function delete_sweet_alert(url, text) {
+    Swal.fire({ title: 'Are you sure?', text: text, icon: 'warning', showCancelButton: true, confirmButtonColor: '#d33', confirmButtonText: 'Delete' })
+      .then(function (r) { if (r.isConfirmed) window.location.href = url; });
   }
-});
-
-});
-
-// FILTERS
-function applyFilters() {
-  invoiceTable.ajax.reload();
-}
-function resetFilters() {
-  $('#filterBillingName').val('');
-  $('#filterStatus').val('');
-  invoiceTable.ajax.reload();
-}
 </script>
-
-</div>

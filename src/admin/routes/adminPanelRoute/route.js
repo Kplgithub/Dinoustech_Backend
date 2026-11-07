@@ -673,7 +673,10 @@ router.get("/delete-project/:id", auth, projectController.deleteProject);
 router.get("/createInvoicePage", auth, projectController.createInvoicePage);
 router.post("/creatInvoiceData", auth, projectController.creatInvoiceData);
 router.get("/viewAllCreatedInvoices",auth,projectController.viewAllCreatedInvoices);
-router.post("/viewAllInvoicesDT", auth, projectController.viewAllInvoicesDT);
+router.post("/invoice-receive-payment/:id", auth, projectController.receiveInvoicePayment);
+router.get("/invoice-mark-paid/:id", auth, projectController.toggleInvoicePaid);
+router.get("/client-payments", auth, projectController.clientLedgerPage);
+router.get("/client-payments/view", auth, projectController.clientLedgerDetail);
 router.get("/invoice-preview/:id", auth, projectController.invoicePreview);
 router.get("/download-invoice-pdf/:id",auth,projectController.downloadInvoicePdf);
 router.get("/editInvoice/:id", auth, projectController.editInvoicePage);
@@ -695,6 +698,8 @@ router.get("/viewBankDetailsPage",auth,bankdetailsController.viewBankDetailsPage
 router.post("/viewAllBankDetailsDT",auth,bankdetailsController.viewAllBankDetailsDT);
 router.get("/edit_bank_details/:id",auth,bankdetailsController.editBankDetailsPage);
 router.post("/update_bank_details/:id",auth,bankdetailsController.updateBankDetails);
+router.get("/delete_bank_details/:id",auth,bankdetailsController.deleteBankDetails);
+router.get("/toggle_bank_status/:id",auth,bankdetailsController.toggleBankStatus);
 
 // ----------------EMPLOYEE MANAGER---------------------------
 

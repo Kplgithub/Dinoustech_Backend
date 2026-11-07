@@ -1,228 +1,60 @@
 <%- include("../../partials/head") %>
 <%- include("../../partials/bodyStartWithNavBar") %>
 <%- include("../../partials/sideNav") %>
-<%- include("../../partials/alertMsg") %>
-
 <div id="layoutSidenav_content">
   <main>
-
-    <!-- PAGE HEADER -->
-    <div class="page-header pb-10 page-header-dark bg-info">
-      <div class="container-fluid">
-        <div class="row align-items-center">
-          <div class="col">
-            <div class="page-header-content">
-              <h1 class="page-header-title fs-md-35 fs-20">
-                <div class="page-header-icon">
-                  <i class="fad fa-university text-white"></i>
-                </div>
-                <span class="text-capitalize">Bank Details Manager</span>
-              </h1>
-              <div class="page-header-subtitle fs-md-19 fs-14 text-capitalize">
-                View & Manage Bank Accounts
-              </div>
-            </div>
-          </div>
-          <div class="col-auto mb-md-0 mb-3">
-            <a href="/createBankDetailsPage" class="btn btn-sm btn-light text-uppercase">
-              <i class="fa fa-plus"></i>&nbsp;Add Bank
-            </a>
-          </div>
-        </div>
-      </div>
-    </div>
-
+    <%- include("../../partials/alertMsg") %>
+    <%- include("_pageHead", { icon: 'fa-university', title: 'Bank Accounts', subtitle: 'Accounts that show on invoices and where client payments are received.', actions: [{ href: '/createBankDetailsPage', icon: 'fa-plus', label: 'Add bank account' }] }) %>
     <div class="container-fluid mt-n10">
-
-      <!-- FILTER CARD -->
-      <div class="row">
-        <div class="col-md-12">
-          <div class="card mb-3">
-            <div class="card-heading p-3">
-              <form method="get" id="bankFilterForm" action="/viewBankDetailsPage">
-                <div class="sbp-preview position-relative">
-                  <div class="form-group">
-                    <div class="row mx-0 align-items-end">
-
-                        <div class="col-md">
-  <label class="text-bold">Account Type</label>
-  <select name="account_type" class="form-control form-control-solid">
-    <option value="">All Types</option>
-    <option value="Personal" <%= filters.account_type === 'Personal' ? 'selected' : '' %>>Personal</option>
-    <option value="Business" <%= filters.account_type === 'Business' ? 'selected' : '' %>>Business</option>
-    <option value="Corporate" <%= filters.account_type === 'Corporate' ? 'selected' : '' %>>Corporate</option>
-    <option value="Savings" <%= filters.account_type === 'Savings' ? 'selected' : '' %>>Savings</option>
-    <option value="Current" <%= filters.account_type === 'Current' ? 'selected' : '' %>>Current</option>
-  </select>
-</div>
-
-
-                      <div class="col-md">
-                        <label class="text-bold">Account Holder</label>
-                        <input type="text"
-                               name="account_holder_name"
-                               value="<%= filters.account_holder_name %>"
-                               placeholder="Search Account Holder"
-                               class="form-control form-control-solid">
-                      </div>
-
-                      <div class="col-md">
-                        <label class="text-bold">Account Number</label>
-                        <input type="text"
-                               name="account_number"
-                               value="<%= filters.account_number %>"
-                               placeholder="Search Account Number"
-                               class="form-control form-control-solid">
-                      </div>
-
-                      <div class="col-md">
-                        <label class="text-bold">Bank Name</label>
-                        <input type="text"
-                               name="bank_name"
-                               value="<%= filters.bank_name %>"
-                               placeholder="Search Bank"
-                               class="form-control form-control-solid">
-                      </div>
-
-                      <div class="col-md-auto text-right mb-md-3">
-                        <button class="btn btn-sm btn-success text-uppercase">
-                          <i class="far fa-check-circle"></i>&nbsp;Submit
-                        </button>
-                        <a href="/viewBankDetailsPage" class="btn btn-sm btn-warning text-uppercase">
-                          <i class="far fa-undo"></i>&nbsp;Reset
-                        </a>
-                      </div>
-
-                    </div>
-                  </div>
-                </div>
-              </form>
-            </div>
-          </div>
+      <div class="card mb-3">
+        <div class="card-body py-3">
+          <form method="get" action="/viewBankDetailsPage" class="form-row align-items-end">
+            <div class="col-md-5 mb-2"><label class="small font-weight-bold">Search</label><input class="form-control" name="search" value="<%= search %>" placeholder="Holder, account no., bank, IFSC"></div>
+            <div class="col-md-3 mb-2"><label class="small font-weight-bold">Account type</label>
+              <select class="form-control" name="account_type"><option value="">All types</option><% ['Current', 'Savings', 'Business', 'Corporate', 'Personal'].forEach(function (t) { %><option <%= account_type === t ? 'selected' : '' %>><%= t %></option><% }) %></select></div>
+            <div class="col-md-4 mb-2"><button class="btn btn-primary">Search</button> <a href="/viewBankDetailsPage" class="btn btn-light">Reset</a></div>
+          </form>
         </div>
       </div>
 
-      <!-- TABLE CARD -->
       <div class="card mb-4">
-        <div class="card-header">
-          <h5 class="card-title mb-0">
-            <i class="fas fa-list mr-2"></i>All Bank Details
-          </h5>
-        </div>
-
-        <div class="card-body">
-          <div class="datatable table-responsive">
-            <table class="table table-bordered table-hover text-nowrap"
-                   id="bankDetailsTable"
-                   width="100%" cellspacing="0">
-              <thead>
+        <div class="card-body p-0">
+          <% if (!banks.length) { %>
+            <div class="text-center py-5 px-3">
+              <i class="fad fa-university fa-2x d-block mb-2 text-muted"></i>
+              <div class="font-weight-bold mb-1"><%= search || account_type ? 'No account matches this search.' : 'No bank account added yet.' %></div>
+              <div class="text-muted small mb-3">Invoices use the default HDFC account until you add one here.</div>
+              <a href="/createBankDetailsPage" class="btn btn-primary btn-sm"><i class="fa fa-plus mr-1"></i> Add bank account</a>
+            </div>
+          <% } else { %>
+          <div class="table-responsive">
+            <table class="table table-hover mb-0 text-nowrap">
+              <thead><tr><th>Account holder</th><th>Account no.</th><th>Bank / branch</th><th>IFSC</th><th>Type</th><th>Status</th><th class="text-right">Received here</th><th>Added</th><th class="text-right">Actions</th></tr></thead>
+              <tbody>
+              <% banks.forEach(function (b, n) { const u = used[String(b._id)]; %>
                 <tr>
-                  <th>S NO.</th>
-                  <th>Account Holder</th>
-                  <th>Account Number</th>
-                  <th>Bank</th>
-                  <th>Branch</th>
-                  <th>Type</th>
-                  <th>IFSC</th>
-                  <th>Status</th>
-                  <th>Created Date</th>
-                  <th>Action</th>
+                  <td class="font-weight-bold"><%= b.account_holder_name %><% if (n === 0 && b.status === 'active' && !search && !account_type) { %> <span class="badge badge-light" title="Used on invoices unless another account is picked">default on invoices</span><% } %></td>
+                  <td><%= b.account_number %></td>
+                  <td><%= b.bank_name %><div class="small text-muted"><%= b.branch_name || '' %></div></td>
+                  <td><%= b.ifsc_code %></td>
+                  <td><%= b.account_type %></td>
+                  <td><span class="badge badge-<%= b.status === 'active' ? 'success' : 'secondary' %>"><%= b.status === 'active' ? 'Active' : 'Inactive' %></span></td>
+                  <td class="text-right"><%= u ? '₹ ' + Number(u.sum).toLocaleString('en-IN', { minimumFractionDigits: 2 }) + ' (' + u.count + ')' : '-' %></td>
+                  <td><%= b.created_at ? new Date(b.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '-' %></td>
+                  <td class="text-right">
+                    <a href="/edit_bank_details/<%= b._id %>" class="btn btn-sm btn-light">Edit</a>
+                    <a href="/toggle_bank_status/<%= b._id %>" class="btn btn-sm btn-light"><%= b.status === 'active' ? 'Deactivate' : 'Activate' %></a>
+                    <a href="/delete_bank_details/<%= b._id %>" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this bank account?')">Delete</a>
+                  </td>
                 </tr>
-              </thead>
-              <tbody></tbody>
-              <tfoot>
-                <tr>
-                  <th>S NO.</th>
-                  <th>Account Holder</th>
-                  <th>Account Number</th>
-                  <th>Bank</th>
-                  <th>Branch</th>
-                  <th>Type</th>
-                  <th>IFSC</th>
-                  <th>Status</th>
-                  <th>Created Date</th>
-                  <th>Action</th>
-                </tr>
-              </tfoot>
+              <% }) %>
+              </tbody>
             </table>
           </div>
+          <% } %>
         </div>
       </div>
-
     </div>
   </main>
-
   <%- include("../../partials/footer") %>
-</div>
-
-<!-- DATATABLE SCRIPT -->
-<script type="text/javascript">
-$(document).ready(function () {
-
-  $.fn.dataTable.ext.errMode = 'none';
-
-  const params = new URLSearchParams(window.location.search);
-
-  $('#bankDetailsTable').DataTable({
-    searching: false,
-    processing: true,
-    serverSide: true,
-    language: {
-      zeroRecords: "No bank details found"
-    },
-    ajax: {
-      url: '/viewAllBankDetailsDT',
-      type: 'POST',
-      data: function (d) {
-  d.account_holder_name = params.get('account_holder_name') || '';
-  d.account_number = params.get('account_number') || '';
-  d.bank_name = params.get('bank_name') || '';
-  d.account_type = params.get('account_type') || '';
-}
-
-    },
-    columns: [
-      { data: 'count' },
-      { data: 'account_holder_name' },
-      { data: 'account_number' },
-      { data: 'bank_name' },
-      { data: 'branch_name' },
-      { data: 'account_type' },
-      { data: 'ifsc_code' },
-      {
-        data: 'status',
-        render: data =>
-          data === 'active'
-            ? '<span class="badge badge-success">Active</span>'
-            : '<span class="badge badge-secondary">Inactive</span>'
-      },
-      { data: 'created_at' },
-      {
-        data: null,
-        orderable: false,
-        render: row => `
-          <div class="text-center">
-            <a href="/edit_bank_details/${row._id}"
-               class="btn btn-sm btn-warning">
-              Edit
-            </a>
-            <a href="/delete_bank_details/${row._id}"
-               onclick="return confirm('Delete this record?')"
-               class="btn btn-sm btn-danger">
-              Delete
-            </a>
-          </div>
-        `
-      }
-    ],
-    order: [[8, 'desc']]
-  });
-
-});
-</script>
-
-<script>
-$(window).on('load', function () {
-  $('#preloader_admin').hide();
-});
-</script>
+  <script>$(window).on('load', function () { $('#preloader_admin').hide(); });</script>
