@@ -10,6 +10,24 @@ const puppeteer = require("puppeteer");
 const amountReceivedModel = require('../../models/amountReceivedModel');
 const Counter = require("../../models/counterModel");
 const bankDetailsModel = require("../../models/BankDetails");
+const invoiceCalc = require("../../utils/invoiceCalc");
+const brandAssets = require("../../utils/brandAssets");
+
+// Everything the invoice template needs (same for preview and PDF)
+function invoiceViewData(invoice, showActions) {
+    const calc = invoiceCalc.calcInvoice(invoice);
+    return {
+        invoice,
+        calc,
+        seller: invoiceCalc.SELLER,
+        defaultSac: invoiceCalc.DEFAULT_SAC,
+        words: invoiceCalc.amountInWords(calc.total),
+        fmt: invoiceCalc.formatINR,
+        logoFull: brandAssets.logoFull,
+        logoSquare: brandAssets.logoSquare,
+        showActions,
+    };
+}
 
 
 
@@ -303,10 +321,8 @@ exports.createInvoicePage = async (req, res) => {
         res.locals.message = req.flash();
 
         const clients = await projectModel.find({});
-        const findInvoices = await invoiceModel.findOne({}, { serial_no: 1 }).sort({ serial_no: -1 });
-
-        const prefix = "DT"
-        const invoice_no = `${prefix}/24-25/${findInvoices.serial_no + 1}`;
+        // Next number like DT/26-27/86 (financial year from today; works with zero invoices)
+        const { invoiceNo: invoice_no } = await invoiceCalc.nextInvoiceNumber(invoiceModel);
 
         let invoice = null;
 
@@ -351,7 +367,8 @@ exports.editInvoicePage = async (req, res) => {
             sessiondata: req.session.data,
             msg: res.locals.message,
             clients: clients,
-            invoice: invoice
+            invoice: invoice,
+            invoice_no: invoice.invoice_no
         });
 
     } catch (error) {
@@ -382,9 +399,26 @@ exports.creatInvoiceData = async (req, res) => {
 exports.updateInvoice = async (req, res) => {
     try {
         const invoiceId = req.params.id;
-        const updateData = req.body;
+        const b = req.body;
+        const updateData = {
+            type: b.type,
+            billing_name: b.billing_name,
+            company_address: b.company_address,
+            gst_number: b.gst_number,
+            state: b.state,
+            state_code: b.state_code,
+            country: b.country,
+            description_of_service: b.description_of_service,
+            hsn_sac: (b.hsn_sac || '').trim() || invoiceCalc.DEFAULT_SAC,
+            quantity: Math.max(1, Number(b.quantity) || 1),
+            invoice_amount: Number(b.invoice_amount) || 0,
+            with_gst: String(b.with_gst).toLowerCase() !== 'false',
+        };
+        const calc = invoiceCalc.calcInvoice(updateData);
+        updateData.gst_amount = calc.gstAmount;
+        updateData.total_amount = calc.total;
 
-        await invoiceModel.findByIdAndUpdate(invoiceId, updateData);
+        await invoiceModel.findByIdAndUpdate(invoiceId, updateData, { runValidators: true });
 
         req.flash("success", "Invoice updated successfully");
         res.redirect("/viewAllCreatedInvoices"); // redirect to invoice list
@@ -564,28 +598,12 @@ exports.viewAllInvoicesDT = async (req, res) => {
 
 exports.invoicePreview = async (req, res) => {
     try {
-        res.locals.message = req.flash();
-        const invoiceId = req.params.id;
-
-        const invoice = await invoiceModel.findById(invoiceId);
-          // 2. Convert logo to Base64
-        const logoPath = path.join(__dirname, "../../../public/company_logo.jpg");
-        const logoBase64 = fs.readFileSync(logoPath).toString("base64");
-        const logo = `data:image/jpeg;base64,${logoBase64}`;
-
-
+        const invoice = await invoiceModel.findById(req.params.id).lean();
         if (!invoice) {
             req.flash("error", "Invoice not found");
             return res.redirect("/viewAllCreatedInvoices");
         }
-
-        res.render("project/viewInvoices", {
-            sessiondata: req.session.data,
-            msg: res.locals.message,
-            invoice,
-            logo
-        });
-
+        res.render("project/invoiceDocument", invoiceViewData(invoice, true));
     } catch (error) {
         console.log("Invoice Preview Error:", error);
         req.flash("error", "Error loading invoice preview");
@@ -594,64 +612,36 @@ exports.invoicePreview = async (req, res) => {
 };
 
 exports.downloadInvoicePdf = async (req, res) => {
+    let browser;
     try {
-        // 1. Fetch invoice from DB
-        const invoice = await invoiceModel.findById(req.params.id);
-
+        const invoice = await invoiceModel.findById(req.params.id).lean();
         if (!invoice) {
             return res.status(404).send("Invoice not found");
         }
+        const templatePath = path.join(__dirname, "../views/project/invoiceDocument.ejs");
+        const html = await ejs.renderFile(templatePath, invoiceViewData(invoice, false));
 
-        // 2. Convert logo to Base64
-        const logoPath = path.join(__dirname, "../../../public/company_logo.jpg");
-        const logoBase64 = fs.readFileSync(logoPath).toString("base64");
-        const logo = `data:image/jpeg;base64,${logoBase64}`;
-
-        // 3. Render EJS template to HTML
-        const templatePath = path.join(__dirname, "../views/project/downloadpdf.ejs");
-        const html = await ejs.renderFile(templatePath, { invoice, logo });
-
-        // 4. Launch Puppeteer
-        // const browser = await puppeteer.launch({
-        //     headless: true,
-        //     args: ["--no-sandbox", "--disable-setuid-sandbox"],
-        // });
         const isProd = process.env.NODE_ENV === "prod";
-
-        const browser = await puppeteer.launch({
+        browser = await puppeteer.launch({
             headless: isProd ? "new" : true,
             args: isProd
-                ? [
-                    "--no-sandbox",
-                    "--disable-setuid-sandbox",
-                    "--disable-dev-shm-usage",
-                    "--disable-gpu"
-                ]
+                ? ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage", "--disable-gpu"]
                 : []
         });
-
         const page = await browser.newPage();
-
-        // Optional: Increase timeout if your invoice HTML is heavy
         await page.setContent(html, { waitUntil: "networkidle0", timeout: 60000 });
+        const pdfBuffer = await page.pdf({ format: "A4", printBackground: true, preferCSSPageSize: true });
 
-        // 5. Generate PDF buffer
-        const pdfBuffer = await page.pdf({
-            format: "A4",
-            printBackground: true,
-            margin: { top: "0.5cm", bottom: "0.5cm", left: "0.5cm", right: "0.5cm" },
-        });
-
-        await browser.close();
-
-        // 6. Send PDF to browser safely
+        const safeName = String(invoice.invoice_no || "invoice").replace(/[^A-Za-z0-9-]+/g, "-");
         res.setHeader("Content-Type", "application/pdf");
-        res.setHeader("Content-Disposition", `attachment; filename=invoice_${invoice.invoice_no || "pdf"}.pdf`);
+        res.setHeader("Content-Disposition", `attachment; filename=invoice_${safeName}.pdf`);
         res.setHeader("Content-Length", pdfBuffer.length);
         return res.end(pdfBuffer);
     } catch (error) {
         console.error("PDF Generation Error:", error);
         return res.status(500).send("Failed to generate PDF");
+    } finally {
+        if (browser) await browser.close().catch(() => {});
     }
 };
 
@@ -884,7 +874,11 @@ exports.receivedAmountDataTable = async (req, res) => {
     if (start_date || end_date) {
       match.date = {};
       if (start_date) match.date.$gte = new Date(start_date);
-      if (end_date) match.date.$lte = new Date(end_date);
+      if (end_date) {
+        const end = new Date(end_date);
+        end.setHours(23, 59, 59, 999);
+        match.date.$lte = end;
+      }
     }
     const basePipeline = [
       {
@@ -1115,9 +1109,25 @@ exports.addPaymentData = async (req, res) => {
         }
 
         // ❗ Correct validation
-        if (Number(amount) > Number(remaining_amount)) {
-            req.flash("error", "Amount cannot be greater than remaining amount!");
-            return res.redirect(id ? `/addReceivedAmountPage?id=${id}` : `/manageReceivedAmountPage`);
+        if (!(Number(amount) > 0)) {
+            req.flash("error", "Amount must be more than 0");
+            return res.redirect(id ? `/addReceivedAmountPage?id=${id}` : `/addReceivedAmountPage`);
+        }
+
+        // Check against the project's real remaining amount (not the value sent by the form)
+        const project = await projectModel.findById(company_name).lean();
+        if (!project) {
+            req.flash("error", "Project not found");
+            return res.redirect(id ? `/addReceivedAmountPage?id=${id}` : `/addReceivedAmountPage`);
+        }
+        let allowed = Number(project.remaining_amount) || 0;
+        if (id) {
+            const old = await amountReceivedModel.findById(id).lean();
+            if (old && String(old.company_name) === String(company_name)) allowed += Number(old.amount) || 0;
+        }
+        if (Number(amount) > allowed + 0.001) {
+            req.flash("error", `Amount cannot be more than the remaining amount (₹${allowed.toLocaleString("en-IN")})`);
+            return res.redirect(id ? `/addReceivedAmountPage?id=${id}` : `/addReceivedAmountPage`);
         }
 
 
@@ -1143,7 +1153,7 @@ exports.addPaymentData = async (req, res) => {
                 payment_mode,
                 transaction_id,
                 notes,
-                total: Number(total),
+                total: Number(total) || Number(amount) + (Number(amount) * (Number(gst_percentage) || 0)) / 100,
                 bank_id: req.body.bank_id || null
             });
 
@@ -1183,7 +1193,7 @@ exports.addPaymentData = async (req, res) => {
             payment_mode: payment_mode || 'Bank Transfer',
             transaction_id,
             notes,
-            total: Number(total) || Number(amount) + (Number(amount) * Number(gst_percentage)) / 100,
+            total: Number(total) || Number(amount) + (Number(amount) * (Number(gst_percentage) || 0)) / 100,
             bank_id: req.body.bank_id || null
         });
 
@@ -1244,6 +1254,16 @@ exports.deletePayment = async (req, res) => {
 
         if (!payment) {
             return res.status(404).json({ error: 'Payment not found' });
+        }
+
+        // Put the amount back on the project so deposited / remaining stay correct
+        if (payment.company_name) {
+            await projectModel.findByIdAndUpdate(payment.company_name, {
+                $inc: {
+                    deposited_amount: -(Number(payment.amount) || 0),
+                    remaining_amount: Number(payment.amount) || 0
+                }
+            });
         }
 
         res.json({

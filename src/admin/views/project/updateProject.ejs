@@ -170,31 +170,33 @@
                             <div class="input-group">
                                 <span class="input-group-text"><i class="fas fa-percentage"></i></span>
                                 <select name="with_gst" class="form-select">
-                                    <option value=true <%= project.with_gst === "true" ? "selected" : "" %>>With GST</option>
-                                    <option value=false <%= project.with_gst === "false" ? "selected" : "" %>>Without GST</option>
+                                    <option value=true <%= String(project.with_gst) === "true" ? "selected" : "" %>>With GST</option>
+                                    <option value=false <%= String(project.with_gst) === "false" ? "selected" : "" %>>Without GST</option>
                                 </select>
                             </div>
                         </div>
 
                         <!-- Added: Deposited Amount -->
                         <div class="col-md-6 mb-3">
-                            <label class="form-label fw-semibold">Deposited Amount <span class="text-danger">*</span></label>
+                            <label class="form-label fw-semibold">Deposited Amount <small class="text-muted">(from payments)</small></label>
                             <div class="input-group">
                                 <span class="input-group-text"><i class="fas fa-rupee-sign"></i></span>
                                 <input type="number" name="deposited_amount" 
                                        value="<%= project.deposited_amount %>" 
-                                       class="form-control" placeholder="0.00" min="0" step="0.01" required>
+                                       class="form-control" placeholder="0.00" step="0.01" readonly
+                                       title="Changes automatically when you add or delete a payment in Amount Management">
                             </div>
                         </div>
 
                         <!-- Added: Remaining Amount -->
                         <div class="col-md-6 mb-3">
-                            <label class="form-label fw-semibold">Remaining Amount <span class="text-danger">*</span></label>
+                            <label class="form-label fw-semibold">Remaining Amount <small class="text-muted">(auto)</small></label>
                             <div class="input-group">
                                 <span class="input-group-text"><i class="fas fa-rupee-sign"></i></span>
                                 <input type="number" name="remaining_amount" 
                                        value="<%= project.remaining_amount %>" 
-                                       class="form-control" placeholder="0.00" min="0" step="0.01" required>
+                                       class="form-control" placeholder="0.00" step="0.01" readonly
+                                       title="Changes automatically when you add or delete a payment in Amount Management">
                             </div>
                         </div>
                     </div>
