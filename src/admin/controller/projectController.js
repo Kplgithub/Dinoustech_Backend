@@ -603,7 +603,9 @@ exports.downloadInvoicePdf = async (req, res) => {
 
         const safeName = String(invoice.invoice_no || "invoice").replace(/[^A-Za-z0-9-]+/g, "-");
         res.setHeader("Content-Type", "application/pdf");
-        res.setHeader("Content-Disposition", `attachment; filename=invoice_${safeName}.pdf`);
+        // Opens in the browser tab (Kapil, 2026-11-07); ?download=1 forces a file download
+        const disposition = req.query.download === "1" ? "attachment" : "inline";
+        res.setHeader("Content-Disposition", `${disposition}; filename=invoice_${safeName}.pdf`);
         res.setHeader("Content-Length", pdfBuffer.length);
         return res.end(pdfBuffer);
     } catch (error) {

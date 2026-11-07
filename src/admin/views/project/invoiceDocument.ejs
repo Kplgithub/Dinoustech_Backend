@@ -97,7 +97,7 @@
   <div style="display:flex;gap:8px;">
     <a href="/editInvoice/<%= invoice._id %>">Edit</a>
     <button type="button" onclick="window.print()">Print</button>
-    <a class="primary" href="/download-invoice-pdf/<%= invoice._id %>">Download PDF</a>
+    <a class="primary" href="/download-invoice-pdf/<%= invoice._id %>" target="_blank" rel="noopener">Open PDF</a>
   </div>
 </div>
 <% } %>

@@ -86,7 +86,7 @@
                       <button type="button" class="btn btn-sm btn-light dropdown-toggle" data-toggle="dropdown" aria-expanded="false">More</button>
                       <div class="dropdown-menu dropdown-menu-right">
                         <a class="dropdown-item" href="/invoice-preview/<%= i._id %>"><i class="fa fa-eye mr-2"></i>View</a>
-                        <a class="dropdown-item" href="/download-invoice-pdf/<%= i._id %>"><i class="fa fa-file-pdf mr-2"></i>Download PDF</a>
+                        <a class="dropdown-item" href="/download-invoice-pdf/<%= i._id %>" target="_blank" rel="noopener"><i class="fa fa-file-pdf mr-2"></i>Open PDF</a>
                         <a class="dropdown-item" href="/editInvoice/<%= i._id %>"><i class="fa fa-edit mr-2"></i>Edit</a>
                         <div class="dropdown-divider"></div>
                         <a class="dropdown-item text-danger" href="javascript:void(0)" onclick="delete_sweet_alert('/deleteInvoice/<%= i._id %>', 'Delete invoice <%= i.invoice_no %>?')"><i class="fa fa-trash mr-2"></i>Delete</a>
