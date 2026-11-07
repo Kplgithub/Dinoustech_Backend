@@ -42,7 +42,7 @@ async function syncInvoice(invoiceId) {
 function invoiceTotals(inv) {
   const calc = invoiceCalc.calcInvoice(inv);
   const total = round2(calc.total);
-  const received = inv.marked_paid ? total : round2(Number(inv.received_amount) || 0);
+  const received = round2(Number(inv.received_amount) || 0);
   const pending = round2(total - received);
   let payStatus = "Unpaid";
   if (total > 0 && pending <= 0) payStatus = "Paid";
