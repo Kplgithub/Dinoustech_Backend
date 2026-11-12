@@ -12,7 +12,7 @@ const SELLER = {
     "Chitrakoot Marg, Ajmer Road, Jaipur,",
     "Rajasthan, India - 302021",
   ],
-  phone: "+91 91663 73236",
+  phone: "+91 95495 81582",
   website: "www.dinoustech.com",
   bank: {
     accountName: "Dinoustech Private Limited",
