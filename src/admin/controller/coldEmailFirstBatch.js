@@ -1,7 +1,7 @@
 // The first 7 cold emails, sent on 2026-11-02 from kapil@dinoustech.com
 // (before the Cold Email Manager existed). Used to fill the list and the
 // email text for these rows. Text copied from Gmail Sent.
-const SIGN = '\n\nKapil\nDinoustech | https://dinoustech.com | +91 91663 73236\n\nNot relevant? Just reply "no" and I won\'t follow up.';
+const SIGN = '\n\nKapil\nDinoustech | https://dinoustech.com | +91 95495 81582\n\nNot relevant? Just reply "no" and I won\'t follow up.';
 const GMAIL = (id) => `https://mail.google.com/mail/?authuser=kapil@dinoustech.com#all/${id}`;
 
 module.exports = [
