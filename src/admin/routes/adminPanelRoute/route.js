@@ -95,6 +95,7 @@ const portfolioCategoryController = require("../../controller/portfolioCategoryC
 const solutionController = require("../../controller/solutionController");
 const industriesController = require("../../controller/industriesController");
 const blogController = require("../../controller/blogController");
+const blogAnalyticsController = require("../../controller/blogAnalyticsController");
 const careerController = require("../../controller/careerController");
 const adminController = require("../../controller/adminController");
 const formController = require("../../controller/formController");
@@ -269,6 +270,9 @@ router.post(
 );
 router.get("/deleteBlog", auth, blogController.delete_blog_data);
 router.post("/blog-status-change", auth, blogController.blog_Status_Change);
+// Blog Analytics: views, readers and read time per blog (website beacon data)
+router.get("/blog-analytics", auth, blogAnalyticsController.analytics_page);
+router.get("/blog-analytics-data", auth, blogAnalyticsController.analytics_data);
 
 //-------------------solutions------------------
 
