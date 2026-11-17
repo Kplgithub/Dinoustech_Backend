@@ -85,12 +85,16 @@ exports.calculateSalary = ({
   const absentRelaxation    = Math.min(absentDays, remainingRelaxation);
   const effectiveAbsentDays = Math.max(0, absentDays - absentRelaxation);
 
-  const totalRelaxation     = leaveRelaxation + absentRelaxation;
+  // Step 3: Still left? It covers half days (1 day = 2 half days)
+  const halfDayRelaxation   = Math.min(halfDays, Math.floor((remainingRelaxation - absentRelaxation) * 2));
+  const effectiveHalfDays   = Math.max(0, halfDays - halfDayRelaxation);
+
+  const totalRelaxation     = leaveRelaxation + absentRelaxation + halfDayRelaxation / 2;
 
   // Deductions
   const absentDeduction  = Math.round(perDaySalary * effectiveAbsentDays);
   const leaveDeduction   = Math.round(perDaySalary * effectiveLeaveDays);
-  const halfDayDeduction = Math.round((perDaySalary / 2) * halfDays);
+  const halfDayDeduction = Math.round((perDaySalary / 2) * effectiveHalfDays);
 
   // Claimed allowances total
   const totalClaimedAllowance = claimedAllowances.reduce(
@@ -117,6 +121,8 @@ exports.calculateSalary = ({
     effectiveLeaveDays,
     absentRelaxation,
     leaveRelaxation,
+    halfDayRelaxation,
+    effectiveHalfDays,
     totalRelaxation,
     absentDeduction,
     leaveDeduction,
@@ -243,6 +249,7 @@ exports.getSalaryPreview = async (req, res) => {
       absentDays,
       absentRelaxation:      result.absentRelaxation,
       leaveRelaxation:       result.leaveRelaxation,
+      halfDayRelaxation:     result.halfDayRelaxation,
       totalRelaxationUsed:   result.totalRelaxation,
       effectiveAbsentDays:   result.effectiveAbsentDays,
       effectiveLeaveDays:    result.effectiveLeaveDays,
@@ -385,7 +392,11 @@ exports.generateSalaryLedgerdata = async (req, res) => {
     const absentRelaxation    = Math.min(rawAbsentDays, remainingRelaxation);
     const effectiveAbsentDays = Math.max(0, rawAbsentDays - absentRelaxation);
     
-    const totalRelaxation     = leaveRelaxation + absentRelaxation;
+    // Step 3: Still left? It covers half days (1 day = 2 half days)
+    const halfDayRelaxation   = Math.min(halfDays, Math.floor((remainingRelaxation - absentRelaxation) * 2));
+    const effectiveHalfDays   = Math.max(0, halfDays - halfDayRelaxation);
+
+    const totalRelaxation     = leaveRelaxation + absentRelaxation + halfDayRelaxation / 2;
 
     // Per day salary
     const perDaySalary = totalCalendarDays > 0
@@ -395,7 +406,7 @@ exports.generateSalaryLedgerdata = async (req, res) => {
     // Deductions
     const absentDeduction  = Math.round(perDaySalary * effectiveAbsentDays);
     const leaveDeduction   = Math.round(perDaySalary * effectiveLeaveDays);
-    const halfDayDeduction = Math.round((perDaySalary / 2) * halfDays);
+    const halfDayDeduction = Math.round((perDaySalary / 2) * effectiveHalfDays);
 
     // Claimed allowances
     const totalClaimedAllowance = parsedClaimedAllowances.reduce(
@@ -461,6 +472,7 @@ exports.generateSalaryLedgerdata = async (req, res) => {
       relaxation: {
         absentRelaxation: safeNum(absentRelaxation),
         leaveRelaxation:  safeNum(leaveRelaxation),
+        halfDayRelaxation: safeNum(halfDayRelaxation),
         totalRelaxation:  safeNum(totalRelaxation)
       },
       perDaySalary: safeNum(perDaySalary),
@@ -815,7 +827,11 @@ exports.updateSalaryLedger = async (req, res) => {
     const absentRelaxation    = Math.min(rawAbsentDays, remainingRelaxation);
     const effectiveAbsentDays = Math.max(0, rawAbsentDays - absentRelaxation);
     
-    const totalRelaxation     = leaveRelaxation + absentRelaxation;
+    // Step 3: Still left? It covers half days (1 day = 2 half days)
+    const halfDayRelaxation   = Math.min(halfDays, Math.floor((remainingRelaxation - absentRelaxation) * 2));
+    const effectiveHalfDays   = Math.max(0, halfDays - halfDayRelaxation);
+
+    const totalRelaxation     = leaveRelaxation + absentRelaxation + halfDayRelaxation / 2;
 
     // Per day salary
     const perDaySalary = totalCalendarDays > 0
@@ -825,7 +841,7 @@ exports.updateSalaryLedger = async (req, res) => {
     // Deductions
     const absentDeduction  = Math.round(perDaySalary * effectiveAbsentDays);
     const leaveDeduction   = Math.round(perDaySalary * effectiveLeaveDays);
-    const halfDayDeduction = Math.round((perDaySalary / 2) * halfDays);
+    const halfDayDeduction = Math.round((perDaySalary / 2) * effectiveHalfDays);
 
     // Keep existing claimed allowances
     const existingClaimedAllowances = ledger.claimedAllowances || [];
@@ -881,6 +897,7 @@ exports.updateSalaryLedger = async (req, res) => {
       relaxation: {
         absentRelaxation: safeNum(absentRelaxation),
         leaveRelaxation:  safeNum(leaveRelaxation),
+        halfDayRelaxation: safeNum(halfDayRelaxation),
         totalRelaxation:  safeNum(totalRelaxation)
       },
       perDaySalary: safeNum(perDaySalary),

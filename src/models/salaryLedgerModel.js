@@ -61,6 +61,7 @@ const SalarySchema = new mongoose.Schema({
     relaxation: {
         absentRelaxation: { type: Number, default: 0 },
         leaveRelaxation:  { type: Number, default: 0 },
+        halfDayRelaxation: { type: Number, default: 0 }, // half days made free (count of half days)
         totalRelaxation:  { type: Number, default: 0 }
     },
     perDaySalary:  { type: Number, default: 0 },
