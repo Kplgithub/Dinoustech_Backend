@@ -20,7 +20,9 @@ exports.employeeInsert = async (req, res, next) => {
             teamLeadId,
             salaryDetails,
             personalEmail,
-            bloodGroup
+            bloodGroup,
+            panNumber,
+            workLocation
         } = req.body;
 
         if (!name || !email || !departmentId || !joiningDate) {
@@ -138,7 +140,9 @@ exports.employeeInsert = async (req, res, next) => {
                 }
             },
             personalEmail: personalEmail.trim(),
-            bloodGroup: bloodGroup.trim()
+            bloodGroup: bloodGroup.trim(),
+            panNumber: String(panNumber || "").trim().toUpperCase(),
+            workLocation: String(workLocation || "").trim() || "Jaipur"
         });
 
         await Department.findByIdAndUpdate(departmentId, {
@@ -366,7 +370,9 @@ exports.employeeUpdate = async (req, res) => {
             teamLeadId,
             salaryDetails,
             personalEmail,
-            bloodGroup
+            bloodGroup,
+            panNumber,
+            workLocation
         } = req.body;
 
         const currentEmployeeId = req.params.id;
@@ -450,7 +456,9 @@ exports.employeeUpdate = async (req, res) => {
                 }
             },
             personalEmail: personalEmail.trim(),
-            bloodGroup: bloodGroup.trim()
+            bloodGroup: bloodGroup.trim(),
+            panNumber: String(panNumber || "").trim().toUpperCase(),
+            workLocation: String(workLocation || "").trim() || "Jaipur"
         });
 
         //  FIX: Department count update (only if changed)

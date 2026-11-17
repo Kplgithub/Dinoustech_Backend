@@ -742,6 +742,7 @@ router.post("/generate-Salary-Ledger",auth,salaryLedgerController.generateSalary
 router.get("/salary-ledger-list",auth,salaryLedgerController.salaryLedgerListPage);
 router.get("/getSalaryLedgerList",auth,salaryLedgerController.getSalaryLedgerList);
 router.get("/view-salary/:id", auth, salaryLedgerController.viewSalaryLedger);
+router.get("/salary-slip/:id", auth, salaryLedgerController.salarySlip);
 router.get("/edit-salary-ledger/:id",auth,salaryLedgerController.editSalaryLedgerPage);
 router.post("/edit-salary-ledger/:id",auth,salaryLedgerController.updateSalaryLedger);
 router.get("/employee-leave-list",auth,salaryLedgerController.employeeLeaveListPage);

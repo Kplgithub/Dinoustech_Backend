@@ -106,6 +106,10 @@ const EmployeeSchema = new mongoose.Schema(
       default: false
     },
    
+// Shown on the monthly salary slip
+panNumber:    { type: String, trim: true, uppercase: true, default: "" },
+workLocation: { type: String, trim: true, default: "Jaipur" },
+
 salaryDetails: {
   basicSalary: { type: Number, default: 0 },
   bonus:       { type: Number, default: 0 },

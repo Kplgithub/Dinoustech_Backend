@@ -66,6 +66,15 @@ new CronJob("17 * * * *", () => {
   gmailColdSync.sync().then((r) => r && !r.skipped && console.log("Gmail cold email sync:", JSON.stringify(r)));
 }, null, true, "Asia/Kolkata");
 
+// Salary: on the 16th of every month at 10:00 AM IST, generate last month's
+// salary ledger + slip for every active employee who doesn't have one yet.
+const { autoGenerateSalaries } = require("./src/utils/salaryAutoGenerate");
+new CronJob("0 10 16 * *", () => {
+  autoGenerateSalaries()
+    .then((r) => console.log("Salary auto-generate:", JSON.stringify(r)))
+    .catch((e) => console.error("Salary auto-generate failed:", e));
+}, null, true, "Asia/Kolkata");
+
 app.listen(port, () => {
   console.log(`server started on port ${port}`);
 });

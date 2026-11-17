@@ -11,6 +11,7 @@ const profileUpload = require("../../middlewares/profileUpload");
 const { authenticateEmployee } = require("../middlewares/employeeAuth");
 const workLogController = require("../controllers/workLogController");
 const holidayController = require("../controllers/holidayController");
+const salarySlipController = require("../controllers/salarySlipController");
 router.use((req, res, next) => {
   console.log(`Route Hit: ${req.method} ${req.originalUrl}`);
   next();
@@ -91,6 +92,18 @@ router.put(
   authenticateEmployee,
   leaveController.editLeave,
 );
+// Monthly salary slips (PDF in the HR payslip format)
+router.get(
+  "/employee-salary-slips",
+  authenticateEmployee,
+  salarySlipController.listSlips,
+);
+router.get(
+  "/employee-salary-slip/:id",
+  authenticateEmployee,
+  salarySlipController.downloadSlip,
+);
+
 // Office holiday calendar (holidays chosen in Admin > Office Calendar + weekly offs)
 router.get(
   "/employee-holidays",
