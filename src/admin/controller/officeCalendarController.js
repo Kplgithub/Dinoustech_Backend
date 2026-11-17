@@ -1,6 +1,7 @@
 const holidayModel = require("../../models/holidayModel");
 const settingModel = require("../../models/officeCalendarSettingModel");
 const officeCalendar = require("../../utils/officeCalendar");
+const govtHolidays = require("../../data/indiaGovtHolidays.json").holidays;
 
 // Admin > Office Calendar
 // Mark office holidays and choose weekly offs (Sunday, which Saturdays).
@@ -33,11 +34,22 @@ exports.data = async (req, res) => {
       holidayModel
         .find({ date: { $gte: `${year}-01-01`, $lte: `${year}-12-31` } })
         .sort({ date: 1 })
-        .select("date title")
+        .select("date title source govtType")
         .lean(),
     ]);
 
-    res.json({ success: true, year, settings, holidays });
+    // Government holiday list for the year; selected = already an office holiday
+    const byDate = {};
+    holidays.forEach((h) => { byDate[h.date] = h; });
+    const govt = govtHolidays
+      .filter((g) => g.date.startsWith(`${year}-`))
+      .map((g) => ({
+        ...g,
+        selected: !!byDate[g.date] && byDate[g.date].title === g.title,
+        dateTaken: !!byDate[g.date] && byDate[g.date].title !== g.title ? byDate[g.date].title : null,
+      }));
+
+    res.json({ success: true, year, settings, holidays, govtHolidays: govt });
   } catch (err) {
     console.error("officeCalendar data error:", err);
     res.status(500).json({ success: false, message: "Server error" });
@@ -52,9 +64,11 @@ exports.saveHoliday = async (req, res) => {
     if (!isRealDate(date)) return res.status(400).json({ success: false, message: "Valid date is required" });
     if (!title) return res.status(400).json({ success: false, message: "Holiday name is required" });
 
+    const source = req.body.source === "govt" ? "govt" : "custom";
+    const govtType = source === "govt" && ["gazetted", "restricted"].includes(req.body.govtType) ? req.body.govtType : null;
     const holiday = await holidayModel.findOneAndUpdate(
       { date },
-      { date, title, createdBy: req.session?.data?.email || null },
+      { date, title, source, govtType, createdBy: req.session?.data?.email || null },
       { upsert: true, new: true, setDefaultsOnInsert: true }
     );
     res.json({ success: true, holiday: { date: holiday.date, title: holiday.title } });

@@ -1,0 +1,490 @@
+{
+ "note": "Central Government of India holidays. gazetted = compulsory, restricted = optional. Generated from the open-source python holidays package (v0.108). Dates marked (estimated) depend on moon sighting; admin can change the date before selecting.",
+ "holidays": [
+  {
+   "date": "2026-01-01",
+   "title": "New Year's Day",
+   "type": "restricted"
+  },
+  {
+   "date": "2026-01-03",
+   "title": "Hazarat Ali's Birthday",
+   "type": "restricted"
+  },
+  {
+   "date": "2026-01-14",
+   "title": "Magh Bihu / Makar Sankranti / Pongal",
+   "type": "restricted"
+  },
+  {
+   "date": "2026-01-23",
+   "title": "Basant Panchami / Shri Panchami",
+   "type": "restricted"
+  },
+  {
+   "date": "2026-01-26",
+   "title": "Republic Day",
+   "type": "gazetted"
+  },
+  {
+   "date": "2026-02-01",
+   "title": "Guru Ravi Das's Jayanti",
+   "type": "restricted"
+  },
+  {
+   "date": "2026-02-12",
+   "title": "Swami Dayanand Saraswati's Jayanti",
+   "type": "restricted"
+  },
+  {
+   "date": "2026-02-15",
+   "title": "Maha Shivaratri",
+   "type": "restricted"
+  },
+  {
+   "date": "2026-02-19",
+   "title": "Shivaji's Jayanti",
+   "type": "restricted"
+  },
+  {
+   "date": "2026-03-03",
+   "title": "Dolyatra / Holika Dahan",
+   "type": "restricted"
+  },
+  {
+   "date": "2026-03-04",
+   "title": "Holi",
+   "type": "gazetted"
+  },
+  {
+   "date": "2026-03-19",
+   "title": "Chaitra Sukladi / Cheti Chand / Gudi Padwa / Ugadi",
+   "type": "restricted"
+  },
+  {
+   "date": "2026-03-20",
+   "title": "Jamat-Ul-Vida",
+   "type": "restricted"
+  },
+  {
+   "date": "2026-03-21",
+   "title": "Id-ul-Fitr",
+   "type": "gazetted"
+  },
+  {
+   "date": "2026-03-26",
+   "title": "Ram Navami",
+   "type": "gazetted"
+  },
+  {
+   "date": "2026-03-31",
+   "title": "Mahavir Jayanti",
+   "type": "gazetted"
+  },
+  {
+   "date": "2026-04-03",
+   "title": "Good Friday",
+   "type": "gazetted"
+  },
+  {
+   "date": "2026-04-05",
+   "title": "Easter Sunday",
+   "type": "restricted"
+  },
+  {
+   "date": "2026-04-14",
+   "title": "Dr. B. R. Ambedkar's Jayanti",
+   "type": "gazetted"
+  },
+  {
+   "date": "2026-04-14",
+   "title": "Meshadi (Tamil New Year's Day) / Vaisakhi",
+   "type": "restricted"
+  },
+  {
+   "date": "2026-04-15",
+   "title": "Bahag Bihu / Vaisakhadi / Vishu",
+   "type": "restricted"
+  },
+  {
+   "date": "2026-05-01",
+   "title": "Buddha Purnima",
+   "type": "gazetted"
+  },
+  {
+   "date": "2026-05-09",
+   "title": "Guru Rabindranath's Jayanti",
+   "type": "restricted"
+  },
+  {
+   "date": "2026-05-27",
+   "title": "Id-ul-Zuha (Bakrid)",
+   "type": "gazetted"
+  },
+  {
+   "date": "2026-06-26",
+   "title": "Muharram",
+   "type": "gazetted"
+  },
+  {
+   "date": "2026-07-16",
+   "title": "Rath Yatra",
+   "type": "restricted"
+  },
+  {
+   "date": "2026-08-15",
+   "title": "Independence Day",
+   "type": "gazetted"
+  },
+  {
+   "date": "2026-08-15",
+   "title": "Parsi New Year",
+   "type": "restricted"
+  },
+  {
+   "date": "2026-08-26",
+   "title": "Milad-un-Nabi",
+   "type": "gazetted"
+  },
+  {
+   "date": "2026-08-26",
+   "title": "Onam",
+   "type": "restricted"
+  },
+  {
+   "date": "2026-08-28",
+   "title": "Raksha Bandhan",
+   "type": "restricted"
+  },
+  {
+   "date": "2026-09-04",
+   "title": "Janmashtami (Vaishnava)",
+   "type": "gazetted"
+  },
+  {
+   "date": "2026-09-14",
+   "title": "Ganesh Chaturthi / Vinayak Chaturthi",
+   "type": "restricted"
+  },
+  {
+   "date": "2026-10-02",
+   "title": "Mahatma Gandhi's Jayanti",
+   "type": "gazetted"
+  },
+  {
+   "date": "2026-10-18",
+   "title": "Dussehra (Saptami)",
+   "type": "restricted"
+  },
+  {
+   "date": "2026-10-19",
+   "title": "Dussehra (Mahanavami) / Dussehra (Mahashtami)",
+   "type": "restricted"
+  },
+  {
+   "date": "2026-10-20",
+   "title": "Dussehra",
+   "type": "gazetted"
+  },
+  {
+   "date": "2026-10-26",
+   "title": "Maharshi Valmiki's Jayanti",
+   "type": "restricted"
+  },
+  {
+   "date": "2026-10-29",
+   "title": "Karaka Chaturthi (Karwa Chouth)",
+   "type": "restricted"
+  },
+  {
+   "date": "2026-11-08",
+   "title": "Diwali (Deepavali)",
+   "type": "gazetted"
+  },
+  {
+   "date": "2026-11-08",
+   "title": "Naraka Chaturdashi",
+   "type": "restricted"
+  },
+  {
+   "date": "2026-11-10",
+   "title": "Govardhan Puja",
+   "type": "restricted"
+  },
+  {
+   "date": "2026-11-11",
+   "title": "Bhai Duj",
+   "type": "restricted"
+  },
+  {
+   "date": "2026-11-15",
+   "title": "Pratihar Shashthi or Surya Shashthi (Chhath Puja)",
+   "type": "restricted"
+  },
+  {
+   "date": "2026-11-24",
+   "title": "Guru Nanak's Jayanti",
+   "type": "gazetted"
+  },
+  {
+   "date": "2026-11-24",
+   "title": "Guru Tegh Bahadur's Shaheedi Diwas",
+   "type": "restricted"
+  },
+  {
+   "date": "2026-12-23",
+   "title": "Hazarat Ali's Birthday",
+   "type": "restricted"
+  },
+  {
+   "date": "2026-12-24",
+   "title": "Christmas Eve",
+   "type": "restricted"
+  },
+  {
+   "date": "2026-12-25",
+   "title": "Christmas",
+   "type": "gazetted"
+  },
+  {
+   "date": "2027-01-01",
+   "title": "New Year's Day",
+   "type": "restricted"
+  },
+  {
+   "date": "2027-01-15",
+   "title": "Guru Gobind Singh's Jayanti / Magh Bihu / Makar Sankranti / Pongal",
+   "type": "restricted"
+  },
+  {
+   "date": "2027-01-26",
+   "title": "Republic Day",
+   "type": "gazetted"
+  },
+  {
+   "date": "2027-02-11",
+   "title": "Basant Panchami / Shri Panchami",
+   "type": "restricted"
+  },
+  {
+   "date": "2027-02-19",
+   "title": "Shivaji's Jayanti",
+   "type": "restricted"
+  },
+  {
+   "date": "2027-02-20",
+   "title": "Guru Ravi Das's Jayanti",
+   "type": "restricted"
+  },
+  {
+   "date": "2027-03-02",
+   "title": "Swami Dayanand Saraswati's Jayanti",
+   "type": "restricted"
+  },
+  {
+   "date": "2027-03-05",
+   "title": "Jamat-Ul-Vida (estimated)",
+   "type": "restricted"
+  },
+  {
+   "date": "2027-03-06",
+   "title": "Maha Shivaratri",
+   "type": "gazetted"
+  },
+  {
+   "date": "2027-03-10",
+   "title": "Id-ul-Fitr (estimated)",
+   "type": "gazetted"
+  },
+  {
+   "date": "2027-03-21",
+   "title": "Dolyatra / Holika Dahan",
+   "type": "restricted"
+  },
+  {
+   "date": "2027-03-22",
+   "title": "Holi",
+   "type": "gazetted"
+  },
+  {
+   "date": "2027-03-26",
+   "title": "Good Friday",
+   "type": "gazetted"
+  },
+  {
+   "date": "2027-03-28",
+   "title": "Easter Sunday",
+   "type": "restricted"
+  },
+  {
+   "date": "2027-04-07",
+   "title": "Chaitra Sukladi / Cheti Chand / Gudi Padwa / Ugadi",
+   "type": "restricted"
+  },
+  {
+   "date": "2027-04-14",
+   "title": "Dr. B. R. Ambedkar's Jayanti",
+   "type": "gazetted"
+  },
+  {
+   "date": "2027-04-14",
+   "title": "Meshadi (Tamil New Year's Day) / Vaisakhi",
+   "type": "restricted"
+  },
+  {
+   "date": "2027-04-15",
+   "title": "Ram Navami",
+   "type": "gazetted"
+  },
+  {
+   "date": "2027-04-15",
+   "title": "Bahag Bihu / Vaisakhadi / Vishu",
+   "type": "restricted"
+  },
+  {
+   "date": "2027-04-18",
+   "title": "Mahavir Jayanti",
+   "type": "gazetted"
+  },
+  {
+   "date": "2027-05-09",
+   "title": "Guru Rabindranath's Jayanti",
+   "type": "restricted"
+  },
+  {
+   "date": "2027-05-17",
+   "title": "Id-ul-Zuha (Bakrid) (estimated)",
+   "type": "gazetted"
+  },
+  {
+   "date": "2027-05-20",
+   "title": "Buddha Purnima",
+   "type": "gazetted"
+  },
+  {
+   "date": "2027-06-16",
+   "title": "Muharram (estimated)",
+   "type": "gazetted"
+  },
+  {
+   "date": "2027-07-05",
+   "title": "Rath Yatra",
+   "type": "restricted"
+  },
+  {
+   "date": "2027-08-15",
+   "title": "Independence Day / Milad-un-Nabi (estimated)",
+   "type": "gazetted"
+  },
+  {
+   "date": "2027-08-15",
+   "title": "Parsi New Year",
+   "type": "restricted"
+  },
+  {
+   "date": "2027-08-17",
+   "title": "Raksha Bandhan",
+   "type": "restricted"
+  },
+  {
+   "date": "2027-08-25",
+   "title": "Janmashtami (Vaishnava)",
+   "type": "gazetted"
+  },
+  {
+   "date": "2027-09-04",
+   "title": "Ganesh Chaturthi / Vinayak Chaturthi",
+   "type": "restricted"
+  },
+  {
+   "date": "2027-09-12",
+   "title": "Onam",
+   "type": "restricted"
+  },
+  {
+   "date": "2027-10-02",
+   "title": "Mahatma Gandhi's Jayanti",
+   "type": "gazetted"
+  },
+  {
+   "date": "2027-10-06",
+   "title": "Dussehra (Saptami)",
+   "type": "restricted"
+  },
+  {
+   "date": "2027-10-07",
+   "title": "Dussehra (Mahashtami)",
+   "type": "restricted"
+  },
+  {
+   "date": "2027-10-08",
+   "title": "Dussehra (Mahanavami)",
+   "type": "restricted"
+  },
+  {
+   "date": "2027-10-09",
+   "title": "Dussehra",
+   "type": "gazetted"
+  },
+  {
+   "date": "2027-10-15",
+   "title": "Maharshi Valmiki's Jayanti",
+   "type": "restricted"
+  },
+  {
+   "date": "2027-10-18",
+   "title": "Karaka Chaturthi (Karwa Chouth)",
+   "type": "restricted"
+  },
+  {
+   "date": "2027-10-28",
+   "title": "Naraka Chaturdashi",
+   "type": "restricted"
+  },
+  {
+   "date": "2027-10-29",
+   "title": "Diwali (Deepavali)",
+   "type": "gazetted"
+  },
+  {
+   "date": "2027-10-30",
+   "title": "Govardhan Puja",
+   "type": "restricted"
+  },
+  {
+   "date": "2027-10-31",
+   "title": "Bhai Duj",
+   "type": "restricted"
+  },
+  {
+   "date": "2027-11-04",
+   "title": "Pratihar Shashthi or Surya Shashthi (Chhath Puja)",
+   "type": "restricted"
+  },
+  {
+   "date": "2027-11-14",
+   "title": "Guru Nanak's Jayanti",
+   "type": "gazetted"
+  },
+  {
+   "date": "2027-11-24",
+   "title": "Guru Tegh Bahadur's Shaheedi Diwas",
+   "type": "restricted"
+  },
+  {
+   "date": "2027-12-12",
+   "title": "Hazarat Ali's Birthday (estimated)",
+   "type": "restricted"
+  },
+  {
+   "date": "2027-12-24",
+   "title": "Christmas Eve",
+   "type": "restricted"
+  },
+  {
+   "date": "2027-12-25",
+   "title": "Christmas",
+   "type": "gazetted"
+  }
+ ]
+}

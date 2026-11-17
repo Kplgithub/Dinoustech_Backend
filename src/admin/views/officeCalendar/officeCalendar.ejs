@@ -21,6 +21,12 @@
 .oc-list .oc-date { color: #69707a; font-size: 12px; }
 .oc-sat label { margin-right: 12px; font-size: 14px; cursor: pointer; }
 .oc-help { font-size: 13px; color: #69707a; }
+.oc-govt { display: flex; align-items: center; padding: 6px 8px; border-radius: 6px; font-size: 14px; cursor: pointer; margin: 0; }
+.oc-govt:hover { background: #f2f6fc; }
+.oc-govt input { margin-right: 10px; width: 16px; height: 16px; flex: none; }
+.oc-govt .oc-gdate { color: #69707a; font-size: 12px; margin-left: auto; padding-left: 10px; white-space: nowrap; }
+.oc-govt.oc-on { background: #fdecef; }
+.oc-govt .oc-taken { color: #9b1c33; font-size: 11px; display: block; }
 @media (max-width: 767px) {
   .oc-cal { border-spacing: 3px; }
   .oc-cal td { height: 62px; padding: 3px 4px; }
@@ -109,6 +115,29 @@
                     <button type="button" class="btn btn-sm btn-outline-primary" id="ocAdd"><i class="fa fa-plus"></i>&nbsp; Add</button>
                   </div>
                   <ul class="list-group list-group-flush oc-list" id="ocList"></ul>
+                  <div class="card-footer oc-help py-2">Employees see only these holidays in their app.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card mb-4">
+              <div class="card-header d-flex flex-wrap justify-content-between align-items-center">
+                <span>Government holidays <span id="ocGovtYear"></span> <small class="text-muted">(Central Govt. of India)</small></span>
+                <div class="mt-2 mt-md-0">
+                  <button type="button" class="btn btn-sm btn-outline-primary" id="ocGovtAll">Select all gazetted</button>
+                </div>
+              </div>
+              <div class="card-body">
+                <p class="oc-help mb-3">Tick the government holidays your office will take. Ticked ones become office holidays: they show on the calendar, show to employees in their app, and are paid off-days in salary. Unticked ones are not shown to employees. Dates marked <b>(estimated)</b> depend on the moon; check them before the day.</p>
+                <div class="row">
+                  <div class="col-lg-6 mb-3">
+                    <div class="font-weight-bold mb-2">Gazetted (compulsory)</div>
+                    <div id="ocGovtGaz"></div>
+                  </div>
+                  <div class="col-lg-6 mb-3">
+                    <div class="font-weight-bold mb-2">Restricted (optional)</div>
+                    <div id="ocGovtRes"></div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -204,6 +233,37 @@
         '<div><button type="button" class="btn btn-sm btn-light oc-edit" data-date="' + h.date + '" title="Rename"><i class="fa fa-pen"></i></button> ' +
         '<button type="button" class="btn btn-sm btn-light text-danger oc-del" data-date="' + h.date + '" title="Remove"><i class="fa fa-trash"></i></button></div></li>';
     }).join('') : '<li class="list-group-item text-muted">No holidays marked for this year yet.</li>');
+
+    renderGovt();
+  }
+
+  function renderGovt() {
+    var g = state.data.govtHolidays || [];
+    $('#ocGovtYear').text(state.year);
+    function row(h, i) {
+      var p = h.date.split('-').map(Number);
+      var dt = new Date(p[0], p[1] - 1, p[2]);
+      var off = weeklyReason(p[0], p[1], p[2]);
+      return '<label class="oc-govt' + (h.selected ? ' oc-on' : '') + '">' +
+        '<input type="checkbox" class="oc-gchk" data-i="' + i + '"' + (h.selected ? ' checked' : '') + '>' +
+        '<span>' + esc(h.title) + (off ? ' <small class="text-muted">(' + off + ')</small>' : '') +
+        (h.dateTaken ? '<span class="oc-taken">Date already has: ' + esc(h.dateTaken) + '</span>' : '') + '</span>' +
+        '<span class="oc-gdate">' + dt.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', weekday: 'short' }) + '</span></label>';
+    }
+    var gaz = [], res = [];
+    g.forEach(function (h, i) { (h.type === 'gazetted' ? gaz : res).push(row(h, i)); });
+    var none = '<div class="text-muted small">No list available for this year.</div>';
+    $('#ocGovtGaz').html(gaz.join('') || none);
+    $('#ocGovtRes').html(res.join('') || none);
+  }
+
+  function setGovt(h, on) {
+    var req = on
+      ? $.ajax({ url: '/office-calendar/holiday', method: 'POST', contentType: 'application/json',
+                 data: JSON.stringify({ date: h.date, title: h.title, source: 'govt', govtType: h.type }) })
+      : $.ajax({ url: '/office-calendar/holiday/delete', method: 'POST', contentType: 'application/json',
+                 data: JSON.stringify({ date: h.date }) });
+    return req;
   }
 
   function askHoliday(dateKey, currentTitle) {
@@ -260,6 +320,30 @@
   $('#ocList').on('click', '.oc-edit', function () { var k = $(this).data('date'); askHoliday(k, holidayMap()[k]); });
   $('#ocList').on('click', '.oc-del', function () { removeHoliday($(this).data('date')); });
   $('#ocAdd').on('click', function () { askHoliday(null, ''); });
+  $('#ocGovtGaz, #ocGovtRes').on('change', '.oc-gchk', function () {
+    var h = state.data.govtHolidays[Number($(this).data('i'))];
+    var on = this.checked;
+    var go = function () {
+      setGovt(h, on).done(function () { load(true); })
+        .fail(function () { Swal.fire('Error', 'Could not save', 'error'); load(true); });
+    };
+    if (on && h.dateTaken) {
+      Swal.fire({ title: 'Replace holiday?', text: niceDate(h.date) + ' already has "' + h.dateTaken + '". Replace it with "' + h.title + '"?',
+                  icon: 'question', showCancelButton: true, confirmButtonText: 'Replace' })
+        .then(function (r) { if (r.isConfirmed) go(); else load(true); });
+    } else go();
+  });
+  $('#ocGovtAll').on('click', function () {
+    var todo = (state.data.govtHolidays || []).filter(function (h) { return h.type === 'gazetted' && !h.selected && !h.dateTaken; });
+    if (!todo.length) return Swal.fire({ icon: 'info', title: 'All gazetted holidays are already selected', timer: 1500, showConfirmButton: false });
+    Swal.fire({ title: 'Select ' + todo.length + ' gazetted holidays?', text: 'They will show to employees and be paid off-days.',
+                icon: 'question', showCancelButton: true, confirmButtonText: 'Select all' })
+      .then(function (r) {
+        if (!r.isConfirmed) return;
+        $.when.apply($, todo.map(function (h) { return setGovt(h, true); }))
+          .always(function () { load(true); });
+      });
+  });
 
   $('#ocPrev').on('click', function () { state.month--; if (state.month < 1) { state.month = 12; state.year--; } load(); });
   $('#ocNext').on('click', function () { state.month++; if (state.month > 12) { state.month = 1; state.year++; } load(); });
