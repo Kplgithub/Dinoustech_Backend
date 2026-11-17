@@ -1,4 +1,5 @@
 const employeeModel = require("../../models/employee-model");
+const officeCalendar = require("../../utils/officeCalendar");
 const attendanceModel = require("../../models/attendenceModel");
 const leaveModel = require("../../models/leaveModel");
 const adminModel = require("../../models/adminModel");
@@ -506,12 +507,17 @@ exports.getEmployeeAttendanceByMonth = async (req, res) => {
       cursor.setDate(cursor.getDate() + 1);
     }
 
+    // Office off days: weekly offs + holidays from Admin > Office Calendar
+    const officeCal = await officeCalendar.loadCalendar(startDate, endDate);
+
     const attendance = allDates.map(dateObj => {
       const dateKey = toKey(dateObj);
       const dow = dateObj.getDay();
       const domNum = dateObj.getDate();
       const weekNum = Math.ceil(domNum / 7);
-      const isWeekend = (dow === 0) || (dow === 6 && (weekNum === 2 || weekNum === 4));
+      const offReason = officeCal.offReason(dateObj);
+      const isWeekend = !!offReason;
+      const holidayName = offReason && offReason.type === "holiday" ? offReason.label : null;
       const dayName = dateObj.toLocaleDateString("en-US", { weekday: "long" });
 
       const dbRecord = recordMap[dateKey];
@@ -529,6 +535,7 @@ exports.getEmployeeAttendanceByMonth = async (req, res) => {
           date: dateKey,
           day: dayName,
           isWeekend,
+          holidayName,
           status: dbRecord.status,
           clockInTime: dbRecord.clockInTime || null,
           clockOutTime: dbRecord.clockOutTime || null,
@@ -542,6 +549,7 @@ exports.getEmployeeAttendanceByMonth = async (req, res) => {
           date: dateKey,
           day: dayName,
           isWeekend,
+          holidayName,
           status,
           clockInTime: null,
           clockOutTime: null,

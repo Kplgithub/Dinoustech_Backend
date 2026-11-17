@@ -164,7 +164,7 @@
                 <div class="p-3 rounded" style="background:#e8f4fd;">
                   <div class="small font-weight-bold text-secondary mb-1">Working Days</div>
                   <div class="h3 font-weight-bold text-info mb-0" id="s-working">—</div>
-                  <small class="text-muted">(Excl. Weekends)</small>
+                  <small class="text-muted">(Excl. weekly offs &amp; holidays)</small>
                 </div>
               </div>
               <div class="col-md-3">
@@ -173,6 +173,9 @@
                     Weekends / Holidays
                   </div>
                   <div class="h3 font-weight-bold text-warning mb-0" id="s-weekends">—</div>
+                  <small class="text-muted" id="s-offdays-split"></small>
+                  <div class="small mt-1" id="s-holiday-names" style="color:#9b1c33;"></div>
+                  <a href="/office-calendar" class="small" target="_blank" rel="noopener">Office Calendar</a>
                 </div>
               </div>
               <div class="col-md-3">
@@ -632,7 +635,7 @@
                     Half Day Deduction
                     <small class="text-muted">
                       (<span id="calc-half-days-ded">0</span> day<span id="calc-half-plural">s</span>
-                      × ₹<span id="calc-halfperday">0</span>/half-day)
+                      × ₹<span id="calc-halfperday">0</span>/half-day<span id="calc-half-free" class="text-success"></span>)
                     </small>
                   </td>
                   <td class="text-right text-danger" id="calc-halfday-deduction">- ₹ 0</td>
@@ -801,6 +804,11 @@
       document.getElementById('s-calendar').textContent = data.totalCalendarDays;
       document.getElementById('s-working').textContent  = data.totalWorkingDays;
       document.getElementById('s-weekends').textContent = data.weekendDays;
+      // Paid off-days: weekly offs + holidays from Office Calendar (no deduction)
+      document.getElementById('s-offdays-split').textContent =
+        `${data.weeklyOffDays || 0} weekly off + ${data.holidayDays || 0} holiday (paid)`;
+      document.getElementById('s-holiday-names').textContent = (data.holidays || [])
+        .map(h => `${Number(h.date.slice(8, 10))} – ${h.title}`).join(', ');
       document.getElementById('s-present').textContent  = data.presentDays;
       document.getElementById('s-halfday').textContent  = data.halfDays;
       document.getElementById('s-leaves').textContent   = data.leaveDays;
@@ -1001,6 +1009,9 @@
     const remainingRelaxation = RELAXATION - leaveRelaxation;
     const absentRelaxation    = Math.min(rawAbsentDays, remainingRelaxation);
     const effectiveAbsentDays = Math.max(0, rawAbsentDays - absentRelaxation);
+    // then HALF DAYS (1 day = 2 half days)
+    const halfDayRelaxation   = Math.min(halfDaysCount, Math.floor((remainingRelaxation - absentRelaxation) * 2));
+    const effectiveHalfDays   = Math.max(0, halfDaysCount - halfDayRelaxation);
 
     const perDay = (basic > 0 && totalCalendarDays > 0)
       ? basic / totalCalendarDays : 0;
@@ -1060,7 +1071,7 @@
     } else {
       absentDeduction  = Math.round(perDay * effectiveAbsentDays);
       leaveDeduction   = Math.round(perDay * effectiveLeaveDays);
-      halfDayDeduction = Math.round((perDay / 2) * halfDaysCount);
+      halfDayDeduction = Math.round((perDay / 2) * effectiveHalfDays);
       totalDeductions  = absentDeduction + leaveDeduction + halfDayDeduction + otherDed;
       netSalary        = Math.max(0, grossEarnings - totalDeductions);
     }
@@ -1237,8 +1248,10 @@ document.getElementById('calc-absent-deduction').textContent = '- ₹ ' + fmt(gr
     }
 
     // Half day & other
-    document.getElementById('calc-half-days-ded').textContent     = halfDaysCount;
-    document.getElementById('calc-half-plural').textContent       = halfDaysCount !== 1 ? 's' : '';
+    document.getElementById('calc-half-days-ded').textContent     = effectiveHalfDays;
+    document.getElementById('calc-half-plural').textContent       = effectiveHalfDays !== 1 ? 's' : '';
+    document.getElementById('calc-half-free').textContent         = halfDayRelaxation > 0
+      ? `, ${halfDayRelaxation} half day${halfDayRelaxation > 1 ? 's' : ''} FREE (relaxation)` : '';
     document.getElementById('calc-halfperday').textContent        = fmt(Math.round(perDay / 2));
     document.getElementById('calc-halfday-deduction').textContent = '- ₹ ' + fmt(halfDayDeduction);
     document.getElementById('calc-other-deduction').textContent   = '- ₹ ' + fmt(otherDed);

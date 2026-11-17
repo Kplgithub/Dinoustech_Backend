@@ -2,6 +2,7 @@ const mongoose = require("mongoose");
 const leaveBalanceModel = require("../../models/leaveBalanceModel");
 const leaveModel = require("../../models/leaveModel");
 const salaryModel = require("../../models/salaryLedgerModel");
+const officeCalendar = require("../../utils/officeCalendar");
 
 
 
@@ -15,26 +16,14 @@ const parseUTCDate = (dateStr) => {
 };
 
 // =========================
-// ✅ HELPER: Check if a date is a 2nd or 4th Saturday
+// ✅ HELPER: Is this date an office off day?
+// Weekly offs (Sunday, 2nd/4th Saturday by default) + holidays marked in
+// Admin > Office Calendar. Dates here are UTC midnight (parseUTCDate).
 // =========================
-const isSecondOrFourthSaturday = (date) => {
-  const day = date.getUTCDay();
-  if (day !== 6) return false; // not a Saturday
-
-  const dateOfMonth = date.getUTCDate();
-  const weekNumber = Math.ceil(dateOfMonth / 7);
-
-  return weekNumber === 2 || weekNumber === 4;
-};
-
-// =========================
-// ✅ HELPER: Check if a date is a holiday (Sunday + 2nd/4th Saturday)
-// =========================
-const isHoliday = (date) => {
-  const day = date.getUTCDay();
-  if (day === 0) return true;                    // Sunday always off
-  if (isSecondOrFourthSaturday(date)) return true; // 2nd & 4th Saturday off
-  return false;
+const isHoliday = async (date) => {
+  const key = date.toISOString().slice(0, 10);
+  const cal = await officeCalendar.loadCalendar(key, key);
+  return cal.isOffDay(key);
 };
 
 // =========================
@@ -79,10 +68,10 @@ exports.applyLeave = async (req, res) => {
 
       const parsedDate = parseUTCDate(halfDayDate);
 
-      if (isHoliday(parsedDate)) {
+      if (await isHoliday(parsedDate)) {
         return {
           success: false,
-          message: "Cannot apply leave on weekends",
+          message: "Cannot apply leave on an office off day (weekend or holiday)",
         };
       }
 
@@ -104,10 +93,10 @@ exports.applyLeave = async (req, res) => {
 
       const parsedDate = parseUTCDate(fromDate);
 
-      if (isHoliday(parsedDate)) {
+      if (await isHoliday(parsedDate)) {
         return {
           success: false,
-          message: "Cannot apply leave on weekends",
+          message: "Cannot apply leave on an office off day (weekend or holiday)",
         };
       }
 
@@ -141,14 +130,14 @@ exports.applyLeave = async (req, res) => {
       let current = new Date(from);
 
       while (current <= to) {
-        if (!isHoliday(current)) count++;
+        if (!(await isHoliday(current))) count++;
         current.setUTCDate(current.getUTCDate() + 1);
       }
 
       if (count === 0) {
         return {
           success: false,
-          message: "Selected dates contain only weekends",
+          message: "Selected dates contain only office off days (weekends or holidays)",
         };
       }
 
@@ -306,10 +295,10 @@ exports.editLeave = async (req, res) => {
 
       const parsedDate = parseUTCDate(halfDayDate);
 
-      if (isHoliday(parsedDate)) {
+      if (await isHoliday(parsedDate)) {
         return {
           success: false,
-          message: "Cannot apply leave on weekends",
+          message: "Cannot apply leave on an office off day (weekend or holiday)",
         };
       }
 
@@ -331,10 +320,10 @@ exports.editLeave = async (req, res) => {
 
       const parsedDate = parseUTCDate(fromDate);
 
-      if (isHoliday(parsedDate)) {
+      if (await isHoliday(parsedDate)) {
         return {
           success: false,
-          message: "Cannot apply leave on weekends",
+          message: "Cannot apply leave on an office off day (weekend or holiday)",
         };
       }
 
@@ -368,14 +357,14 @@ exports.editLeave = async (req, res) => {
       let current = new Date(from);
 
       while (current <= to) {
-        if (!isHoliday(current)) count++;
+        if (!(await isHoliday(current))) count++;
         current.setUTCDate(current.getUTCDate() + 1);
       }
 
       if (count === 0) {
         return {
           success: false,
-          message: "Selected dates contain only weekends",
+          message: "Selected dates contain only office off days (weekends or holidays)",
         };
       }
 

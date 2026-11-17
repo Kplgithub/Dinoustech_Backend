@@ -994,7 +994,10 @@ $(document).ready(function () {
     const dayName  = names[dow - 1];
     let isWeekend  = false;
 
-    if (dow === 1) {
+    if (typeof rec.isWeekend === "boolean") {
+      // Server decides using Office Calendar (weekly offs + holidays)
+      isWeekend = rec.isWeekend;
+    } else if (dow === 1) {
       isWeekend = true;
     } else if (dow === 7) {
       const weekNum = Math.ceil(rec.dayOfMonth / 7);
@@ -1072,6 +1075,7 @@ $(document).ready(function () {
         if (d === "present")   return `<span class="status-badge status-present">Present</span>`;
         if (d === "half-day")  return `<span class="status-badge status-half">Half Day</span>`;
         if (d === "absent")    return `<span class="status-badge status-absent">Absent</span>`;
+        if (d === "weekend" && row.holidayName) return `<span class="status-badge status-weekend">Holiday</span> <span style="font-size:.72rem;color:#92400e;">${$('<div>').text(row.holidayName).html()}</span>`;
         if (d === "weekend")   return `<span class="status-badge status-weekend">Weekend</span>`;
         if (d === "no-record") return `<span class="status-badge status-norecord">No Record</span>`;
         
