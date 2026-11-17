@@ -110,6 +110,7 @@ const bankdetailsController = require("../../controller/bankDetailsController");
 const employeeController = require("../../controller/employee-controller");
 const attendanceController = require("../../controller/attendenceController");
 const salaryLedgerController = require("../../controller/salaryLedgerControllers");
+const officeCalendarController = require("../../controller/officeCalendarController");
 const workLogController = require("../../controller/workLogController");
 const notificationAdminController = require("../../controller/notification-admin-controller");
 
@@ -746,6 +747,12 @@ router.post("/edit-salary-ledger/:id",auth,salaryLedgerController.updateSalaryLe
 router.get("/employee-leave-list",auth,salaryLedgerController.employeeLeaveListPage);
 router.post("/leave/:leaveId/review", auth, salaryLedgerController.reviewLeave);
 router.get("/salary/calculate", auth, salaryLedgerController.getSalaryPreview);
+// Office Calendar: holidays + weekly offs (paid off-days used by salary)
+router.get("/office-calendar", auth, officeCalendarController.page);
+router.get("/office-calendar-data", auth, officeCalendarController.data);
+router.post("/office-calendar/holiday", auth, officeCalendarController.saveHoliday);
+router.post("/office-calendar/holiday/delete", auth, officeCalendarController.deleteHoliday);
+router.post("/office-calendar/settings", auth, officeCalendarController.saveSettings);
 
 router.get("/add-task", auth, workLogController.getTaskForm);
 router.get("/view-all-tasks", auth, workLogController.getAllTaskPage);

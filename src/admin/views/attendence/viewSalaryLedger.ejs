@@ -104,8 +104,9 @@
                                                   'bg-danger text-white' %>">
                   <div><strong><%= day.date %></strong></div>
                   <div style="font-size:12px; text-transform: capitalize;">
-                    <%= day.status %>
+                    <%= day.holiday ? 'Holiday' : day.status %>
                   </div>
+                  <% if (day.holiday) { %><div style="font-size:11px;"><%= day.holiday %></div><% } %>
                 </div>
               </div>
             <% }) %>

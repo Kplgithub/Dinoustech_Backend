@@ -1,4 +1,5 @@
 const attendenceModel = require("../../models/attendenceModel");
+const officeCalendar = require("../../utils/officeCalendar");
 const leaveModel = require("../../models/leaveModel");
 const mongoose = require("mongoose");
 
@@ -234,6 +235,9 @@ exports.getAllAttendancePage = async (req) => {
       }
     });
 
+    // Office off days: weekly offs + holidays from Admin > Office Calendar
+    const officeCal = await officeCalendar.loadCalendar(startDate, endDate);
+
     // ── BUILD FULL MONTH DATE LIST ──
     const allDates = [];
     const cursor = new Date(startDate);
@@ -265,7 +269,9 @@ exports.getAllAttendancePage = async (req) => {
       const mongoDow = dow + 1;
       const domNum = dateObj.getDate();
       const weekNum = Math.ceil(domNum / 7);
-      const isWeekend = (dow === 0) || (dow === 6 && (weekNum === 2 || weekNum === 4));
+      const offReason = officeCal.offReason(dateObj);
+      const isWeekend = !!offReason;
+      const holidayName = offReason && offReason.type === "holiday" ? offReason.label : null;
 
       const leave = leaveMap[key] || null;
 
@@ -287,6 +293,7 @@ exports.getAllAttendancePage = async (req) => {
           dayOfWeek: mongoDow,
           dayOfMonth: domNum,
           isWeekend,
+          holidayName,
           isFilled: false,
           leave: leaveInfo
         };
@@ -310,6 +317,7 @@ exports.getAllAttendancePage = async (req) => {
         dayOfWeek: mongoDow,
         dayOfMonth: domNum,
         isWeekend,
+        holidayName,
         isFilled: true,
         leave: leaveInfo
       };

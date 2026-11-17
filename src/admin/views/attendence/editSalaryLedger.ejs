@@ -377,6 +377,7 @@
                     <div class="small text-muted mb-1">
                       <%= ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(day.date + 'T00:00:00').getDay()] %>
                     </div>
+                    <% if (day.holiday) { %><div class="small mb-1" style="color:#9b1c33;">Holiday: <%= day.holiday %></div><% } %>
                     <select
                       name="attendance[<%= day.date %>]"
                       class="form-control form-control-sm mt-1 attendance-select"

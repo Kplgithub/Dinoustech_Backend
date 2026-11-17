@@ -1,0 +1,282 @@
+<%- include("../../partials/head") %>
+<style>
+.oc-cal { width: 100%; border-collapse: separate; border-spacing: 6px; table-layout: fixed; }
+.oc-cal th { text-align: center; font-size: 12px; color: #69707a; font-weight: 600; text-transform: uppercase; padding: 4px 0; }
+.oc-cal td { height: 84px; vertical-align: top; border-radius: 8px; border: 1px solid #e3e6ec; padding: 6px 7px; cursor: pointer; position: relative; background: #fff; transition: box-shadow .15s; }
+.oc-cal td:hover { box-shadow: 0 2px 10px rgba(0,97,242,.15); border-color: #0061f2; }
+.oc-cal td.oc-empty { border: none; background: transparent; cursor: default; box-shadow: none; }
+.oc-cal td .oc-num { font-weight: 700; font-size: 15px; color: #363d47; }
+.oc-cal td .oc-tag { display: block; margin-top: 4px; font-size: 11px; line-height: 1.25; border-radius: 4px; padding: 2px 5px; word-break: break-word; }
+.oc-cal td.oc-weekly { background: #fff8e1; border-color: #f4d58d; }
+.oc-cal td.oc-weekly .oc-tag { background: #fdecb5; color: #8a6100; }
+.oc-cal td.oc-holiday { background: #fdecef; border-color: #f2a7b5; }
+.oc-cal td.oc-holiday .oc-tag { background: #f8c9d2; color: #9b1c33; font-weight: 600; }
+.oc-cal td.oc-today .oc-num { color: #fff; background: #0061f2; border-radius: 50%; display: inline-block; width: 26px; height: 26px; text-align: center; line-height: 26px; }
+.oc-legend span { display: inline-flex; align-items: center; margin-right: 16px; font-size: 13px; }
+.oc-legend i { width: 14px; height: 14px; border-radius: 4px; display: inline-block; margin-right: 6px; }
+.oc-stat { border-left: 4px solid #0061f2; }
+.oc-stat .h4 { margin-bottom: 0; }
+.oc-stat small { color: #69707a; }
+.oc-list .list-group-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; font-size: 14px; }
+.oc-list .oc-date { color: #69707a; font-size: 12px; }
+.oc-sat label { margin-right: 12px; font-size: 14px; cursor: pointer; }
+.oc-help { font-size: 13px; color: #69707a; }
+@media (max-width: 767px) {
+  .oc-cal { border-spacing: 3px; }
+  .oc-cal td { height: 62px; padding: 3px 4px; }
+  .oc-cal td .oc-num { font-size: 13px; }
+  .oc-cal td .oc-tag { font-size: 9px; padding: 1px 3px; }
+}
+</style>
+  <%- include("../../partials/bodyStartWithNavBar/") %>
+    <%- include("../../partials/sideNav") %>
+      <div id="layoutSidenav_content">
+        <main>
+          <div class="page-header pb-10 page-header-dark bg-info">
+            <div class="container-fluid">
+              <div class="row align-items-center">
+                <div class="col">
+                  <div class="page-header-content">
+                    <h1 class="page-header-title fs-md-35 fs-20">
+                      <div class="page-header-icon"><i class="fad fa-calendar-alt text-white"></i></div>
+                      <span>Office Calendar</span>
+                    </h1>
+                    <div class="page-header-subtitle fs-md-19 fs-14">
+                      Mark holidays and weekly offs. Salary treats these days as paid off-days, so no money is cut.
+                    </div>
+                  </div>
+                </div>
+                <div class="col-auto mb-md-0 mb-3">
+                  <a href="/generate-salary-ledger" class="btn btn-sm btn-light font-weight-bold text-uppercase text-primary">
+                    <i class="fa fa-rupee-sign"></i>&nbsp; Generate Salary</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="container-fluid mt-n10">
+            <div class="row">
+              <div class="col-xl-8 mb-4">
+                <div class="card h-100">
+                  <div class="card-header d-flex flex-wrap justify-content-between align-items-center">
+                    <div class="d-flex align-items-center mb-2 mb-md-0">
+                      <button type="button" class="btn btn-sm btn-light mr-2" id="ocPrev" aria-label="Previous month"><i class="fa fa-chevron-left"></i></button>
+                      <span class="h5 mb-0" id="ocMonthTitle" style="min-width:170px;text-align:center;"></span>
+                      <button type="button" class="btn btn-sm btn-light ml-2" id="ocNext" aria-label="Next month"><i class="fa fa-chevron-right"></i></button>
+                      <button type="button" class="btn btn-sm btn-outline-primary ml-2" id="ocToday">Today</button>
+                    </div>
+                    <span class="oc-legend">
+                      <span><i style="background:#fdecef;border:1px solid #f2a7b5"></i>Holiday</span>
+                      <span><i style="background:#fff8e1;border:1px solid #f4d58d"></i>Weekly off</span>
+                      <span><i style="background:#fff;border:1px solid #e3e6ec"></i>Working day</span>
+                    </span>
+                  </div>
+                  <div class="card-body pt-2">
+                    <div class="row mb-2" id="ocStats"></div>
+                    <table class="oc-cal">
+                      <thead><tr><th>Sun</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th></tr></thead>
+                      <tbody id="ocBody"></tbody>
+                    </table>
+                    <p class="oc-help mt-3 mb-0"><b>Tip:</b> click any date to mark it as a holiday (office off). Click a holiday again to rename or remove it.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-xl-4 mb-4">
+                <div class="card mb-4">
+                  <div class="card-header">Weekly offs</div>
+                  <div class="card-body">
+                    <div class="custom-control custom-switch mb-3">
+                      <input type="checkbox" class="custom-control-input" id="ocSunday">
+                      <label class="custom-control-label" for="ocSunday">Every Sunday off</label>
+                    </div>
+                    <div class="mb-2 font-weight-bold" style="font-size:14px;">Saturdays off</div>
+                    <div class="oc-sat mb-3" id="ocSat">
+                      <label><input type="checkbox" value="1"> 1st</label>
+                      <label><input type="checkbox" value="2"> 2nd</label>
+                      <label><input type="checkbox" value="3"> 3rd</label>
+                      <label><input type="checkbox" value="4"> 4th</label>
+                      <label><input type="checkbox" value="5"> 5th</label>
+                    </div>
+                    <button type="button" class="btn btn-primary btn-sm" id="ocSaveSettings">Save weekly offs</button>
+                    <p class="oc-help mt-3 mb-0">Changes apply to salary generated after saving. Already generated salaries stay as they are until you generate or edit them again.</p>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header d-flex justify-content-between align-items-center">
+                    <span>Holidays in <span id="ocYearLabel"></span></span>
+                    <button type="button" class="btn btn-sm btn-outline-primary" id="ocAdd"><i class="fa fa-plus"></i>&nbsp; Add</button>
+                  </div>
+                  <ul class="list-group list-group-flush oc-list" id="ocList"></ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+
+<script>
+(function () {
+  var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var ORD = { 1: '1st', 2: '2nd', 3: '3rd', 4: '4th', 5: '5th' };
+  var now = new Date();
+  var state = { year: now.getFullYear(), month: now.getMonth() + 1, data: null, loadedYear: null };
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function key(y, m, d) { return y + '-' + pad(m) + '-' + pad(d); }
+  function esc(s) { return $('<div>').text(s == null ? '' : s).html(); }
+  function niceDate(k) {
+    var p = k.split('-').map(Number);
+    var dt = new Date(p[0], p[1] - 1, p[2]);
+    return dt.toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+  }
+
+  function holidayMap() {
+    var map = {};
+    (state.data ? state.data.holidays : []).forEach(function (h) { map[h.date] = h.title; });
+    return map;
+  }
+
+  function weeklyReason(y, m, d) {
+    var s = state.data.settings;
+    var dow = new Date(y, m - 1, d).getDay();
+    if (dow === 0 && s.sundayOff) return 'Sunday off';
+    if (dow === 6) {
+      var w = Math.ceil(d / 7);
+      if (s.saturdayOffWeeks.indexOf(w) !== -1) return ORD[w] + ' Saturday off';
+    }
+    return null;
+  }
+
+  function load(force) {
+    if (!force && state.loadedYear === state.year) { render(); return; }
+    $.getJSON('/office-calendar-data', { year: state.year }).done(function (res) {
+      state.data = res; state.loadedYear = state.year;
+      $('#ocSunday').prop('checked', !!res.settings.sundayOff);
+      $('#ocSat input').each(function () { this.checked = res.settings.saturdayOffWeeks.indexOf(Number(this.value)) !== -1; });
+      render();
+    }).fail(function () { Swal.fire('Error', 'Could not load the calendar. Please refresh.', 'error'); });
+  }
+
+  function render() {
+    if (!state.data) return;
+    var y = state.year, m = state.month;
+    $('#ocMonthTitle').text(MONTHS[m - 1] + ' ' + y);
+    $('#ocYearLabel').text(y);
+    var hmap = holidayMap();
+    var first = new Date(y, m - 1, 1).getDay();
+    var days = new Date(y, m, 0).getDate();
+    var todayKey = key(now.getFullYear(), now.getMonth() + 1, now.getDate());
+    var html = '<tr>', col = 0, working = 0, weekly = 0, hol = 0;
+    for (var i = 0; i < first; i++) { html += '<td class="oc-empty"></td>'; col++; }
+    for (var d = 1; d <= days; d++) {
+      var k = key(y, m, d);
+      var cls = [], tag = '';
+      if (hmap[k]) { cls.push('oc-holiday'); tag = '<span class="oc-tag">' + esc(hmap[k]) + '</span>'; hol++; }
+      else {
+        var wr = weeklyReason(y, m, d);
+        if (wr) { cls.push('oc-weekly'); tag = '<span class="oc-tag">' + wr + '</span>'; weekly++; }
+        else working++;
+      }
+      if (k === todayKey) cls.push('oc-today');
+      html += '<td class="' + cls.join(' ') + '" data-date="' + k + '" title="' + niceDate(k) + '"><span class="oc-num">' + d + '</span>' + tag + '</td>';
+      col++;
+      if (col % 7 === 0 && d < days) html += '</tr><tr>';
+    }
+    while (col % 7 !== 0) { html += '<td class="oc-empty"></td>'; col++; }
+    html += '</tr>';
+    $('#ocBody').html(html);
+
+    var stats = [
+      ['Total days', days, '#69707a'],
+      ['Working days', working, '#00ac69'],
+      ['Weekly offs', weekly, '#c48a00'],
+      ['Holidays', hol, '#d1314d']
+    ];
+    $('#ocStats').html(stats.map(function (s) {
+      return '<div class="col-6 col-md-3 mb-2"><div class="card oc-stat" style="border-left-color:' + s[2] + '"><div class="card-body py-2 px-3">' +
+        '<div class="h4" style="color:' + s[2] + '">' + s[1] + '</div><small>' + s[0] + '</small></div></div></div>';
+    }).join(''));
+
+    var list = state.data.holidays;
+    $('#ocList').html(list.length ? list.map(function (h) {
+      return '<li class="list-group-item"><div><div>' + esc(h.title) + '</div><div class="oc-date">' + niceDate(h.date) + '</div></div>' +
+        '<div><button type="button" class="btn btn-sm btn-light oc-edit" data-date="' + h.date + '" title="Rename"><i class="fa fa-pen"></i></button> ' +
+        '<button type="button" class="btn btn-sm btn-light text-danger oc-del" data-date="' + h.date + '" title="Remove"><i class="fa fa-trash"></i></button></div></li>';
+    }).join('') : '<li class="list-group-item text-muted">No holidays marked for this year yet.</li>');
+  }
+
+  function askHoliday(dateKey, currentTitle) {
+    var isEdit = !!currentTitle;
+    Swal.fire({
+      title: isEdit ? 'Edit holiday' : 'Mark as holiday',
+      html: (dateKey ? '<div class="mb-2">' + niceDate(dateKey) + '</div>' :
+              '<input type="date" id="ocSwalDate" class="swal2-input" style="max-width:260px">') +
+            '<input id="ocSwalTitle" class="swal2-input" placeholder="Holiday name, e.g. Diwali" maxlength="120" value="' + esc(currentTitle || '') + '">',
+      showCancelButton: true,
+      showDenyButton: isEdit,
+      confirmButtonText: 'Save',
+      denyButtonText: 'Remove holiday',
+      focusConfirm: false,
+      didOpen: function () { $('#ocSwalTitle').focus(); },
+      preConfirm: function () {
+        var dk = dateKey || $('#ocSwalDate').val();
+        var title = String($('#ocSwalTitle').val() || '').trim();
+        if (!dk) { Swal.showValidationMessage('Please pick a date'); return false; }
+        if (!title) { Swal.showValidationMessage('Please enter a holiday name'); return false; }
+        return { date: dk, title: title };
+      }
+    }).then(function (r) {
+      if (r.isConfirmed && r.value) {
+        $.ajax({ url: '/office-calendar/holiday', method: 'POST', contentType: 'application/json', data: JSON.stringify(r.value) })
+          .done(function () {
+            var p = r.value.date.split('-').map(Number);
+            state.year = p[0]; state.month = p[1];
+            load(true);
+            Swal.fire({ icon: 'success', title: 'Holiday saved', timer: 1200, showConfirmButton: false });
+          })
+          .fail(function (x) { Swal.fire('Error', (x.responseJSON && x.responseJSON.message) || 'Could not save', 'error'); });
+      } else if (r.isDenied) {
+        removeHoliday(dateKey, true);
+      }
+    });
+  }
+
+  function removeHoliday(dateKey, skipConfirm) {
+    var go = function () {
+      $.ajax({ url: '/office-calendar/holiday/delete', method: 'POST', contentType: 'application/json', data: JSON.stringify({ date: dateKey }) })
+        .done(function () { load(true); })
+        .fail(function () { Swal.fire('Error', 'Could not remove', 'error'); });
+    };
+    if (skipConfirm) return go();
+    Swal.fire({ title: 'Remove this holiday?', text: niceDate(dateKey), icon: 'warning', showCancelButton: true, confirmButtonText: 'Remove' })
+      .then(function (r) { if (r.isConfirmed) go(); });
+  }
+
+  $('#ocBody').on('click', 'td[data-date]', function () {
+    var k = $(this).data('date');
+    askHoliday(k, holidayMap()[k] || '');
+  });
+  $('#ocList').on('click', '.oc-edit', function () { var k = $(this).data('date'); askHoliday(k, holidayMap()[k]); });
+  $('#ocList').on('click', '.oc-del', function () { removeHoliday($(this).data('date')); });
+  $('#ocAdd').on('click', function () { askHoliday(null, ''); });
+
+  $('#ocPrev').on('click', function () { state.month--; if (state.month < 1) { state.month = 12; state.year--; } load(); });
+  $('#ocNext').on('click', function () { state.month++; if (state.month > 12) { state.month = 1; state.year++; } load(); });
+  $('#ocToday').on('click', function () { state.year = now.getFullYear(); state.month = now.getMonth() + 1; load(); });
+
+  $('#ocSaveSettings').on('click', function () {
+    var weeks = $('#ocSat input:checked').map(function () { return Number(this.value); }).get();
+    $.ajax({ url: '/office-calendar/settings', method: 'POST', contentType: 'application/json',
+             data: JSON.stringify({ sundayOff: $('#ocSunday').is(':checked'), saturdayOffWeeks: weeks }) })
+      .done(function () { load(true); Swal.fire({ icon: 'success', title: 'Weekly offs saved', timer: 1200, showConfirmButton: false }); })
+      .fail(function () { Swal.fire('Error', 'Could not save', 'error'); });
+  });
+
+  load(true);
+})();
+</script>
+<%- include("../../partials/footer") %>
+<script>
+  $(window).on('load', function () { $('#preloader_admin').hide(); });
+</script>

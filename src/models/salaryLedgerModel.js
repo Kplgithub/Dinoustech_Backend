@@ -51,9 +51,13 @@ const SalarySchema = new mongoose.Schema({
         rawAbsentDays:      { type: Number, default: 0 },
         absentDays:         { type: Number, default: 0 },
         effectiveLeaveDays: { type: Number, default: 0 },
-        weekends:           { type: Number, default: 0 },
+        weekends:           { type: Number, default: 0 }, // all off days (weekly offs + holidays)
+        weeklyOffDays:      { type: Number, default: 0 },
+        holidayDays:        { type: Number, default: 0 },
         isManualAbsent:     { type: Boolean, default: false }
     },
+    // Office holidays in this month (from Admin > Office Calendar), paid off-days
+    holidays: [{ date: String, title: String, _id: false }],
     relaxation: {
         absentRelaxation: { type: Number, default: 0 },
         leaveRelaxation:  { type: Number, default: 0 },

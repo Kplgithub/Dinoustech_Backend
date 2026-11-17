@@ -161,6 +161,9 @@
                             <a class="nav-link" href="/view-allowance-page">View Employee Allowance</a>
                         <% } %>
                         <% if (isSuperAdmin || empPermissions.includes('Generate Salary Ledger')) { %>
+                            <a class="nav-link" href="/office-calendar">Office Calendar (Holidays)</a>
+                        <% } %>
+                        <% if (isSuperAdmin || empPermissions.includes('Generate Salary Ledger')) { %>
                             <a class="nav-link" href="/generate-salary-ledger">Generate Salary Ledger</a>
                         <% } %>
                         <% if (isSuperAdmin || empPermissions.includes('Salary Ledger List')) { %>
