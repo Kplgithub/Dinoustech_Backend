@@ -157,7 +157,8 @@ exports.employeeAssetPage = async (req, res, next) => {
     res.render("employee/employee-asset", {
       sessiondata: req.session.data,
       employee: data.data.employee,
-      assignedAssets: data.data.assignedAssets
+      assignedAssets: data.data.assignedAssets,
+      letters: await require("./employeeLetterController").lettersForEmployee(data.data.employee._id).catch(() => [])
     });
 
   } catch (error) {

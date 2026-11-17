@@ -165,7 +165,7 @@ function renderPayslipHtml(d) {
   body { margin: 0; font-family: "Times New Roman", Times, serif; font-size: 12px; color: #000; }
   .page { width: 100%; max-width: 760px; margin: 0 auto; }
   .head { display: flex; justify-content: space-between; align-items: flex-start; padding: 0 8px 26px 48px; }
-  .head img { width: 152px; }
+  .head img { width: 210px; margin-top: 18px; }
   .addr { font-size: 14px; line-height: 1.32; margin-top: 10px; width: 210px; }
   table.slip { width: 100%; border-collapse: collapse; }
   table.slip td { border: 1px solid #000; padding: 6px 6px; vertical-align: top; }
@@ -178,7 +178,7 @@ function renderPayslipHtml(d) {
   .grid2 { display: grid; grid-template-columns: 1fr 74px; column-gap: 6px; }
   .li { display: contents; }
   .body td { height: 138px; position: relative; }
-  .wm { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 230px; opacity: .05; }
+  .wm { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 250px; opacity: .08; }
   .foot { display: flex; justify-content: space-between; margin-top: 30px; padding: 0 20px 0 22px; }
   .net { font-size: 12px; }
   .net b { margin-left: 30px; }
@@ -282,4 +282,4 @@ async function sendPayslip(res, ledger, { download = false } = {}) {
   }
 }
 
-module.exports = { buildPayslipData, renderPayslipHtml, htmlToPdf, sendPayslip, rupeesInWords };
+module.exports = { buildPayslipData, renderPayslipHtml, htmlToPdf, sendPayslip, rupeesInWords, images, COMPANY_ADDRESS, esc, longDate };

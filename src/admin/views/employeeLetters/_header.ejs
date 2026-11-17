@@ -1,0 +1,20 @@
+<div class="page-header pb-10 page-header-dark bg-info">
+  <div class="container-fluid">
+    <div class="row align-items-center">
+      <div class="col">
+        <div class="page-header-content">
+          <h1 class="page-header-title fs-md-35 fs-20">
+            <div class="page-header-icon"><i class="fad fa-file-signature text-white"></i></div>
+            <span><%= title %></span>
+          </h1>
+          <div class="page-header-subtitle fs-md-19 fs-14"><%= subtitle %></div>
+        </div>
+      </div>
+      <div class="col-auto mb-md-0 mb-3">
+        <a href="/employee-letters" class="btn btn-sm btn-light font-weight-bold text-uppercase text-primary"><i class="fa fa-list"></i>&nbsp; All letters</a>
+      </div>
+    </div>
+  </div>
+</div>
+<% if (typeof success !== 'undefined' && success) { %><div class="container-fluid mt-n10 mb-2" style="position:relative;z-index:2"><div class="alert alert-success mb-0"><%= success %></div></div><% } %>
+<% if (typeof error !== 'undefined' && error) { %><div class="container-fluid mt-n10 mb-2" style="position:relative;z-index:2"><div class="alert alert-danger mb-0"><%= error %></div></div><% } %>

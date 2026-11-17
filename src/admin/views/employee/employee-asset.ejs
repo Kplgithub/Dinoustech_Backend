@@ -43,6 +43,41 @@
         </div>
       </div>
 
+      <!-- HR LETTERS -->
+      <% const _letters = typeof letters !== "undefined" ? letters : []; const _lbl = { offer: "Offer Letter", relieving: "Relieving Letter", experience: "Experience Letter" }; %>
+      <div class="card mb-3">
+        <div class="card-header font-weight-bold d-flex justify-content-between align-items-center flex-wrap" style="gap:6px;">
+          <span>Letters</span>
+          <span>
+            <a class="btn btn-sm btn-primary" href="/employee-letter/new?type=offer&employee=<%= employee._id %>">+ Offer Letter</a>
+            <a class="btn btn-sm btn-warning" href="/employee-letter/new?type=relieving&employee=<%= employee._id %>">+ Relieving Letter</a>
+            <a class="btn btn-sm btn-success" href="/employee-letter/new?type=experience&employee=<%= employee._id %>">+ Experience Letter</a>
+          </span>
+        </div>
+        <div class="card-body p-2">
+          <% if (!_letters.length) { %>
+            <div class="text-muted p-2">No letters yet.</div>
+          <% } else { %>
+            <table class="table table-sm mb-0">
+              <thead><tr><th>Letter</th><th>Date</th><th>Sent</th><th></th></tr></thead>
+              <tbody>
+              <% _letters.forEach(function (l) { const last = (l.sentLog || [])[l.sentLog.length - 1]; %>
+                <tr>
+                  <td><%= _lbl[l.type] || l.type %></td>
+                  <td><%= l.letterDate ? l.letterDate.split("-").reverse().join("/") : "-" %></td>
+                  <td><%= last ? ("Sent to " + last.to.join(", ") + " on " + new Date(last.at).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })) : "Not sent" %></td>
+                  <td class="text-right">
+                    <a class="btn btn-xs btn-outline-primary" href="/employee-letter/<%= l._id %>">Open</a>
+                    <a class="btn btn-xs btn-outline-secondary" target="_blank" href="/employee-letter/<%= l._id %>/pdf">PDF</a>
+                  </td>
+                </tr>
+              <% }) %>
+              </tbody>
+            </table>
+          <% } %>
+        </div>
+      </div>
+
       <!-- ASSIGNED ASSETS LIST -->
       <% if (assignedAssets.length > 0) { %>
         <div class="card mb-4">

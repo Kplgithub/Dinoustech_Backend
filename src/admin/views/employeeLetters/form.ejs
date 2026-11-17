@@ -1,0 +1,62 @@
+<%- include("../../partials/head") %>
+  <%- include("../../partials/bodyStartWithNavBar/") %>
+    <%- include("../../partials/sideNav") %>
+      <div id="layoutSidenav_content">
+        <main>
+          <%- include("_header", { title: (letter ? 'Edit ' : 'Generate ') + typeLabel, subtitle: 'Details are filled from the employee record. Change or add anything, then Create. Signature and stamp are added automatically.', success: null }) %>
+          <div class="container-fluid mt-n10">
+            <div class="card mb-4">
+              <div class="card-body">
+                <% if (!letter) { %>
+                <form method="get" action="/employee-letter/new" class="form-row align-items-end mb-3 pb-3 border-bottom">
+                  <input type="hidden" name="type" value="<%= type %>">
+                  <div class="col-md-6">
+                    <label class="small font-weight-bold">Employee (auto-fill)</label>
+                    <select name="employee" class="form-control" onchange="this.form.submit()">
+                      <option value="">— New candidate / type details myself —</option>
+                      <% employees.forEach(function (e) { %>
+                        <option value="<%= e._id %>" <%= employeeId === String(e._id) ? 'selected' : '' %>><%= e.name %> (<%= e.employeeId %>)</option>
+                      <% }) %>
+                    </select>
+                  </div>
+                </form>
+                <% } %>
+                <form method="post" action="/employee-letter/save">
+                  <input type="hidden" name="type" value="<%= type %>">
+                  <input type="hidden" name="employeeId" value="<%= employeeId %>">
+                  <% if (letter) { %><input type="hidden" name="id" value="<%= letter._id %>"><% } %>
+                  <div class="form-row">
+                    <div class="col-md-2 mb-3">
+                      <label class="small font-weight-bold">Title</label>
+                      <select name="salutation" class="form-control">
+                        <% ['Mr.', 'Ms.', 'Mrs.'].forEach(function (s) { %><option <%= values.salutation === s ? 'selected' : '' %>><%= s %></option><% }) %>
+                      </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                      <label class="small font-weight-bold">Full name *</label>
+                      <input name="name" class="form-control" required value="<%= values.name || '' %>">
+                    </div>
+                    <div class="col-md-3 mb-3">
+                      <label class="small font-weight-bold">Ref No</label>
+                      <input name="refNo" class="form-control" value="<%= values.refNo || '' %>" placeholder="EMP/BA/105">
+                    </div>
+                    <div class="col-md-3 mb-3">
+                      <label class="small font-weight-bold">Letter date *</label>
+                      <input type="date" name="letterDate" class="form-control" required value="<%= values.letterDate || '' %>">
+                    </div>
+                    <% fields.forEach(function (f) { %>
+                      <div class="col-md-4 mb-3">
+                        <label class="small font-weight-bold"><%= f[1] %></label>
+                        <input type="<%= f[2] %>" name="<%= f[0] %>" class="form-control" value="<%= values[f[0]] == null ? '' : values[f[0]] %>" <%= f[2] === 'number' ? 'min=0 step=any' : '' %>>
+                      </div>
+                    <% }) %>
+                  </div>
+                  <button type="submit" class="btn btn-primary"><i class="fas fa-file-signature mr-1"></i> <%= letter ? 'Save and preview' : 'Create and preview' %></button>
+                  <a href="/employee-letters" class="btn btn-light ml-2">Cancel</a>
+                </form>
+              </div>
+            </div>
+          </div>
+        </main>
+<%- include("../../partials/footer") %>
+<script>$(window).on('load', function () { $('#preloader_admin').hide(); });</script>

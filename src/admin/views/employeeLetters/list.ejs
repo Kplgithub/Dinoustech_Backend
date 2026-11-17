@@ -1,0 +1,88 @@
+<%- include("../../partials/head") %>
+<style>
+.el-gen .card { border-top: 4px solid #0061f2; height: 100%; }
+.el-gen .offer { border-top-color: #00ac69; }
+.el-gen .relieving { border-top-color: #e81500; }
+.el-gen .experience { border-top-color: #f4a100; }
+.el-badge { font-size: 11px; padding: 3px 8px; border-radius: 10px; font-weight: 600; }
+.el-offer { background: #e3f7ee; color: #00804e; }
+.el-relieving { background: #fde8e6; color: #b81200; }
+.el-experience { background: #fff4dd; color: #a36b00; }
+</style>
+  <%- include("../../partials/bodyStartWithNavBar/") %>
+    <%- include("../../partials/sideNav") %>
+      <div id="layoutSidenav_content">
+        <main>
+          <%- include("_header", { title: employee ? ('Letters: ' + employee.name) : 'Employee Letters', subtitle: 'Offer, Relieving and Experience letters with signature and stamp. Preview, then email to the employee.' }) %>
+          <div class="container-fluid mt-n10">
+            <div class="card mb-4">
+              <div class="card-header">Generate a letter</div>
+              <div class="card-body">
+                <form method="get" action="/employee-letter/new" class="row align-items-end">
+                  <div class="col-md-5 mb-3">
+                    <label class="small font-weight-bold">Employee <span class="text-muted font-weight-normal">(details fill in automatically; leave empty for a new candidate)</span></label>
+                    <select name="employee" class="form-control">
+                      <option value="">— New candidate / type details myself —</option>
+                      <% employees.forEach(function (e) { %>
+                        <option value="<%= e._id %>" <%= employee && String(employee._id) === String(e._id) ? 'selected' : '' %>><%= e.name %> (<%= e.employeeId %>)<%= e.status === 'inactive' ? ' - inactive' : '' %></option>
+                      <% }) %>
+                    </select>
+                  </div>
+                  <div class="col-md-7 mb-3 d-flex flex-wrap" style="gap:8px">
+                    <button type="submit" name="type" value="offer" class="btn btn-success"><i class="fas fa-handshake mr-1"></i> Offer Letter</button>
+                    <button type="submit" name="type" value="relieving" class="btn btn-danger"><i class="fas fa-door-open mr-1"></i> Relieving Letter</button>
+                    <button type="submit" name="type" value="experience" class="btn btn-warning"><i class="fas fa-award mr-1"></i> Experience Letter</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <div class="card mb-4">
+              <div class="card-header d-flex flex-wrap justify-content-between align-items-center">
+                <span>Letters <%= employee ? ('of ' + employee.name) : '' %></span>
+                <div class="btn-group btn-group-sm mt-2 mt-md-0">
+                  <% var q = employee ? ('employee=' + employee._id + '&') : ''; %>
+                  <a href="/employee-letters?<%= q %>" class="btn <%= !type ? 'btn-primary' : 'btn-outline-primary' %>">All</a>
+                  <% Object.keys(TYPES).forEach(function (t) { %>
+                    <a href="/employee-letters?<%= q %>type=<%= t %>" class="btn <%= type === t ? 'btn-primary' : 'btn-outline-primary' %>"><%= TYPES[t].label %></a>
+                  <% }) %>
+                </div>
+              </div>
+              <div class="card-body p-0">
+                <div class="table-responsive">
+                  <table class="table table-hover mb-0">
+                    <thead class="thead-light"><tr><th>Letter</th><th>Name</th><th>Ref No</th><th>Date</th><th>Sent</th><th class="text-right">Actions</th></tr></thead>
+                    <tbody>
+                    <% if (!letters.length) { %>
+                      <tr><td colspan="6" class="text-center text-muted py-4">No letters yet. Generate one above.</td></tr>
+                    <% } %>
+                    <% letters.forEach(function (l) { var last = l.sentLog && l.sentLog.length ? l.sentLog[l.sentLog.length - 1] : null; %>
+                      <tr>
+                        <td><span class="el-badge el-<%= l.type %>"><%= TYPES[l.type].label %></span></td>
+                        <td><%= l.name %></td>
+                        <td><%= l.refNo %></td>
+                        <td><%= l.letterDate.split('-').reverse().join('/') %></td>
+                        <td class="small">
+                          <% if (last) { %>
+                            <span class="text-success"><i class="fas fa-check"></i> <%= new Date(last.at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) %></span><br><span class="text-muted"><%= last.to.join(', ') %></span>
+                          <% } else { %><span class="text-muted">Not sent</span><% } %>
+                        </td>
+                        <td class="text-right text-nowrap">
+                          <a href="/employee-letter/<%= l._id %>" class="btn btn-sm btn-primary"><i class="fas fa-eye"></i> Preview / Send</a>
+                          <a href="/employee-letter/<%= l._id %>/edit" class="btn btn-sm btn-light"><i class="fas fa-edit"></i></a>
+                          <a href="/employee-letter/<%= l._id %>/pdf?download=1" class="btn btn-sm btn-light"><i class="fas fa-download"></i></a>
+                          <form method="post" action="/employee-letter/<%= l._id %>/delete" class="d-inline" onsubmit="return confirm('Delete this letter?')">
+                            <button class="btn btn-sm btn-light text-danger"><i class="fas fa-trash"></i></button>
+                          </form>
+                        </td>
+                      </tr>
+                    <% }) %>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+<%- include("../../partials/footer") %>
+<script>$(window).on('load', function () { $('#preloader_admin').hide(); });</script>
