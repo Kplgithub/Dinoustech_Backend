@@ -111,6 +111,7 @@ const employeeController = require("../../controller/employee-controller");
 const attendanceController = require("../../controller/attendenceController");
 const salaryLedgerController = require("../../controller/salaryLedgerControllers");
 const officeCalendarController = require("../../controller/officeCalendarController");
+const employeeLetterController = require("../../controller/employeeLetterController");
 const workLogController = require("../../controller/workLogController");
 const notificationAdminController = require("../../controller/notification-admin-controller");
 
@@ -742,6 +743,7 @@ router.post("/generate-Salary-Ledger",auth,salaryLedgerController.generateSalary
 router.get("/salary-ledger-list",auth,salaryLedgerController.salaryLedgerListPage);
 router.get("/getSalaryLedgerList",auth,salaryLedgerController.getSalaryLedgerList);
 router.get("/view-salary/:id", auth, salaryLedgerController.viewSalaryLedger);
+router.get("/salary-slip/:id", auth, salaryLedgerController.salarySlip);
 router.get("/edit-salary-ledger/:id",auth,salaryLedgerController.editSalaryLedgerPage);
 router.post("/edit-salary-ledger/:id",auth,salaryLedgerController.updateSalaryLedger);
 router.get("/employee-leave-list",auth,salaryLedgerController.employeeLeaveListPage);
@@ -753,6 +755,15 @@ router.get("/office-calendar-data", auth, officeCalendarController.data);
 router.post("/office-calendar/holiday", auth, officeCalendarController.saveHoliday);
 router.post("/office-calendar/holiday/delete", auth, officeCalendarController.deleteHoliday);
 router.post("/office-calendar/settings", auth, officeCalendarController.saveSettings);
+// Employee letters: Offer / Relieving / Experience (auto-fill, sign + stamp, PDF, email)
+router.get("/employee-letters", auth, employeeLetterController.listPage);
+router.get("/employee-letter/new", auth, employeeLetterController.newPage);
+router.post("/employee-letter/save", auth, employeeLetterController.save);
+router.get("/employee-letter/:id", auth, employeeLetterController.previewPage);
+router.get("/employee-letter/:id/edit", auth, employeeLetterController.editPage);
+router.get("/employee-letter/:id/pdf", auth, employeeLetterController.pdf);
+router.post("/employee-letter/:id/send", auth, employeeLetterController.send);
+router.post("/employee-letter/:id/delete", auth, employeeLetterController.remove);
 
 router.get("/add-task", auth, workLogController.getTaskForm);
 router.get("/view-all-tasks", auth, workLogController.getAllTaskPage);

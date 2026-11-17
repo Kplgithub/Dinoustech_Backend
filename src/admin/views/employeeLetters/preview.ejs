@@ -1,0 +1,61 @@
+<%- include("../../partials/head") %>
+<style>.el-frame { width: 100%; height: 80vh; min-height: 520px; border: 1px solid #e3e6ec; border-radius: 6px; background: #f2f4f7; }</style>
+  <%- include("../../partials/bodyStartWithNavBar/") %>
+    <%- include("../../partials/sideNav") %>
+      <div id="layoutSidenav_content">
+        <main>
+          <%- include("_header", { title: typeLabel + ': ' + letter.name, subtitle: 'Preview the letter with signature and stamp, then send it by email.' }) %>
+          <div class="container-fluid mt-n10">
+            <div class="row">
+              <div class="col-xl-8 mb-4">
+                <div class="card h-100">
+                  <div class="card-header d-flex justify-content-between align-items-center">
+                    <span>Preview</span>
+                    <span>
+                      <a href="/employee-letter/<%= letter._id %>/edit" class="btn btn-sm btn-light"><i class="fas fa-edit"></i> Edit</a>
+                      <a href="/employee-letter/<%= letter._id %>/pdf?download=1" class="btn btn-sm btn-outline-primary"><i class="fas fa-download"></i> Download PDF</a>
+                    </span>
+                  </div>
+                  <div class="card-body p-2"><iframe class="el-frame" src="/employee-letter/<%= letter._id %>/pdf" title="Letter preview"></iframe></div>
+                </div>
+              </div>
+              <div class="col-xl-4 mb-4">
+                <div class="card mb-4">
+                  <div class="card-header">Send by email</div>
+                  <div class="card-body">
+                    <form method="post" action="/employee-letter/<%= letter._id %>/send" onsubmit="this.querySelector('button').disabled=true;this.querySelector('button').innerText='Sending...'">
+                      <% if (emails.length) { %>
+                        <div class="small font-weight-bold mb-2">Employee's email</div>
+                        <% emails.forEach(function (e, i) { %>
+                          <div class="custom-control custom-checkbox mb-2">
+                            <input type="checkbox" class="custom-control-input" id="em<%= i %>" name="emails" value="<%= e.email %>" checked>
+                            <label class="custom-control-label" for="em<%= i %>"><%= e.email %> <span class="text-muted small">(<%= e.label %>)</span></label>
+                          </div>
+                        <% }) %>
+                      <% } else { %>
+                        <p class="small text-muted">No employee email on file for this letter. Add the email below.</p>
+                      <% } %>
+                      <div class="form-group mt-3">
+                        <label class="small font-weight-bold">Add other email(s)</label>
+                        <input name="extraEmails" class="form-control" placeholder="name@example.com, another@example.com">
+                        <small class="text-muted">Separate more than one with a comma.</small>
+                      </div>
+                      <button type="submit" class="btn btn-success btn-block"><i class="fas fa-paper-plane mr-1"></i> Send <%= typeLabel %></button>
+                    </form>
+                  </div>
+                </div>
+                <div class="card">
+                  <div class="card-header">Sent history</div>
+                  <ul class="list-group list-group-flush small">
+                    <% if (!letter.sentLog || !letter.sentLog.length) { %><li class="list-group-item text-muted">Not sent yet.</li><% } %>
+                    <% (letter.sentLog || []).slice().reverse().forEach(function (s) { %>
+                      <li class="list-group-item"><i class="fas fa-check text-success"></i> <%= new Date(s.at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) %><br><span class="text-muted"><%= s.to.join(', ') %></span></li>
+                    <% }) %>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+<%- include("../../partials/footer") %>
+<script>$(window).on('load', function () { $('#preloader_admin').hide(); });</script>

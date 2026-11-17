@@ -20,7 +20,9 @@ exports.employeeInsert = async (req, res, next) => {
             teamLeadId,
             salaryDetails,
             personalEmail,
-            bloodGroup
+            bloodGroup,
+            panNumber,
+            workLocation
         } = req.body;
 
         if (!name || !email || !departmentId || !joiningDate) {
@@ -138,7 +140,9 @@ exports.employeeInsert = async (req, res, next) => {
                 }
             },
             personalEmail: personalEmail.trim(),
-            bloodGroup: bloodGroup.trim()
+            bloodGroup: bloodGroup.trim(),
+            panNumber: String(panNumber || "").trim().toUpperCase(),
+            workLocation: String(workLocation || "").trim() || "Jaipur"
         });
 
         await Department.findByIdAndUpdate(departmentId, {
@@ -324,6 +328,13 @@ exports.employeeDataTable = async (req, res) => {
                title="Upload Documents">
               <i class="fas fa-file-upload"></i> Docs
             </a>
+
+            <!-- Letters -->
+            <a href="/employee-letters?employee=${emp._id}" 
+               class="btn btn-xs btn-secondary" 
+               title="Offer / Relieving / Experience Letters">
+              <i class="fas fa-file-signature"></i> Letters
+            </a>
         
           </div>`
             };
@@ -366,7 +377,9 @@ exports.employeeUpdate = async (req, res) => {
             teamLeadId,
             salaryDetails,
             personalEmail,
-            bloodGroup
+            bloodGroup,
+            panNumber,
+            workLocation
         } = req.body;
 
         const currentEmployeeId = req.params.id;
@@ -450,7 +463,9 @@ exports.employeeUpdate = async (req, res) => {
                 }
             },
             personalEmail: personalEmail.trim(),
-            bloodGroup: bloodGroup.trim()
+            bloodGroup: bloodGroup.trim(),
+            panNumber: String(panNumber || "").trim().toUpperCase(),
+            workLocation: String(workLocation || "").trim() || "Jaipur"
         });
 
         //  FIX: Department count update (only if changed)

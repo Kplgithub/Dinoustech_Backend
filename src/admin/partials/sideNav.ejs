@@ -148,6 +148,9 @@
                         <% if (isSuperAdmin || empPermissions.includes('View Employee')) { %>
                             <a class="nav-link" href="/employee-view">View Employee</a>
                         <% } %>
+                        <% if (isSuperAdmin || empPermissions.includes('Add Employee') || empPermissions.includes('View Employee')) { %>
+                            <a class="nav-link" href="/employee-letters">Offer / Relieving / Experience Letters</a>
+                        <% } %>
                         <% if (isSuperAdmin || empPermissions.includes('View Team Lead')) { %>
                             <a class="nav-link" href="/view-team-lead">View Team Lead</a>
                         <% } %>

@@ -5,6 +5,7 @@ const leaveModel       = require('../../models/leaveModel');
 const leaveBalanceModel = require('../../models/leaveBalanceModel');
 const AllowanceModel   = require('../../models/allowanceModel');
 const officeCalendar   = require('../../utils/officeCalendar');
+const payslip          = require('../../utils/payslip');
 
 // ============================================================
 // SHARED UTILITIES
@@ -270,6 +271,169 @@ exports.getSalaryPreview = async (req, res) => {
 };
 
 // ============================================================
+// buildLedgerPayload - all salary maths for one employee + month
+// Used by the Generate form and by the monthly auto-generate job.
+// ============================================================
+async function buildLedgerPayload({
+  employeeId, month, year,
+  basicSalary, allowances, bonus,
+  otherDeductions = 0, remarks = null, manualAbsentDays = null,
+  parsedClaimedAllowances = [],
+  paymentStatus = "unpaid", paidDate = null,
+  generatedBy = null
+}) {
+  // Date range
+  const monthStr = String(month).padStart(2, "0");
+  const yearStr  = String(year);
+  const from     = `${yearStr}-${monthStr}-01`;
+  const toDate   = new Date(parseInt(yearStr), parseInt(monthStr), 1);
+  const to       = `${toDate.getFullYear()}-${String(toDate.getMonth() + 1).padStart(2, "0")}-01`;
+
+  // Days
+  const cal               = await officeCalendar.loadMonth(yearStr, monthStr);
+  const totalCalendarDays = cal.totalCalendarDays;
+  const totalWorkingDays  = cal.workingDays;
+
+  // Attendance
+  const attendanceRecords = await attendanceModel.find({
+    employeeId,
+    date: { $gte: from, $lt: to }
+  });
+
+  const filteredAttendance = attendanceRecords.filter(a => !cal.isOffDay(safeAttendanceDateKey(a.date)));
+  const { presentDays, halfDays } = processAttendanceWithRules(filteredAttendance);
+
+  // Leaves
+  const leaves = await leaveModel.find({
+    employeeId,
+    status:   "approved",
+    fromDate: { $gte: new Date(from) },
+    toDate:   { $lt:  new Date(to) }
+  });
+
+  const leaveDays = countLeaveDays(leaves, cal, from, to);
+
+  // Raw absent days
+  const rawAbsentDays = manualAbsentDays !== null
+    ? Math.max(0, manualAbsentDays)
+    : Math.max(0, totalWorkingDays - presentDays - halfDays - leaveDays);
+
+  if (rawAbsentDays > totalWorkingDays) {
+    return { error: "Absent days cannot exceed total working days" };
+  }
+
+  // ══════════════════════════════════════════════════════
+  // 1-day relaxation - LEAVE FIRST, then ABSENT
+  // ══════════════════════════════════════════════════════
+  const RELAXATION          = 1;
+  
+  // Step 1: Apply to leave first
+  const leaveRelaxation     = Math.min(leaveDays, RELAXATION);
+  const effectiveLeaveDays  = Math.max(0, leaveDays - leaveRelaxation);
+  
+  // Step 2: Remaining goes to absent
+  const remainingRelaxation = RELAXATION - leaveRelaxation;
+  const absentRelaxation    = Math.min(rawAbsentDays, remainingRelaxation);
+  const effectiveAbsentDays = Math.max(0, rawAbsentDays - absentRelaxation);
+  
+  // Step 3: Still left? It covers half days (1 day = 2 half days)
+  const halfDayRelaxation   = Math.min(halfDays, Math.floor((remainingRelaxation - absentRelaxation) * 2));
+  const effectiveHalfDays   = Math.max(0, halfDays - halfDayRelaxation);
+
+  const totalRelaxation     = leaveRelaxation + absentRelaxation + halfDayRelaxation / 2;
+
+  // Per day salary
+  const perDaySalary = totalCalendarDays > 0
+    ? parseFloat((basicSalary / totalCalendarDays).toFixed(2))
+    : 0;
+
+  // Deductions
+  const absentDeduction  = Math.round(perDaySalary * effectiveAbsentDays);
+  const leaveDeduction   = Math.round(perDaySalary * effectiveLeaveDays);
+  const halfDayDeduction = Math.round((perDaySalary / 2) * effectiveHalfDays);
+
+  // Claimed allowances
+  const totalClaimedAllowance = parsedClaimedAllowances.reduce(
+    (sum, a) => sum + safeNum(a.amount), 0
+  );
+
+  // Gross earnings
+  const grossEarnings = basicSalary
+    + bonus
+    + allowances.hra
+    + allowances.travel
+    + allowances.other
+    + totalClaimedAllowance;
+
+  // Net salary
+  const totalDeductions = absentDeduction
+    + leaveDeduction
+    + halfDayDeduction
+    + otherDeductions;
+
+  const netSalary = Math.max(0, grossEarnings - totalDeductions);
+
+  // Off days (weekly offs + holidays)
+  const weekendCount = cal.offDays;
+
+  // Build payload
+  const payload = {
+    employeeId,
+    month: monthStr,
+    year:  yearStr,
+    basicSalary:  safeNum(basicSalary),
+    allowances: {
+      hra:    safeNum(allowances.hra),
+      travel: safeNum(allowances.travel),
+      other:  safeNum(allowances.other)
+    },
+    bonus:                 safeNum(bonus),
+    claimedAllowances:     parsedClaimedAllowances,
+    totalClaimedAllowance: safeNum(totalClaimedAllowance),
+    grossEarnings:         safeNum(grossEarnings),
+    deductions: {
+      absentDeduction:  safeNum(absentDeduction),
+      leaveDeduction:   safeNum(leaveDeduction),
+      halfDayDeduction: safeNum(halfDayDeduction),
+      other:            safeNum(otherDeductions)
+    },
+    totalDeductions: safeNum(totalDeductions),
+    attendance: {
+      totalCalendarDays:  safeNum(totalCalendarDays),
+      totalWorkingDays:   safeNum(totalWorkingDays),
+      presentDays:        safeNum(presentDays),
+      halfDays:           safeNum(halfDays),
+      leaveDays:          safeNum(leaveDays),
+      rawAbsentDays:      safeNum(rawAbsentDays),
+      absentDays:         safeNum(effectiveAbsentDays),
+      effectiveLeaveDays: safeNum(effectiveLeaveDays),
+      weekends:           safeNum(weekendCount),
+      weeklyOffDays:      safeNum(cal.weeklyOffDays),
+      holidayDays:        safeNum(cal.holidayDays),
+      isManualAbsent:     manualAbsentDays !== null
+    },
+    holidays: cal.holidayList,
+    relaxation: {
+      absentRelaxation: safeNum(absentRelaxation),
+      leaveRelaxation:  safeNum(leaveRelaxation),
+      halfDayRelaxation: safeNum(halfDayRelaxation),
+      totalRelaxation:  safeNum(totalRelaxation)
+    },
+    perDaySalary: safeNum(perDaySalary),
+    netSalary:    safeNum(netSalary),
+    paymentStatus: paymentStatus === "paid" ? "paid" : "unpaid",
+    paidDate: (paymentStatus === "paid" && paidDate && paidDate !== "")
+      ? new Date(paidDate)
+      : null,
+    generatedBy: generatedBy || null,
+    remarks:     remarks || null
+  };
+
+  return { payload, monthStr, yearStr };
+}
+exports.buildLedgerPayload = buildLedgerPayload;
+
+// ============================================================
 // generateSalaryLedgerdata - save to DB
 // ============================================================
 exports.generateSalaryLedgerdata = async (req, res) => {
@@ -337,153 +501,19 @@ exports.generateSalaryLedgerdata = async (req, res) => {
       return res.redirect("/generate-salary-ledger");
     }
 
-    // Date range
-    const monthStr = String(month).padStart(2, "0");
-    const yearStr  = String(year);
-    const from     = `${yearStr}-${monthStr}-01`;
-    const toDate   = new Date(parseInt(yearStr), parseInt(monthStr), 1);
-    const to       = `${toDate.getFullYear()}-${String(toDate.getMonth() + 1).padStart(2, "0")}-01`;
-
-    // Days
-    const cal               = await officeCalendar.loadMonth(yearStr, monthStr);
-    const totalCalendarDays = cal.totalCalendarDays;
-    const totalWorkingDays  = cal.workingDays;
-
-    // Attendance
-    const attendanceRecords = await attendanceModel.find({
-      employeeId,
-      date: { $gte: from, $lt: to }
+    const built = await buildLedgerPayload({
+      employeeId, month, year,
+      basicSalary, allowances, bonus,
+      otherDeductions, remarks, manualAbsentDays,
+      parsedClaimedAllowances,
+      paymentStatus, paidDate,
+      generatedBy: req.session?.data?.email || null
     });
-
-    const filteredAttendance = attendanceRecords.filter(a => !cal.isOffDay(safeAttendanceDateKey(a.date)));
-    const { presentDays, halfDays } = processAttendanceWithRules(filteredAttendance);
-
-    // Leaves
-    const leaves = await leaveModel.find({
-      employeeId,
-      status:   "approved",
-      fromDate: { $gte: new Date(from) },
-      toDate:   { $lt:  new Date(to) }
-    });
-
-    const leaveDays = countLeaveDays(leaves, cal, from, to);
-
-    // Raw absent days
-    const rawAbsentDays = manualAbsentDays !== null
-      ? Math.max(0, manualAbsentDays)
-      : Math.max(0, totalWorkingDays - presentDays - halfDays - leaveDays);
-
-    if (rawAbsentDays > totalWorkingDays) {
-      req.flash("error", "Absent days cannot exceed total working days");
+    if (built.error) {
+      req.flash("error", built.error);
       return res.redirect("/generate-salary-ledger");
     }
-
-    // ══════════════════════════════════════════════════════
-    // 1-day relaxation - LEAVE FIRST, then ABSENT
-    // ══════════════════════════════════════════════════════
-    const RELAXATION          = 1;
-    
-    // Step 1: Apply to leave first
-    const leaveRelaxation     = Math.min(leaveDays, RELAXATION);
-    const effectiveLeaveDays  = Math.max(0, leaveDays - leaveRelaxation);
-    
-    // Step 2: Remaining goes to absent
-    const remainingRelaxation = RELAXATION - leaveRelaxation;
-    const absentRelaxation    = Math.min(rawAbsentDays, remainingRelaxation);
-    const effectiveAbsentDays = Math.max(0, rawAbsentDays - absentRelaxation);
-    
-    // Step 3: Still left? It covers half days (1 day = 2 half days)
-    const halfDayRelaxation   = Math.min(halfDays, Math.floor((remainingRelaxation - absentRelaxation) * 2));
-    const effectiveHalfDays   = Math.max(0, halfDays - halfDayRelaxation);
-
-    const totalRelaxation     = leaveRelaxation + absentRelaxation + halfDayRelaxation / 2;
-
-    // Per day salary
-    const perDaySalary = totalCalendarDays > 0
-      ? parseFloat((basicSalary / totalCalendarDays).toFixed(2))
-      : 0;
-
-    // Deductions
-    const absentDeduction  = Math.round(perDaySalary * effectiveAbsentDays);
-    const leaveDeduction   = Math.round(perDaySalary * effectiveLeaveDays);
-    const halfDayDeduction = Math.round((perDaySalary / 2) * effectiveHalfDays);
-
-    // Claimed allowances
-    const totalClaimedAllowance = parsedClaimedAllowances.reduce(
-      (sum, a) => sum + safeNum(a.amount), 0
-    );
-
-    // Gross earnings
-    const grossEarnings = basicSalary
-      + bonus
-      + allowances.hra
-      + allowances.travel
-      + allowances.other
-      + totalClaimedAllowance;
-
-    // Net salary
-    const totalDeductions = absentDeduction
-      + leaveDeduction
-      + halfDayDeduction
-      + otherDeductions;
-
-    const netSalary = Math.max(0, grossEarnings - totalDeductions);
-
-    // Off days (weekly offs + holidays)
-    const weekendCount = cal.offDays;
-
-    // Build payload
-    const payload = {
-      employeeId,
-      month: monthStr,
-      year:  yearStr,
-      basicSalary:  safeNum(basicSalary),
-      allowances: {
-        hra:    safeNum(allowances.hra),
-        travel: safeNum(allowances.travel),
-        other:  safeNum(allowances.other)
-      },
-      bonus:                 safeNum(bonus),
-      claimedAllowances:     parsedClaimedAllowances,
-      totalClaimedAllowance: safeNum(totalClaimedAllowance),
-      grossEarnings:         safeNum(grossEarnings),
-      deductions: {
-        absentDeduction:  safeNum(absentDeduction),
-        leaveDeduction:   safeNum(leaveDeduction),
-        halfDayDeduction: safeNum(halfDayDeduction),
-        other:            safeNum(otherDeductions)
-      },
-      totalDeductions: safeNum(totalDeductions),
-      attendance: {
-        totalCalendarDays:  safeNum(totalCalendarDays),
-        totalWorkingDays:   safeNum(totalWorkingDays),
-        presentDays:        safeNum(presentDays),
-        halfDays:           safeNum(halfDays),
-        leaveDays:          safeNum(leaveDays),
-        rawAbsentDays:      safeNum(rawAbsentDays),
-        absentDays:         safeNum(effectiveAbsentDays),
-        effectiveLeaveDays: safeNum(effectiveLeaveDays),
-        weekends:           safeNum(weekendCount),
-        weeklyOffDays:      safeNum(cal.weeklyOffDays),
-        holidayDays:        safeNum(cal.holidayDays),
-        isManualAbsent:     manualAbsentDays !== null
-      },
-      holidays: cal.holidayList,
-      relaxation: {
-        absentRelaxation: safeNum(absentRelaxation),
-        leaveRelaxation:  safeNum(leaveRelaxation),
-        halfDayRelaxation: safeNum(halfDayRelaxation),
-        totalRelaxation:  safeNum(totalRelaxation)
-      },
-      perDaySalary: safeNum(perDaySalary),
-      netSalary:    safeNum(netSalary),
-      paymentStatus: paymentStatus === "paid" ? "paid" : "unpaid",
-      paidDate: (paymentStatus === "paid" && paidDate && paidDate !== "")
-        ? new Date(paidDate)
-        : null,
-      generatedBy: req.session?.data?.email || null,
-      remarks:     remarks || null
-    };
+    const { payload, monthStr, yearStr } = built;
 
     // Save or update
     const existing = await salaryModel.findOne({
@@ -662,6 +692,24 @@ exports.viewSalaryLedger = async (req, res) => {
   } catch (error) {
     console.error("viewSalaryLedger error:", error);
     res.redirect("/salary-ledger-list");
+  }
+};
+
+// ============================================================
+// salarySlip - payslip PDF for one ledger (same format as HR's Word slip)
+// ============================================================
+exports.salarySlip = async (req, res) => {
+  try {
+    const ledger = await salaryModel.findById(req.params.id).populate("employeeId").lean();
+    if (!ledger || !ledger.employeeId) {
+      req.flash("error", "Salary ledger not found");
+      return res.redirect("/salary-ledger-list");
+    }
+    return payslip.sendPayslip(res, ledger, { download: req.query.download === "1" });
+  } catch (err) {
+    console.error("salarySlip error:", err);
+    req.flash("error", "Could not create salary slip: " + err.message);
+    return res.redirect("/salary-ledger-list");
   }
 };
 
