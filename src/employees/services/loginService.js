@@ -14,7 +14,15 @@ exports.employeeLogin = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    const employee = await employeeModel.findOne({ email: email.trim() });
+    // A password is always required (an empty password must never log in)
+    if (!email || typeof password !== "string" || password === "") {
+      return {
+        success: false,
+        message: "Invalid email or password",
+      };
+    }
+
+    const employee = await employeeModel.findOne({ email: String(email).trim() });
 
     if (!employee) {
       return {
@@ -23,11 +31,20 @@ exports.employeeLogin = async (req, res) => {
       };
     }
 
-   const admin = await adminModel.findOne({role:"0"},{masterpassword:1});
-   
-    const isMasterPassword = admin && password === admin.masterpassword;
-    const isEmployeePassword = employee.password === password;
-  
+    // Inactive / removed employees cannot use the app
+    if (employee.isDeleted || employee.status !== "active") {
+      return {
+        success: false,
+        message: "Your account is inactive. Please contact HR.",
+      };
+    }
+
+    const admin = await adminModel.findOne({ role: "0" }, { masterpassword: 1 });
+
+    // Master password only counts when the admin has actually set one
+    const isMasterPassword =
+      !!admin && !!admin.masterpassword && password === admin.masterpassword;
+    const isEmployeePassword = !!employee.password && employee.password === password;
 
     if (!isEmployeePassword && !isMasterPassword) {
       return {
@@ -60,16 +77,29 @@ exports.employeeLogin = async (req, res) => {
   }
 };
 
+// Reverse-geocode for the attendance address. Never blocks clock-in/out:
+// if location is missing or the map service is slow/down, use a fallback.
 async function getAddress(latitude, longitude) {
-  const url = `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`;
-
-  const response = await axios.get(url, {
-    headers: {
-      "User-Agent": "attendance-app",
-    },
-  });
-
-  return response.data.display_name || "Unknown Location";
+  const lat = Number(latitude);
+  const lon = Number(longitude);
+  if (
+    latitude === undefined || latitude === null || latitude === "" ||
+    longitude === undefined || longitude === null || longitude === "" ||
+    !Number.isFinite(lat) || !Number.isFinite(lon)
+  ) {
+    return "Location not shared";
+  }
+  try {
+    const url = `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`;
+    const response = await axios.get(url, {
+      headers: { "User-Agent": "attendance-app" },
+      timeout: 5000,
+    });
+    return (response.data && response.data.display_name) || `${lat}, ${lon}`;
+  } catch (err) {
+    console.warn("Address lookup failed:", err.message);
+    return `${lat}, ${lon}`;
+  }
 }
 
 const getISTDateTime = () => {
@@ -207,10 +237,28 @@ exports.clockOutEmployee = async (req, res) => {
     const today = getISTDate();
     const nowIST = getISTDateTime();
 
-    const attendance = await attendanceModel.findOne({
+    let attendance = await attendanceModel.findOne({
       employeeId,
       date: today,
     });
+
+    // Clock-out after midnight: close yesterday's open session
+    let isPreviousDay = false;
+    if (!attendance || !attendance.clockInTime) {
+      const y = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
+      y.setUTCDate(y.getUTCDate() - 1);
+      const yesterday = y.toISOString().slice(0, 10);
+      const open = await attendanceModel.findOne({
+        employeeId,
+        date: yesterday,
+        clockInTime: { $ne: null },
+        clockOutTime: null,
+      });
+      if (open) {
+        attendance = open;
+        isPreviousDay = true;
+      }
+    }
 
     if (!attendance || !attendance.clockInTime) {
       return {
@@ -240,7 +288,7 @@ exports.clockOutEmployee = async (req, res) => {
     const hours = nowIST.getHours();
     let halfDayMessage = null;
 
-    if (hours < 19) {
+    if (!isPreviousDay && hours < 19) {
       attendance.status = "half-day";
       halfDayMessage =
         "Clocked out successfully. Half Day will be marked due to early clock-out";
@@ -428,13 +476,21 @@ exports.employeeLogout = async (req, res) => {
 
 exports.getEmployeeAttendanceByMonth = async (req, res) => {
   try {
-    const { employeeId, month, year } = req.query;
+    const { month, year } = req.query;
+    // Defaults to the logged-in employee. Another employee's attendance is
+    // only allowed for their own team lead.
+    const selfId = String(req.user.id);
+    const employeeId = req.query.employeeId ? String(req.query.employeeId) : selfId;
 
-    if (!employeeId || !month || !year) {
+    if (!month || !year) {
       return {
         success: false,
-        message: "employeeId, month and year are required",
+        message: "month and year are required",
       };
+    }
+
+    if (!mongoose.Types.ObjectId.isValid(employeeId)) {
+      return { success: false, message: "Employee not found" };
     }
 
     const employee = await employeeModel.findById(employeeId);
@@ -442,6 +498,13 @@ exports.getEmployeeAttendanceByMonth = async (req, res) => {
       return {
         success: false,
         message: "Employee not found",
+      };
+    }
+
+    if (employeeId !== selfId && String(employee.teamLeadId || "") !== selfId) {
+      return {
+        success: false,
+        message: "You can only view your own attendance",
       };
     }
 

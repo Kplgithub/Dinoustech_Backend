@@ -4,47 +4,28 @@ const taskModel = require("../../models/taskModel");
 const employeeModel = require("../../models/employee-model");
 const mongoose = require("mongoose");
 
+// Projects an employee can log work on: their team lead's active projects,
+// plus (for a team lead) the projects they lead themselves.
 exports.getCreatedTasks = async (req, res) => {
   try {
-    const specifiedtasks = await employeeModel.aggregate([
-      {
-        $match: {
-          _id: new mongoose.Types.ObjectId(req.user.id),
-        },
-      },
-      {
-        $lookup: {
-          from: "tasks",
-          localField: "teamLeadId",
-          foreignField: "teamLead",
-          pipeline: [
-            {
-              $match: {
-                isActive: true,
-              },
-            },
-            {
-              $project: {
-                _id: 1,
-                name: 1,
-                description: 1,
-              },
-            },
-          ],
-          as: "taskData",
-        },
-      },
-      {
-        $unwind: "$taskData",
-      },
-      {
-        $replaceRoot: {
-          newRoot: "$taskData",
-        },
-      },
-    ]);
+    const employee = await employeeModel
+      .findById(req.user.id)
+      .select("teamLeadId isTeamLead")
+      .lean();
+    if (!employee) {
+      return { success: false, status: 404, message: "Employee not found" };
+    }
 
-    console.log("Specified tasks:", specifiedtasks);
+    const leads = [];
+    if (employee.teamLeadId) leads.push(employee.teamLeadId);
+    if (employee.isTeamLead) leads.push(employee._id);
+    if (!leads.length) return { success: true, data: [] };
+
+    const specifiedtasks = await taskModel
+      .find({ teamLead: { $in: leads }, isActive: true })
+      .select("_id name description")
+      .sort({ name: 1 })
+      .lean();
 
     return {
       success: true,
@@ -144,7 +125,12 @@ exports.submitWorkLog = async (req, res) => {
     if (projectId === "") projectId = null;
 
     // Use provided date or default to today
-    const targetDate = date ? new Date(date).toISOString().split("T")[0] : new Date().toISOString().split("T")[0];
+    // Today in IST (a UTC date put early-morning logs on the previous day)
+    const todayIST = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+    const targetDate = date ? String(date).slice(0, 10) : todayIST;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(targetDate) || isNaN(new Date(targetDate).getTime())) {
+      return { success: false, status: 400, message: "Invalid date" };
+    }
 
     // Check if already submitted for this date
     const alreadyLogged = await workLogModel.findOne({

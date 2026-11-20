@@ -26,6 +26,28 @@ const isHoliday = async (date) => {
   return cal.isOffDay(key);
 };
 
+const LEAVE_TYPES = ["sick", "casual", "earned"];
+
+// Leave days already taken or requested (pending + approved) for a type in a year.
+// Aggregate pipelines don't cast ids, so employeeId must be an ObjectId here.
+const usedLeaveDays = async (employeeId, leaveType, year, excludeLeaveId = null) => {
+  const match = {
+    employeeId: new mongoose.Types.ObjectId(String(employeeId)),
+    status: { $in: ["pending", "approved"] },
+    leaveType,
+    fromDate: {
+      $gte: new Date(`${year}-01-01T00:00:00.000Z`),
+      $lte: new Date(`${year}-12-31T23:59:59.999Z`),
+    },
+  };
+  if (excludeLeaveId) match._id = { $ne: new mongoose.Types.ObjectId(String(excludeLeaveId)) };
+  const rows = await leaveModel.aggregate([
+    { $match: match },
+    { $group: { _id: null, totalUsed: { $sum: "$totalDays" } } },
+  ]);
+  return rows.length ? rows[0].totalUsed : 0;
+};
+
 // =========================
 // ✅ APPLY LEAVE
 // =========================
@@ -48,6 +70,13 @@ exports.applyLeave = async (req, res) => {
       return {
         success: false,
         message: "leaveType, durationType and reason are required",
+      };
+    }
+
+    if (!LEAVE_TYPES.includes(leaveType)) {
+      return {
+        success: false,
+        message: "Invalid leaveType",
       };
     }
 
@@ -168,12 +197,13 @@ exports.applyLeave = async (req, res) => {
       });
     }
 
-    if (!balance[leaveType] || balance[leaveType].remaining < totalDays) {
+    // Count pending requests too, so several pending leaves can't exceed the balance
+    const alreadyUsed = await usedLeaveDays(employeeId, leaveType, currentYear);
+    const availableDays = (balance[leaveType]?.total || 0) - alreadyUsed;
+    if (availableDays < totalDays) {
       return {
         success: false,
-        message: `Insufficient ${leaveType} leave balance. Available: ${
-          balance[leaveType]?.remaining || 0
-        } days`,
+        message: `Insufficient ${leaveType} leave balance. Available: ${Math.max(0, availableDays)} days`,
       };
     }
 
@@ -255,6 +285,13 @@ exports.editLeave = async (req, res) => {
       return {
         success: false,
         message: "leaveType, durationType and reason are required",
+      };
+    }
+
+    if (!LEAVE_TYPES.includes(leaveType)) {
+      return {
+        success: false,
+        message: "Invalid leaveType",
       };
     }
 
@@ -394,29 +431,7 @@ exports.editLeave = async (req, res) => {
       };
     }
 
-    const currentUsedForType = await leaveModel.aggregate([
-      {
-        $match: {
-          employeeId,
-          _id: { $ne: new mongoose.Types.ObjectId(leaveId) },
-          status: { $in: ["pending", "approved"] },
-          leaveType: leaveType,
-          fromDate: {
-            $gte: new Date(`${currentYear}-01-01T00:00:00.000Z`),
-            $lte: new Date(`${currentYear}-12-31T23:59:59.999Z`),
-          },
-        },
-      },
-      {
-        $group: {
-          _id: null,
-          totalUsed: { $sum: "$totalDays" },
-        },
-      },
-    ]);
-
-    const totalUsed =
-      currentUsedForType.length > 0 ? currentUsedForType[0].totalUsed : 0;
+    const totalUsed = await usedLeaveDays(employeeId, leaveType, currentYear, leaveId);
     const totalAllowed = balance[leaveType]?.total || 0;
     const available = totalAllowed - totalUsed;
 
@@ -515,11 +530,11 @@ exports.getMyLeaves = async (req, res) => {
     const usedLeaves = await leaveModel.aggregate([
       {
         $match: {
-          employeeId,
+          employeeId: new mongoose.Types.ObjectId(String(employeeId)),
           status: { $in: ["pending", "approved"] },
           fromDate: {
-            $gte: new Date(`${currentYear}-01-01`),
-            $lte: new Date(`${currentYear}-12-31`),
+            $gte: new Date(`${currentYear}-01-01T00:00:00.000Z`),
+            $lte: new Date(`${currentYear}-12-31T23:59:59.999Z`),
           },
         },
       },
@@ -542,14 +557,7 @@ exports.getMyLeaves = async (req, res) => {
     // =========================
     const recalculatedBalance = {};
 
-    Object.keys(balance.toObject()).forEach((key) => {
-      if (
-        key === "_id" ||
-        key === "employeeId" ||
-        key === "year" ||
-        key === "__v"
-      )
-        return;
+    LEAVE_TYPES.forEach((key) => {
 
       const total = balance[key]?.total || 0;
       const used = usedMap[key] || 0;

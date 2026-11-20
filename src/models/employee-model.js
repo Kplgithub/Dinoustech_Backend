@@ -32,7 +32,6 @@ const EmployeeSchema = new mongoose.Schema(
     },
      personalEmail: {
       type: String,
-      unique: true,
       lowercase: true,
       trim: true
     },
@@ -132,4 +131,34 @@ resetPasswordExpires: {
   { timestamps: true }
 );
 
-module.exports = mongoose.model("Employee", EmployeeSchema);
+// Personal email is optional: unique only when filled in. (A plain unique
+// index made a second employee with a blank personal email fail to save.)
+EmployeeSchema.index(
+  { personalEmail: 1 },
+  { unique: true, partialFilterExpression: { personalEmail: { $gt: "" } } }
+);
+
+const Employee = mongoose.model("Employee", EmployeeSchema);
+
+// Replace the old plain unique index on personalEmail, once, when the DB connects.
+async function fixPersonalEmailIndex() {
+  try {
+    const indexes = await Employee.collection.indexes();
+    const old = indexes.find(
+      (i) => i.unique && i.key && i.key.personalEmail === 1 && !i.partialFilterExpression
+    );
+    if (old) {
+      await Employee.collection.dropIndex(old.name);
+      console.log("Employee: dropped old personalEmail index", old.name);
+    }
+    await Employee.createIndexes();
+  } catch (err) {
+    if (err.codeName !== "NamespaceNotFound") {
+      console.error("Employee index fix failed:", err.message);
+    }
+  }
+}
+if (mongoose.connection.readyState === 1) fixPersonalEmailIndex();
+else mongoose.connection.once("open", fixPersonalEmailIndex);
+
+module.exports = Employee;

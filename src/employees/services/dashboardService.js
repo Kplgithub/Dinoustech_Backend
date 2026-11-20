@@ -22,10 +22,13 @@ exports.getDashboardData = async (req, res) => {
         const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
 
         // Days present this month
+        // Count by the attendance date (IST), not when the record was created
+        const todayIST = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+        const monthPrefix = todayIST.slice(0, 7);
         const presentCount = await attendanceModel.countDocuments({
             employeeId,
             status: { $in: ["present", "half-day"] },
-            createdAt: { $gte: startOfMonth, $lte: endOfMonth }
+            date: { $gte: `${monthPrefix}-01`, $lte: `${monthPrefix}-31` }
         });
 
         // Leaves taken this month (approved)
