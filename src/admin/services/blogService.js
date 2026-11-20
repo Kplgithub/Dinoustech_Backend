@@ -6,6 +6,7 @@ const adminModel = require("../../models/adminModel");
 const blogModel = require("../../models/blogModel")
 const CategoryModel = require("../../models/categorymodel");
 const Redis = require('../../utils/redis');
+const IndexNow = require('../../utils/indexNow');
 
 // Coerce various HTML form checkbox representations to boolean
 function toBoolean(value) {
@@ -167,6 +168,7 @@ class offerServices {
                     })
                     let keyname = `blogs`
                     await Redis.deletedata(keyname)
+                    IndexNow.submitBlog(blog)
                     return {
                         status: true,
                         message: "Blog created successfully"
@@ -231,6 +233,7 @@ class offerServices {
                     let individualKey = `blogs-${req.body.pageTitle.trim()}`;
                     await Redis.deletedata(individualKey);
                 }
+                IndexNow.submitBlog({ pageTitle: req.body.pageTitle, status })
                 return {
                     status: true,
                 };
@@ -294,6 +297,7 @@ class offerServices {
                     message: "Blog not found",
                 }
             }else{ 
+                IndexNow.submitBlog(data)
                 return {
                     status: true,
                     message: "Blog status updated successfully",
