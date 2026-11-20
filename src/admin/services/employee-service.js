@@ -5,6 +5,20 @@ const assetModel = require("../../models/assetModel");
 const workLogModel = require("../../models/workLogModel");
 const mongoose = require("mongoose");
 
+// Friendly text for a Mongo duplicate key error (E11000)
+function duplicateMessage(error) {
+    if (!error || error.code !== 11000) return null;
+    const field = Object.keys(error.keyPattern || error.keyValue || {})[0] || "value";
+    const labels = { email: "Email", personalEmail: "Personal email", employeeId: "Employee ID" };
+    return `${labels[field] || field} already exists`;
+}
+
+// Blank optional text field -> undefined (so it is not saved as "")
+const optionalTrim = (v) => {
+    const t = String(v == null ? "" : v).trim();
+    return t === "" ? undefined : t;
+};
+
 exports.employeeInsert = async (req, res, next) => {
     try {
         const {
@@ -110,7 +124,7 @@ exports.employeeInsert = async (req, res, next) => {
             }
 
             
-            if (teamLead.departmentId.toString() !== departmentId.toString()) {
+            if (String(teamLead.departmentId || "") !== String(departmentId)) {
                 return {
                 success: false,
                 message: `Selected team lead does not belong to the "${findDepartment.name}" department`
@@ -139,8 +153,8 @@ exports.employeeInsert = async (req, res, next) => {
                     other: salaryDetails?.allowances?.other || 0,
                 }
             },
-            personalEmail: personalEmail.trim(),
-            bloodGroup: bloodGroup.trim(),
+            personalEmail: optionalTrim(personalEmail),
+            bloodGroup: optionalTrim(bloodGroup),
             panNumber: String(panNumber || "").trim().toUpperCase(),
             workLocation: String(workLocation || "").trim() || "Jaipur"
         });
@@ -156,8 +170,10 @@ exports.employeeInsert = async (req, res, next) => {
 
     } catch (error) {
         console.error(error);
-        req.flash("error", "Something went wrong");
-        return res.redirect("back");
+        return {
+            success: false,
+            message: duplicateMessage(error) || "Something went wrong"
+        };
     }
 };
 
@@ -390,6 +406,13 @@ exports.employeeUpdate = async (req, res) => {
         }
 
         //  Check duplicate email
+        if (!name || !email) {
+            return {
+                success: false,
+                message: "Name and email are required"
+            };
+        }
+
         const existingEmail = await employeeModel.findOne({
             email: email.trim(),
             _id: { $ne: currentEmployeeId }
@@ -417,21 +440,29 @@ exports.employeeUpdate = async (req, res) => {
 
         //  Get current employee (for department compare)
         const currentEmployee = await employeeModel.findById(currentEmployeeId);
+        if (!currentEmployee) {
+            return {
+                success: false,
+                message: "Employee not found"
+            };
+        }
 
         //  Team Lead Logic
         let finalIsTeamLead = isTeamLead === "true";
         let finalTeamLeadId = finalIsTeamLead ? null : (teamLeadId || null);
 
         // ❌ Prevent self assignment
-        if (finalTeamLeadId && finalTeamLeadId === currentEmployeeId) {
-            req.flash("error", "Employee cannot be their own team lead");
-            return res.redirect("back");
+        if (finalTeamLeadId && String(finalTeamLeadId) === String(currentEmployeeId)) {
+            return {
+                success: false,
+                message: "Employee cannot be their own team lead"
+            };
         }
 
         //  Optional: Same department validation
         if (finalTeamLeadId) {
             const lead = await employeeModel.findById(finalTeamLeadId);
-            if (lead && lead.departmentId.toString() !== departmentId) {
+            if (lead && String(lead.departmentId || "") !== String(departmentId)) {
                 return {
                     success: false,
                     message: "Team Lead must be in the same department"
@@ -448,7 +479,7 @@ exports.employeeUpdate = async (req, res) => {
             designation,
             departmentId,
             status,
-            password,
+            ...(password ? { password } : {}),
             employeeId,
             joiningDate,
             isTeamLead: finalIsTeamLead,
@@ -462,14 +493,16 @@ exports.employeeUpdate = async (req, res) => {
                     other: salaryDetails?.allowances?.other || 0,
                 }
             },
-            personalEmail: personalEmail.trim(),
-            bloodGroup: bloodGroup.trim(),
+            ...(optionalTrim(personalEmail)
+                ? { personalEmail: optionalTrim(personalEmail) }
+                : { $unset: { personalEmail: 1 } }),
+            bloodGroup: optionalTrim(bloodGroup) || "",
             panNumber: String(panNumber || "").trim().toUpperCase(),
             workLocation: String(workLocation || "").trim() || "Jaipur"
-        });
+        }, { runValidators: false });
 
         //  FIX: Department count update (only if changed)
-        if (currentEmployee.departmentId.toString() !== departmentId) {
+        if (String(currentEmployee.departmentId || "") !== String(departmentId)) {
             await Department.findByIdAndUpdate(currentEmployee.departmentId, {
                 $inc: { totalEmployees: -1 }
             });
@@ -487,7 +520,7 @@ exports.employeeUpdate = async (req, res) => {
         console.error(error);
         return {
             success: false,
-            message: "Something went wrong"
+            message: duplicateMessage(error) || "Something went wrong"
         };
     }
 };

@@ -5,7 +5,7 @@ const mongoose = require("mongoose");
 
 exports.getTodayAttendancePage = async (req, res) => {
   try {
-    const today = new Date().toISOString().split("T")[0];
+    const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }); // IST, same as app clock-in
 
     const attendance = await attendenceModel.aggregate([
       {
@@ -40,7 +40,7 @@ exports.getTodayAttendancePage = async (req, res) => {
 
 exports.getTodayAttendance = async (req, res) => {
   try {
-    const today = new Date().toISOString().split("T")[0];
+    const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }); // IST, same as app clock-in
 
     const attendance = await attendenceModel.aggregate([
       {

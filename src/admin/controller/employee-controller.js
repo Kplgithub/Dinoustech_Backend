@@ -65,7 +65,7 @@ exports.employeeAddPage = async (req, res, next) => {
 
 exports.employeeInsertData = async (req, res) => {
   try {
-    const data = await employeeService.employeeInsert(req, res);
+    const data = (await employeeService.employeeInsert(req, res)) || {};
     if (data.success == true) {
 
       req.flash("success", data.message);
@@ -109,7 +109,7 @@ exports.employeeEditPage = async (req, res, next) => {
 
 exports.employeeUpdate = async (req, res) => {
   try {
-    const data = await employeeService.employeeUpdate(req, res);
+    const data = (await employeeService.employeeUpdate(req, res)) || {};
 
     if (data.success === true) {
       req.flash("success", data.message);
@@ -149,8 +149,8 @@ exports.employeeAssetPage = async (req, res, next) => {
     res.locals.message = req.flash();
     const data = await employeeService.employeeAssetPage(req, res);
 
-    if (data.success !== true) {
-      req.flash("error", data.message);
+    if (data.success !== true || !data.data.employee) {
+      req.flash("error", data.message || "Employee not found");
       return res.redirect("/employee-view");
     }
 
@@ -250,19 +250,15 @@ exports.createAndAssignAsset = async (req, res) => {
     if (data.success !== true) {
 
       req.flash("error", data.message);
-      return res.redirect('/employee-assets/${req.body.employeeId}')
+      return res.redirect(`/employee-assets/${req.body.employeeId}`);
 
     }
     req.flash("success", data.message);
     return res.redirect(`/employee-assets/${req.body.employeeId}`);
   } catch (error) {
     console.log(error)
-    return res.json({
-      success: data.success,
-      message: data.message
-    });
-
-
+    req.flash("error", "Something went wrong");
+    return res.redirect(`/employee-assets/${req.body.employeeId || ""}`);
   }
 };
 

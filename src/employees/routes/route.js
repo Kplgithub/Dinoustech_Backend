@@ -8,7 +8,7 @@ const dashboardController = require("../controllers/dashboardController");
 const profileController = require("../controllers/profileController");
 const notificationController = require("../controllers/notificationController");
 const profileUpload = require("../../middlewares/profileUpload");
-const { authenticateEmployee } = require("../middlewares/employeeAuth");
+const { authenticateEmployee, requireTeamLead } = require("../middlewares/employeeAuth");
 const workLogController = require("../controllers/workLogController");
 const holidayController = require("../controllers/holidayController");
 const salarySlipController = require("../controllers/salarySlipController");
@@ -144,7 +144,15 @@ router.get(
 router.post(
   "/employee-upload-profile-picture",
   authenticateEmployee,
-  profileUpload.single("profilePicture"),
+  (req, res, next) =>
+    profileUpload.single("profilePicture")(req, res, (err) => {
+      if (!err) return next();
+      const message =
+        err.code === "LIMIT_FILE_SIZE"
+          ? "Image is too large (max 5 MB)"
+          : err.message || "Image upload failed";
+      return res.status(400).json({ success: false, message });
+    }),
   profileController.uploadProfilePicture,
 );
 router.delete(
@@ -184,16 +192,19 @@ router.post(
 router.post(
   "/employee-send-notification",
   authenticateEmployee,
+  requireTeamLead,
   notificationController.sendNotification,
 );
 router.get(
   "/employee-admin-notifications",
   authenticateEmployee,
+  requireTeamLead,
   notificationController.getAdminNotifications,
 );
 router.delete(
   "/employee-delete-notification/:id",
   authenticateEmployee,
+  requireTeamLead,
   notificationController.deleteNotification,
 );
 
