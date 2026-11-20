@@ -15,6 +15,13 @@ app.use(express.static(path.join(__dirname, "/public")));
 const flash = require("connect-flash");
 app.use(flash());
 
+// api.dinoustech.com is not a website: keep its own responses (JSON, health
+// check, forms) out of Google. Redirects to www still pass their SEO value.
+app.use((req, res, next) => {
+  res.set("X-Robots-Tag", "noindex");
+  next();
+});
+
 // health check
 app.get("/", (req, res) =>
   res.json({ service: "dinoustech-api", status: "ok" })
@@ -34,9 +41,15 @@ app.get("/page-not-found", (req, res) =>
 );
 
 // blog pages now live on the main site (it also hides drafts) — 301 to keep SEO value
-app.get("/blog/:name", (req, res) =>
-  res.redirect(301, `https://www.dinoustech.com/blog/${encodeURIComponent(req.params.name)}`)
-);
+// Strip .html here so Google gets one redirect instead of two.
+app.get("/blog/:name", (req, res) => {
+  const name = req.params.name.replace(/\.html?$/i, "");
+  res.redirect(301, `https://www.dinoustech.com/blog/${encodeURIComponent(name)}`);
+});
+app.get(/^\/blog(?:\.html)?$/i, (req, res) => {
+  const page = Number.parseInt(req.query.page, 10);
+  res.redirect(301, `https://www.dinoustech.com/blog${page > 1 ? `?page=${page}` : ""}`);
+});
 
 // Cold email records for the daily outreach routine (API key protected)
 app.use("/cold-email", require("./src/api/routes/coldEmailRoute"));
