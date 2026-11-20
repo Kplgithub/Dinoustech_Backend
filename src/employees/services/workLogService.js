@@ -4,6 +4,22 @@ const taskModel = require("../../models/taskModel");
 const employeeModel = require("../../models/employee-model");
 const mongoose = require("mongoose");
 
+const MAX_HOURS_PER_DAY = 24;
+
+// Hours already logged by an employee on a date (optionally excluding one log)
+const hoursLoggedOn = async (employeeId, date, excludeId = null) => {
+  const match = { employeeId: new mongoose.Types.ObjectId(String(employeeId)), date };
+  if (excludeId) match._id = { $ne: new mongoose.Types.ObjectId(String(excludeId)) };
+  const rows = await workLogModel.aggregate([
+    { $match: match },
+    { $group: { _id: null, total: { $sum: "$hoursSpent" } } },
+  ]);
+  return rows.length ? rows[0].total : 0;
+};
+
+const overLimitMessage = (already) =>
+  `Total hours for a day cannot be more than ${MAX_HOURS_PER_DAY}. Already logged: ${already} hours.`;
+
 // Projects an employee can log work on: their team lead's active projects,
 // plus (for a team lead) the projects they lead themselves.
 exports.getCreatedTasks = async (req, res) => {
@@ -157,7 +173,11 @@ exports.submitWorkLog = async (req, res) => {
       };
     }
 
-    // Validate project exists and is active
+    // Several logs a day are fine (one per project), but the day's total is capped
+    const loggedHours = await hoursLoggedOn(employeeId, targetDate);
+    if (loggedHours + (Number(hoursSpent) || 0) > MAX_HOURS_PER_DAY) {
+      return { success: false, status: 400, message: overLimitMessage(loggedHours) };
+    }
 
     // Validate project exists and is active
     const project = await taskModel.findOne({
@@ -227,7 +247,13 @@ exports.updateWorkLog = async (req, res) => {
     }
 
     if (description) workLog.description = description;
-    if (hoursSpent) workLog.hoursSpent = hoursSpent;
+    if (hoursSpent) {
+      const otherHours = await hoursLoggedOn(employeeId, workLog.date, workLog._id);
+      if (otherHours + (Number(hoursSpent) || 0) > MAX_HOURS_PER_DAY) {
+        return { success: false, status: 400, message: overLimitMessage(otherHours) };
+      }
+      workLog.hoursSpent = hoursSpent;
+    }
     if (status) workLog.status = status;
 
     await workLog.save();
