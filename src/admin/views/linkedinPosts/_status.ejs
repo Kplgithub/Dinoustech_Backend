@@ -24,7 +24,7 @@
       </div>
     </div>
     <div>
-      <% if (linkedin.configured) { %>
+      <% if (linkedin.configured && String(sessiondata?.role) === '0') { %>
         <a href="/linkedin-connect" class="btn btn-sm btn-outline-primary"><%= linkedin.connected ? 'Reconnect' : 'Connect LinkedIn' %></a>
       <% } %>
     </div>

@@ -419,7 +419,8 @@ router.get("/gmail-oauth-callback", superAdminAuth, coldEmailController.gmail_oa
 router.post("/gmail-sync-now", superAdminAuth, coldEmailController.gmail_sync_now);
 
 //-------------------LinkedIn Posts (approve then post)------------------
-// Super admin only. Save keeps a Draft; a post goes to LinkedIn only from
+// Admins and sub admins can save, edit, preview and delete drafts.
+// Only a super admin can approve-and-post or connect LinkedIn. Save keeps a Draft; a post goes to LinkedIn only from
 // "Approve and post" on its preview page.
 const linkedinUpload = multer({
   storage: multer.diskStorage({
@@ -452,13 +453,13 @@ function linkedinFiles(req, res, next) {
     next();
   });
 }
-router.get("/linkedin-posts", superAdminAuth, linkedinPostController.viewLinkedinPosts_page);
-router.get("/add-linkedin-post", superAdminAuth, linkedinPostController.add_linkedin_post);
-router.get("/edit-linkedin-post", superAdminAuth, linkedinPostController.edit_linkedin_post);
-router.post("/save-linkedin-post-data", superAdminAuth, linkedinFiles, linkedinPostController.save_linkedin_post_data);
-router.get("/preview-linkedin-post", superAdminAuth, linkedinPostController.preview_linkedin_post);
+router.get("/linkedin-posts", auth, linkedinPostController.viewLinkedinPosts_page);
+router.get("/add-linkedin-post", auth, linkedinPostController.add_linkedin_post);
+router.get("/edit-linkedin-post", auth, linkedinPostController.edit_linkedin_post);
+router.post("/save-linkedin-post-data", auth, linkedinFiles, linkedinPostController.save_linkedin_post_data);
+router.get("/preview-linkedin-post", auth, linkedinPostController.preview_linkedin_post);
 router.post("/approve-linkedin-post", superAdminAuth, linkedinPostController.approve_linkedin_post);
-router.post("/delete-linkedin-post", superAdminAuth, linkedinPostController.delete_linkedin_post);
+router.post("/delete-linkedin-post", auth, linkedinPostController.delete_linkedin_post);
 router.get("/linkedin-connect", superAdminAuth, linkedinPostController.linkedin_connect);
 router.get("/linkedin-oauth-callback", superAdminAuth, linkedinPostController.linkedin_oauth_callback);
 

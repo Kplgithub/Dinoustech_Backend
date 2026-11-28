@@ -15,7 +15,7 @@
           <%- include("_header", { subtitle: 'Save a post, check the preview, then approve it to post on LinkedIn. Nothing posts on save.' }) %>
           <div class="container-fluid mt-n10">
 
-            <%- include("_status", { linkedin: linkedin }) %>
+            <%- include("_status", { linkedin: linkedin, sessiondata: typeof sessiondata !== "undefined" ? sessiondata : null }) %>
 
             <div class="card mb-4">
               <div class="card-header d-flex flex-wrap align-items-center justify-content-between">
