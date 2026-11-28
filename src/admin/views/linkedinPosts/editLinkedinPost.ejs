@@ -1,0 +1,74 @@
+<%- include("../../partials/head") %>
+<%
+  function localInput(d) {
+    if (!d) return '';
+    var x = new Date(new Date(d).getTime() + 330 * 60000); // shown in IST
+    return isNaN(x) ? '' : x.toISOString().slice(0, 16);
+  }
+%>
+  <%- include("../../partials/bodyStartWithNavBar/") %>
+    <%- include("../../partials/sideNav") %>
+    <%- include("../../partials/alertMsg") %>
+      <div id="layoutSidenav_content">
+        <main>
+          <%- include("_header", { subtitle: data._id ? 'Edit draft' : 'New post', backLink: true }) %>
+          <div class="container-fluid mt-n10">
+            <div class="card">
+              <div class="card-header">Saving keeps this as a draft. You will see a preview next, and it posts only after you approve it.</div>
+              <form action="/save-linkedin-post-data" method="post" enctype="multipart/form-data">
+                <% if (data._id) { %><input type="hidden" name="id" value="<%= data._id %>"><% } %>
+                <div class="card-body">
+                  <div class="form-group">
+                    <label class="text-bold" for="title">Title (only for the admin list, and the PDF carousel title)</label>
+                    <input class="form-control form-control-solid" id="title" name="title" maxlength="200" value="<%= data.title || '' %>" placeholder="e.g. Taxi app post, 2 Dec">
+                  </div>
+                  <div class="form-group">
+                    <label class="text-bold" for="text">Post text</label>
+                    <textarea class="form-control form-control-solid" id="text" name="text" rows="12" maxlength="<%= maxText %>" required placeholder="Write the post. #hashtags work."><%= data.text || '' %></textarea>
+                    <div class="small text-muted"><span id="textCount">0</span> / <%= maxText %> characters. The first ~210 characters show before "...see more".</div>
+                  </div>
+                  <div class="form-group">
+                    <label class="text-bold" for="media">Images or PDF carousel</label>
+                    <input class="form-control-file" id="media" name="media" type="file" multiple accept="image/png,image/jpeg,image/gif,image/webp,application/pdf">
+                    <div class="small text-muted">Up to <%= maxImages %> images (made in Adobe, high quality), or one PDF for a carousel. Choosing new files replaces the old ones.</div>
+                    <% if (data.media && data.media.length) { %>
+                      <div class="mt-2">
+                        <% data.media.forEach(function (m) { %>
+                          <% if (m.type === 'document') { %>
+                            <a href="/<%= m.path %>" target="_blank" rel="noopener" class="mr-2"><i class="fas fa-file-pdf"></i> <%= m.originalName || 'PDF' %></a>
+                          <% } else { %>
+                            <img src="/<%= m.path %>" alt="" style="width:80px;height:80px;object-fit:cover;border-radius:4px;" class="mr-1 mb-1">
+                          <% } %>
+                        <% }); %>
+                        <div class="custom-control custom-checkbox mt-1">
+                          <input type="checkbox" class="custom-control-input" id="removeMedia" name="removeMedia">
+                          <label class="custom-control-label" for="removeMedia">Remove current media (text-only post)</label>
+                        </div>
+                      </div>
+                    <% } %>
+                  </div>
+                  <div class="form-group">
+                    <label class="text-bold" for="altText">Image description (alt text, optional)</label>
+                    <input class="form-control form-control-solid" id="altText" name="altText" maxlength="1000" value="<%= data.altText || '' %>">
+                  </div>
+                  <div class="form-group">
+                    <label class="text-bold" for="plannedFor">Planned for (IST, reminder only, nothing posts by itself)</label>
+                    <input class="form-control form-control-solid" id="plannedFor" name="plannedFor" type="datetime-local" value="<%= localInput(data.plannedFor) %>" style="max-width:260px;">
+                  </div>
+                </div>
+                <div class="card-footer">
+                  <button type="submit" class="btn btn-primary text-uppercase"><i class="fas fa-save"></i>&nbsp; Save draft &amp; preview</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </main>
+        <%- include("../../partials/footer") %>
+          <script>
+            $(window).on('load', function () { $('#preloader_admin').hide(); });
+            $(function () {
+              var t = $('#text');
+              function count() { $('#textCount').text(t.val().length); }
+              t.on('input', count); count();
+            });
+          </script>

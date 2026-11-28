@@ -1,0 +1,137 @@
+<%- include("../../partials/head") %>
+<style>
+  .li-card { max-width: 555px; background: #fff; border: 1px solid #e0dfdc; border-radius: 8px; font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; color: rgba(0,0,0,.9); }
+  .li-head { display: flex; align-items: center; padding: 12px 16px 0; }
+  .li-logo { width: 48px; height: 48px; border-radius: 4px; background: #0a66c2; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 20px; margin-right: 8px; }
+  .li-name { font-weight: 600; font-size: 14px; line-height: 1.3; }
+  .li-sub { font-size: 12px; color: rgba(0,0,0,.6); }
+  .li-text { padding: 8px 16px; font-size: 14px; line-height: 1.43; white-space: pre-wrap; word-wrap: break-word; }
+  .li-text .tag { color: #0a66c2; font-weight: 600; }
+  .li-more { color: rgba(0,0,0,.6); cursor: pointer; }
+  .li-media img { width: 100%; display: block; }
+  .li-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+  .li-grid img { aspect-ratio: 1 / 1; object-fit: cover; }
+  .li-actions { display: flex; justify-content: space-around; border-top: 1px solid #e0dfdc; margin: 0 16px; padding: 6px 0; font-size: 14px; color: rgba(0,0,0,.6); font-weight: 600; }
+</style>
+<%
+  var statusClass = { 'Draft': 'warning', 'Posting': 'info', 'Posted': 'success', 'Failed': 'danger' };
+  var media = data.media || [];
+  var images = media.filter(function (m) { return m.type === 'image'; });
+  var doc = media.find(function (m) { return m.type === 'document'; });
+%>
+  <%- include("../../partials/bodyStartWithNavBar/") %>
+    <%- include("../../partials/sideNav") %>
+    <%- include("../../partials/alertMsg") %>
+      <div id="layoutSidenav_content">
+        <main>
+          <%- include("_header", { subtitle: 'Preview: this is how the post will look on LinkedIn', backLink: true }) %>
+          <div class="container-fluid mt-n10">
+
+            <%- include("_status", { linkedin: linkedin }) %>
+
+            <div class="row">
+              <div class="col-lg-7 mb-4">
+                <div class="card h-100">
+                  <div class="card-header">Preview</div>
+                  <div class="card-body" style="background:#f4f2ee;">
+                    <div class="li-card mx-auto">
+                      <div class="li-head">
+                        <div class="li-logo">D</div>
+                        <div>
+                          <div class="li-name">Dinoustech Private Limited</div>
+                          <div class="li-sub">Now · <i class="fas fa-globe-americas"></i></div>
+                        </div>
+                      </div>
+                      <div class="li-text" id="liText" data-full="<%= data.text %>"></div>
+                      <% if (doc) { %>
+                        <div class="li-media border-top border-bottom p-3 text-center">
+                          <i class="fas fa-file-pdf fa-3x text-danger"></i>
+                          <div class="mt-2 font-weight-bold"><%= data.title || doc.originalName || 'Document' %></div>
+                          <a href="/<%= doc.path %>" target="_blank" rel="noopener" class="small">Open the PDF to check every page</a>
+                        </div>
+                      <% } else if (images.length === 1) { %>
+                        <div class="li-media"><img src="/<%= images[0].path %>" alt="<%= data.altText || '' %>"></div>
+                      <% } else if (images.length > 1) { %>
+                        <div class="li-media li-grid">
+                          <% images.slice(0, 4).forEach(function (m, i) { %>
+                            <div style="position:relative;">
+                              <img src="/<%= m.path %>" alt="">
+                              <% if (i === 3 && images.length > 4) { %><div style="position:absolute;inset:0;background:rgba(0,0,0,.5);color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;">+<%= images.length - 4 %></div><% } %>
+                            </div>
+                          <% }); %>
+                        </div>
+                      <% } %>
+                      <div class="li-actions"><span>Like</span><span>Comment</span><span>Repost</span><span>Send</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-lg-5 mb-4">
+                <div class="card h-100">
+                  <div class="card-header">
+                    Status: <span class="badge badge-<%= statusClass[data.status] || 'secondary' %>"><%= data.status === 'Draft' ? 'Waiting for approval' : data.status %></span>
+                  </div>
+                  <div class="card-body">
+                    <% if (data.title) { %><p class="mb-1"><strong>Title:</strong> <%= data.title %></p><% } %>
+                    <p class="mb-1"><strong>Characters:</strong> <%= data.text.length %> / 3000</p>
+                    <% if (data.plannedFor) { %><p class="mb-1"><strong>Planned for:</strong> <%= new Date(data.plannedFor).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) %> IST</p><% } %>
+                    <% if (images.length > 1) { %><p class="mb-1 small text-muted">All <%= images.length %> images will be posted (the preview shows the first 4).</p><% } %>
+
+                    <% if (data.status === 'Posted') { %>
+                      <div class="alert alert-success mt-3 mb-0">
+                        Posted on <%= new Date(data.postedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) %> IST
+                        <% if (data.approvedBy) { %>, approved by <%= data.approvedBy %><% } %>.
+                        <% if (data.linkedinPostUrn) { %><br><a target="_blank" rel="noopener" href="<%= postUrl(data.linkedinPostUrn) %>">View on LinkedIn</a><% } %>
+                      </div>
+                    <% } else if (data.status === 'Posting') { %>
+                      <div class="alert alert-info mt-3 mb-0">Posting to LinkedIn now. Refresh in a minute.</div>
+                    <% } else { %>
+                      <% if (data.status === 'Failed') { %>
+                        <div class="alert alert-danger mt-3">Last try failed: <%= data.lastError %></div>
+                      <% } %>
+                      <hr>
+                      <form method="post" action="/approve-linkedin-post" id="approveForm">
+                        <input type="hidden" name="id" value="<%= data._id %>">
+                        <div class="custom-control custom-checkbox mb-3">
+                          <input type="checkbox" class="custom-control-input" id="confirm" name="confirm" value="yes" required>
+                          <label class="custom-control-label" for="confirm">I have checked the text and images. Post this on LinkedIn now.</label>
+                        </div>
+                        <button type="submit" class="btn btn-success text-uppercase btn-block" <%= linkedin.ready ? '' : 'disabled' %>>
+                          <i class="fab fa-linkedin"></i>&nbsp; <%= data.status === 'Failed' ? 'Approve and try again' : 'Approve and post' %>
+                        </button>
+                        <% if (!linkedin.ready) { %>
+                          <div class="small text-muted mt-2">
+                            <%= linkedin.configured ? 'Connect LinkedIn (button above) to enable this.' : 'Posting is not set up on the server yet, so this stays a draft. See the LinkedIn box above.' %>
+                          </div>
+                        <% } %>
+                      </form>
+                      <a href="/edit-linkedin-post?Id=<%= data._id %>" class="btn btn-outline-primary text-uppercase btn-block mt-2"><i class="fas fa-pencil"></i>&nbsp; Edit draft</a>
+                    <% } %>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </main>
+        <%- include("../../partials/footer") %>
+          <script>
+            $(window).on('load', function () { $('#preloader_admin').hide(); });
+            $(function () {
+              var box = document.getElementById('liText');
+              var full = box.getAttribute('data-full') || '';
+              function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+              function render(s) { return esc(s).replace(/(^|[^\p{L}\p{N}])#([\p{L}\p{N}]+)/gu, '$1<span class="tag">#$2</span>'); }
+              var cut = 210;
+              if (full.length > cut) {
+                box.innerHTML = render(full.slice(0, cut).replace(/\s+\S*$/, '')) + '<span class="li-more">…see more</span>';
+                $(box).on('click', '.li-more', function () { box.innerHTML = render(full); });
+              } else {
+                box.innerHTML = render(full);
+              }
+              $('#approveForm').on('submit', function () {
+                $(this).find('button[type=submit]').prop('disabled', true).text('Posting…');
+              });
+            });
+          </script>
