@@ -27,7 +27,7 @@
           <%- include("_header", { subtitle: 'Preview: this is how the post will look on LinkedIn', backLink: true }) %>
           <div class="container-fluid mt-n10">
 
-            <%- include("_status", { linkedin: linkedin }) %>
+            <%- include("_status", { linkedin: linkedin, sessiondata: typeof sessiondata !== "undefined" ? sessiondata : null }) %>
 
             <div class="row">
               <div class="col-lg-7 mb-4">
@@ -91,6 +91,7 @@
                         <div class="alert alert-danger mt-3">Last try failed: <%= data.lastError %></div>
                       <% } %>
                       <hr>
+                      <% if (String(sessiondata?.role) === '0') { %>
                       <form method="post" action="/approve-linkedin-post" id="approveForm">
                         <input type="hidden" name="id" value="<%= data._id %>">
                         <div class="custom-control custom-checkbox mb-3">
@@ -106,6 +107,9 @@
                           </div>
                         <% } %>
                       </form>
+                      <% } else { %>
+                      <div class="alert alert-secondary mt-3 mb-0">Draft saved. A super admin will check it and press "Approve and post".</div>
+                      <% } %>
                       <a href="/edit-linkedin-post?Id=<%= data._id %>" class="btn btn-outline-primary text-uppercase btn-block mt-2"><i class="fas fa-pencil"></i>&nbsp; Edit draft</a>
                     <% } %>
                   </div>
