@@ -144,6 +144,9 @@ jobs:
             set_env COLD_EMAIL_API_KEY '${{ secrets.COLD_EMAIL_API_KEY }}'
             set_env GMAIL_CLIENT_ID '${{ secrets.GMAIL_CLIENT_ID }}'
             set_env GMAIL_CLIENT_SECRET '${{ secrets.GMAIL_CLIENT_SECRET }}'
+            set_env LINKEDIN_CLIENT_ID '${{ secrets.LINKEDIN_CLIENT_ID }}'
+            set_env LINKEDIN_CLIENT_SECRET '${{ secrets.LINKEDIN_CLIENT_SECRET }}'
+            set_env LINKEDIN_ORG_ID '${{ secrets.LINKEDIN_ORG_ID }}'
 
             if [ "$NEEDS_NPM" = "true" ]; then
               echo "📦 Installing production dependencies..."

@@ -102,6 +102,7 @@ const formController = require("../../controller/formController");
 const testimonialsController = require("../../controller/testimonialsController");
 const festivalThemeController = require("../../controller/festivalThemeController");
 const coldEmailController = require("../../controller/coldEmailController");
+const linkedinPostController = require("../../controller/linkedinPostController");
 const subAdminController = require("../../controller/subAdminController");
 const adminAllowanceController = require("../../controller/allowanceController");
 const projectController = require("../../controller/projectController");
@@ -416,6 +417,50 @@ router.post("/delete-cold-email", superAdminAuth, coldEmailController.delete_col
 router.get("/gmail-connect", superAdminAuth, coldEmailController.gmail_connect);
 router.get("/gmail-oauth-callback", superAdminAuth, coldEmailController.gmail_oauth_callback);
 router.post("/gmail-sync-now", superAdminAuth, coldEmailController.gmail_sync_now);
+
+//-------------------LinkedIn Posts (approve then post)------------------
+// Super admin only. Save keeps a Draft; a post goes to LinkedIn only from
+// "Approve and post" on its preview page.
+const linkedinUpload = multer({
+  storage: multer.diskStorage({
+    destination: function (req, file, cb) {
+      const uploadPath = require("path").join(__dirname, "../../../../public/linkedin-posts");
+      if (!fs.existsSync(uploadPath)) fs.mkdirSync(uploadPath, { recursive: true });
+      cb(null, uploadPath);
+    },
+    filename: function (req, file, cb) {
+      const ext = file.mimetype === "application/pdf" ? "pdf" : (file.originalname.split(".").pop() || "png").toLowerCase().replace(/[^a-z0-9]/g, "");
+      cb(null, `${Date.now()}-${Math.round(Math.random() * 1e6)}.${ext}`);
+    },
+  }),
+  fileFilter: function (req, file, cb) {
+    if (["image/png", "image/jpeg", "image/jpg", "image/gif", "image/webp", "application/pdf"].includes(file.mimetype)) {
+      cb(null, true);
+    } else {
+      req.fileValidationError = "Only .png, .jpg, .gif, .webp images or one .pdf carousel are allowed";
+      cb(null, false);
+    }
+  },
+  limits: { fileSize: 1024 * 1024 * 50, files: 9 },
+});
+function linkedinFiles(req, res, next) {
+  linkedinUpload.array("media", 9)(req, res, (err) => {
+    if (err) {
+      req.flash("error", err.code === "LIMIT_FILE_SIZE" ? "A file is too big (50 MB max)" : `Upload failed: ${err.message}`);
+      return res.redirect(req.body && req.body.id ? `/edit-linkedin-post?Id=${req.body.id}` : "/add-linkedin-post");
+    }
+    next();
+  });
+}
+router.get("/linkedin-posts", superAdminAuth, linkedinPostController.viewLinkedinPosts_page);
+router.get("/add-linkedin-post", superAdminAuth, linkedinPostController.add_linkedin_post);
+router.get("/edit-linkedin-post", superAdminAuth, linkedinPostController.edit_linkedin_post);
+router.post("/save-linkedin-post-data", superAdminAuth, linkedinFiles, linkedinPostController.save_linkedin_post_data);
+router.get("/preview-linkedin-post", superAdminAuth, linkedinPostController.preview_linkedin_post);
+router.post("/approve-linkedin-post", superAdminAuth, linkedinPostController.approve_linkedin_post);
+router.post("/delete-linkedin-post", superAdminAuth, linkedinPostController.delete_linkedin_post);
+router.get("/linkedin-connect", superAdminAuth, linkedinPostController.linkedin_connect);
+router.get("/linkedin-oauth-callback", superAdminAuth, linkedinPostController.linkedin_oauth_callback);
 
 //---------------------------- --Career manager------------------------
 

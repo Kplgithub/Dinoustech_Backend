@@ -403,6 +403,13 @@
                 </div>
                 <% } %>
 
+                <!-- ------------------------LinkedIn Posts---------------- -->
+                <% if (sessiondata?.role == 0) { %>
+                <a class="nav-link" href="/linkedin-posts">
+                    <div class="nav-link-icon"><i class="fab fa-linkedin"></i></div> LinkedIn Posts
+                </a>
+                <% } %>
+
                 <!-- ------------------------Festival Themes---------------- -->
                 <% if (sessiondata?.role == 0) { %>
                 <a class="nav-link" href="/festival-themes">

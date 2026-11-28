@@ -1,0 +1,32 @@
+<%# LinkedIn setup / connection card. Needs: linkedin (from utils/linkedin.status()) %>
+<div class="card mb-4">
+  <div class="card-body py-3 d-flex flex-wrap align-items-center justify-content-between">
+    <div class="mr-3 mb-2 mb-md-0">
+      <div class="font-weight-bold"><i class="fab fa-linkedin mr-1" style="color:#0a66c2"></i> LinkedIn
+        <% if (!linkedin.configured) { %>
+          <span class="badge badge-warning ml-1">Not set up</span>
+        <% } else if (linkedin.connected) { %>
+          <span class="badge badge-success ml-1">Connected<%= linkedin.memberName ? ': ' + linkedin.memberName : '' %></span>
+        <% } else { %>
+          <span class="badge badge-secondary ml-1">Not connected</span>
+        <% } %>
+      </div>
+      <div class="small text-muted">
+        <% if (!linkedin.configured) { %>
+          Posts can be saved and previewed now. To post, add <%= linkedin.missing.join(' and ') %> (LinkedIn developer app) to the server and deploy.
+          App redirect URL: <code><%= linkedin.redirectUri %></code>
+        <% } else if (!linkedin.connected) { %>
+          Connect once with the LinkedIn account that can post. Posting as: <%= linkedin.postAs %>.
+        <% } else { %>
+          Posting as: <%= linkedin.postAs %>.
+          <% if (linkedin.expiresAt) { %>Login valid till <%= new Date(linkedin.expiresAt).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric' }) %>.<% } %>
+        <% } %>
+      </div>
+    </div>
+    <div>
+      <% if (linkedin.configured) { %>
+        <a href="/linkedin-connect" class="btn btn-sm btn-outline-primary"><%= linkedin.connected ? 'Reconnect' : 'Connect LinkedIn' %></a>
+      <% } %>
+    </div>
+  </div>
+</div>
