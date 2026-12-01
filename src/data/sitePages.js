@@ -33,6 +33,16 @@ const LANDING = [
     ['white-label-app-development', 'White-Label App Development', 'service', '', 'Services'],
     ['app-development-company-canada', 'App Development for Canada', 'service', '', ''],
     ['app-development-company-saudi-arabia', 'App Development for Saudi Arabia', 'service', '', ''],
+    ['crm-development-company', 'CRM Development', 'service', '', 'Solutions'],
+    ['erp-development-company', 'ERP Development', 'service', '', 'Solutions'],
+    ['ui-ux-design-services', 'UI/UX Design', 'service', '', 'Services'],
+    ['app-development-company-jaipur', 'App Development in Jaipur', 'service', '', ''],
+    ['app-development-company-new-york', 'App Development for New York', 'service', '', ''],
+    ['app-development-company-california', 'App Development for California', 'service', '', ''],
+    ['app-development-company-texas', 'App Development for Texas', 'service', '', ''],
+    ['app-development-company-florida', 'App Development for Florida', 'service', '', ''],
+    ['app-development-company-qatar', 'App Development for Qatar', 'service', '', ''],
+    ['app-development-company-oman', 'App Development for Oman', 'service', '', ''],
 ];
 
 const SITE_PAGES = [
