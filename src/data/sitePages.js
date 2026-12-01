@@ -43,6 +43,7 @@ const LANDING = [
     ['app-development-company-florida', 'App Development for Florida', 'service', '', ''],
     ['app-development-company-qatar', 'App Development for Qatar', 'service', '', ''],
     ['app-development-company-oman', 'App Development for Oman', 'service', '', ''],
+    ['ai-sales-agent-development', 'AI Sales Agent Development', 'service', '', ''],
 ];
 
 const SITE_PAGES = [
