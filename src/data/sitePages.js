@@ -1,4 +1,5 @@
-// Pages that exist in the website code (dinoustech_website src/data/hirePages.js).
+// Pages that exist in the website code (dinoustech_website src/data/hirePages.js
+// and src/data/landingPages.js).
 // The Site Pages admin adds them here as Drafts the first time it opens; after
 // that, status and menu placement are edited in the admin and kept.
 // Keep this list in step with the website when new code-built pages are added.
@@ -25,19 +26,42 @@ const HIRE = [
     ['hire-server-administrators', 'Hire Server Administrators'],
 ];
 
-const SITE_PAGES = HIRE.map(([slug, title], i) => ({
-    slug,
-    title,
-    type: 'hire',
-    status: 'draft',
-    headerCategory: 'Hire Developers',
-    footerColumn: 'Hire Developers',
-    order: (i + 1) * 10,
-}));
+// Other code-built pages: [slug, title, type, header category, footer column].
+const LANDING = [
+    ['offshore-software-development', 'Offshore Software Development', 'service', '', 'Services'],
+];
+
+const SITE_PAGES = [
+    ...HIRE.map(([slug, title], i) => ({
+        slug,
+        title,
+        type: 'hire',
+        status: 'draft',
+        headerCategory: 'Hire Developers',
+        footerColumn: 'Hire Developers',
+        order: (i + 1) * 10,
+    })),
+    ...LANDING.map(([slug, title, type, headerCategory, footerColumn], i) => ({
+        slug,
+        title,
+        type,
+        status: 'draft',
+        headerCategory,
+        footerColumn,
+        order: 500 + (i + 1) * 10,
+    })),
+];
 
 const DEFAULT_MENUS = [
     { kind: 'header', name: 'Hire Developers', order: 10 },
+    // The website footer has fixed columns Company, Services, Solutions,
+    // Technologies, Industries and Resources; a page placed in one of these
+    // names is added to that column. Any other name becomes a new column.
     { kind: 'footer', name: 'Hire Developers', order: 10 },
+    { kind: 'footer', name: 'Services', order: 20 },
+    { kind: 'footer', name: 'Solutions', order: 30 },
+    { kind: 'footer', name: 'Technologies', order: 40 },
+    { kind: 'footer', name: 'Industries', order: 50 },
 ];
 
 module.exports = { SITE_PAGES, DEFAULT_MENUS };

@@ -35,6 +35,7 @@ class sitePagesController {
         await sitePageModel.bulkWrite(SITE_PAGES.map((p) => ({
             updateOne: { filter: { slug: p.slug }, update: { $setOnInsert: p }, upsert: true },
         })));
+        // Default menus are added once; menus removed later in the admin stay removed.
         if (!(await siteMenuModel.estimatedDocumentCount())) {
             await siteMenuModel.insertMany(DEFAULT_MENUS);
         }
