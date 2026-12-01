@@ -44,6 +44,20 @@ const LANDING = [
     ['app-development-company-qatar', 'App Development for Qatar', 'service', '', ''],
     ['app-development-company-oman', 'App Development for Oman', 'service', '', ''],
     ['ai-sales-agent-development', 'AI Sales Agent Development', 'service', '', ''],
+    ['ai-customer-support-agent-development', 'AI Customer Support Agent', 'service', '', ''],
+    ['ai-voice-agent-development', 'AI Voice Agent Development', 'service', '', ''],
+    ['whatsapp-ai-agent-development', 'WhatsApp AI Agent Development', 'service', '', ''],
+    ['ai-hr-recruitment-agent-development', 'AI HR & Recruitment Agent', 'service', '', ''],
+    ['ai-finance-accounts-agent-development', 'AI Finance & Accounts Agent', 'service', '', ''],
+    ['ai-document-processing-agent-development', 'AI Document Processing Agent', 'service', '', ''],
+    ['ai-marketing-agent-development', 'AI Marketing Agent Development', 'service', '', ''],
+    ['ai-agents-for-healthcare', 'AI Agents for Healthcare', 'service', '', ''],
+    ['ai-agents-for-real-estate', 'AI Agents for Real Estate', 'service', '', ''],
+    ['ai-agents-for-ecommerce', 'AI Agents for eCommerce', 'service', '', ''],
+    ['ai-agents-for-education', 'AI Agents for Education', 'service', '', ''],
+    ['ai-agents-for-logistics', 'AI Agents for Logistics', 'service', '', ''],
+    ['ai-agents-for-salons-and-spas', 'AI Agents for Salons and Spas', 'service', '', ''],
+    ['ai-agents-for-fintech', 'AI Agents for Fintech', 'service', '', ''],
 ];
 
 const SITE_PAGES = [
