@@ -29,6 +29,10 @@ const HIRE = [
 // Other code-built pages: [slug, title, type, header category, footer column].
 const LANDING = [
     ['offshore-software-development', 'Offshore Software Development', 'service', '', 'Services'],
+    ['mvp-development-company', 'MVP Development', 'service', '', 'Services'],
+    ['white-label-app-development', 'White-Label App Development', 'service', '', 'Services'],
+    ['app-development-company-canada', 'App Development for Canada', 'service', '', ''],
+    ['app-development-company-saudi-arabia', 'App Development for Saudi Arabia', 'service', '', ''],
 ];
 
 const SITE_PAGES = [
