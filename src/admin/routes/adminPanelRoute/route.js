@@ -101,6 +101,7 @@ const adminController = require("../../controller/adminController");
 const formController = require("../../controller/formController");
 const testimonialsController = require("../../controller/testimonialsController");
 const festivalThemeController = require("../../controller/festivalThemeController");
+const sitePagesController = require("../../controller/sitePagesController");
 const coldEmailController = require("../../controller/coldEmailController");
 const linkedinPostController = require("../../controller/linkedinPostController");
 const subAdminController = require("../../controller/subAdminController");
@@ -404,6 +405,15 @@ router.post(
   superAdminAuth,
   festivalThemeController.festival_theme_live_change,
 );
+
+//-------------------Site Pages (Draft / Publish)------------------
+// Code-built website pages (hire pages): publish, unpublish and place them in
+// header categories and footer columns. Super admin only.
+router.get("/site-pages", superAdminAuth, sitePagesController.site_pages_page);
+router.post("/site-page-update", superAdminAuth, sitePagesController.site_page_update);
+router.post("/site-page-status", superAdminAuth, sitePagesController.site_page_status);
+router.post("/site-menu-add", superAdminAuth, sitePagesController.site_menu_add);
+router.post("/site-menu-delete", superAdminAuth, sitePagesController.site_menu_delete);
 
 //-------------------Cold Email Manager------------------
 // Super admin only. The daily routine writes through the API server instead

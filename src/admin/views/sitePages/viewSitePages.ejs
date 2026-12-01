@@ -1,0 +1,209 @@
+<%- include("../../partials/head") %>
+<style>
+  .sp-badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+  .sp-badge.is-draft { background: #fff4e5; color: #b45309; }
+  .sp-badge.is-live { background: #e7f8ef; color: #047857; }
+  .sp-table td { vertical-align: middle; }
+  .sp-table select, .sp-table input { min-width: 150px; }
+  .sp-table input.sp-order { min-width: 70px; width: 70px; }
+  .sp-title { font-weight: 600; }
+  .sp-slug { font-size: 12px; color: #6b7280; }
+  .sp-menu-list li { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #eef0f3; }
+  .sp-menu-list li:last-child { border-bottom: 0; }
+  .sp-stat { font-size: 28px; font-weight: 700; line-height: 1; }
+</style>
+
+<%- include("../../partials/bodyStartWithNavBar/") %>
+<%- include("../../partials/sideNav") %>
+<%- include("../../partials/alertMsg") %>
+<div id="layoutSidenav_content">
+  <main>
+    <div class="page-header pb-10 page-header-dark bg-info">
+      <div class="container-fluid">
+        <div class="page-header-content">
+          <h1 class="page-header-title fs-md-35 fs-20">
+            <div class="page-header-icon"><i class="fad fa-file-alt text-white"></i></div>
+            <span>Site Pages</span>
+          </h1>
+          <div class="page-header-subtitle fs-md-19 fs-14">
+            New website pages start as Draft. Preview them, then press Publish to make them live and show them in the header and footer.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="container-fluid mt-n10">
+      <div class="row">
+        <div class="col-md-4 mb-4">
+          <div class="card h-100"><div class="card-body">
+            <div class="text-muted small">Total pages</div>
+            <div class="sp-stat"><%= counts.total %></div>
+          </div></div>
+        </div>
+        <div class="col-md-4 mb-4">
+          <div class="card h-100"><div class="card-body">
+            <div class="text-muted small">Published (live)</div>
+            <div class="sp-stat text-success"><%= counts.published %></div>
+          </div></div>
+        </div>
+        <div class="col-md-4 mb-4">
+          <div class="card h-100"><div class="card-body">
+            <div class="text-muted small">Draft (hidden)</div>
+            <div class="sp-stat text-warning"><%= counts.total - counts.published %></div>
+          </div></div>
+        </div>
+      </div>
+
+      <!-- Header categories and footer columns -->
+      <div class="row">
+        <% [['header', 'Header categories', 'A menu in the website header. Pages placed here show in its dropdown.', headerMenus], ['footer', 'Footer columns', 'A column in the website footer. Pages placed here show as links in it.', footerMenus]].forEach(function (box) { %>
+        <div class="col-lg-6 mb-4">
+          <div class="card h-100">
+            <div class="card-header"><%= box[1] %></div>
+            <div class="card-body">
+              <p class="small text-muted"><%= box[2] %> A category with no published pages is not shown on the website.</p>
+              <ul class="list-unstyled sp-menu-list mb-3">
+                <% if (!box[3].length) { %><li class="text-muted small">None yet.</li><% } %>
+                <% box[3].forEach(function (m) { %>
+                <li>
+                  <span><b><%= m.name %></b> <small class="text-muted">order <%= m.order %></small></span>
+                  <form method="post" action="/site-menu-delete" onsubmit="return confirm('Remove &quot;<%= m.name %>&quot;? Its pages stay published but leave this menu.');" class="mb-0">
+                    <input type="hidden" name="id" value="<%= m._id %>">
+                    <button class="btn btn-sm btn-outline-danger" type="submit"><i class="fas fa-trash"></i></button>
+                  </form>
+                </li>
+                <% }); %>
+              </ul>
+              <form method="post" action="/site-menu-add" class="form-inline">
+                <input type="hidden" name="kind" value="<%= box[0] %>">
+                <input class="form-control form-control-sm mr-2 mb-2" name="name" maxlength="40" placeholder="New <%= box[0] === 'header' ? 'category' : 'column' %> name" required>
+                <input class="form-control form-control-sm mr-2 mb-2" name="order" type="number" placeholder="Order" style="width:90px">
+                <button class="btn btn-sm btn-primary mb-2" type="submit"><i class="fas fa-plus"></i>&nbsp;Add</button>
+              </form>
+            </div>
+          </div>
+        </div>
+        <% }); %>
+      </div>
+
+      <!-- Pages -->
+      <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <span>All Pages</span>
+          <select id="sp-filter" class="form-control form-control-sm" style="width:auto">
+            <option value="">All</option>
+            <option value="draft">Draft only</option>
+            <option value="published">Published only</option>
+          </select>
+        </div>
+        <div class="card-body">
+          <p class="small text-muted">
+            Preview shows the page even while it is a Draft (search engines are told not to index it).
+            Publish makes it live, adds it to the sitemap, header and footer, and tells Bing and other IndexNow search engines.
+          </p>
+          <div class="table-responsive">
+            <table class="table table-bordered table-hover sp-table" width="100%">
+              <thead>
+                <tr>
+                  <th>Page</th>
+                  <th>Status</th>
+                  <th>Header category</th>
+                  <th>Footer column</th>
+                  <th>Menu name (optional)</th>
+                  <th>Order</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% pages.forEach(function (p) { var live = p.status === 'published'; %>
+                <tr data-id="<%= p._id %>" data-status="<%= p.status %>">
+                  <td>
+                    <div class="sp-title"><%= p.title %></div>
+                    <div class="sp-slug">/<%= p.slug %></div>
+                  </td>
+                  <td><span class="sp-badge <%= live ? 'is-live' : 'is-draft' %>"><%= live ? 'Published' : 'Draft' %></span></td>
+                  <td>
+                    <select class="form-control form-control-sm sp-header">
+                      <option value="">Not in header</option>
+                      <% headerMenus.forEach(function (m) { %><option value="<%= m.name %>" <%= p.headerCategory === m.name ? 'selected' : '' %>><%= m.name %></option><% }); %>
+                    </select>
+                  </td>
+                  <td>
+                    <select class="form-control form-control-sm sp-footer">
+                      <option value="">Not in footer</option>
+                      <% footerMenus.forEach(function (m) { %><option value="<%= m.name %>" <%= p.footerColumn === m.name ? 'selected' : '' %>><%= m.name %></option><% }); %>
+                    </select>
+                  </td>
+                  <td><input class="form-control form-control-sm sp-label" maxlength="60" value="<%= p.menuLabel || '' %>" placeholder="<%= p.title %>"></td>
+                  <td><input class="form-control form-control-sm sp-order" type="number" value="<%= p.order %>"></td>
+                  <td class="text-nowrap">
+                    <button class="btn btn-sm btn-primary sp-save" type="button"><i class="fas fa-save"></i>&nbsp;Save</button>
+                    <a class="btn btn-sm btn-warning" target="_blank" rel="noopener" href="<%= websiteUrl %>/page-preview/<%= p.slug %>"><i class="fas fa-eye"></i>&nbsp;Preview</a>
+                    <% if (live) { %>
+                      <a class="btn btn-sm btn-outline-success" target="_blank" rel="noopener" href="<%= websiteUrl %>/<%= p.slug %>"><i class="fas fa-external-link-alt"></i>&nbsp;Live</a>
+                      <button class="btn btn-sm btn-outline-secondary sp-status" data-to="draft" type="button">Unpublish</button>
+                    <% } else { %>
+                      <button class="btn btn-sm btn-success sp-status" data-to="published" type="button"><i class="fas fa-rocket"></i>&nbsp;Publish</button>
+                    <% } %>
+                  </td>
+                </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="text/javascript">
+      $(document).ready(function () {
+        $('#sp-filter').on('change', function () {
+          var v = $(this).val();
+          $('.sp-table tbody tr').each(function () {
+            $(this).toggle(!v || $(this).data('status') === v);
+          });
+        });
+
+        $('.sp-save').on('click', function () {
+          var row = $(this).closest('tr');
+          $.ajax({
+            url: '/site-page-update',
+            method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({
+              id: row.data('id'),
+              headerCategory: row.find('.sp-header').val(),
+              footerColumn: row.find('.sp-footer').val(),
+              menuLabel: row.find('.sp-label').val(),
+              order: row.find('.sp-order').val()
+            }),
+            success: function (res) { alert(res.message); },
+            error: function () { alert('Failed to save'); }
+          });
+        });
+
+        $('.sp-status').on('click', function () {
+          var row = $(this).closest('tr');
+          var to = $(this).data('to');
+          var title = row.find('.sp-title').text();
+          var ask = to === 'published'
+            ? 'Publish "' + title + '"? It will go live on the website and show in the header and footer.'
+            : 'Move "' + title + '" back to Draft? It will be hidden from the website.';
+          if (!confirm(ask)) return;
+          $.ajax({
+            url: '/site-page-status',
+            method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({ id: row.data('id'), status: to }),
+            success: function (res) { alert(res.message); window.location.reload(); },
+            error: function () { alert('Failed to update'); }
+          });
+        });
+      });
+    </script>
+  </main>
+  <%- include("../../partials/footer") %>
+  <script>
+    $(window).on('load', function () { $('#preloader_admin').hide(); })
+  </script>
+</div>
